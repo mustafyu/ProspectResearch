@@ -44,6 +44,10 @@ internal class BrregIndustryCode
 {
     [JsonPropertyName("kode")]
     public string Code { get; set; } = "";
+
+    // Norwegian text for the code, e.g. "Oppføring av bygninger".
+    [JsonPropertyName("beskrivelse")]
+    public string Description { get; set; } = "";
 }
 
 internal class BrregAddress
@@ -60,4 +64,59 @@ internal class BrregAddress
 
     [JsonPropertyName("kommune")]
     public string Municipality { get; set; } = "";
+}
+
+// ---- Roles API (/enheter/{orgnumber}/roller) ----
+// Roles come in groups, e.g. "Daglig leder" (DAGL) or "Styre" (the board).
+// Each group has a type and a list of people in that role.
+
+internal class BrregRolesResponse
+{
+    [JsonPropertyName("rollegrupper")]
+    public List<BrregRoleGroup> RoleGroups { get; set; } = new();
+}
+
+internal class BrregRoleGroup
+{
+    [JsonPropertyName("type")]
+    public BrregRoleType Type { get; set; } = new();
+
+    [JsonPropertyName("roller")]
+    public List<BrregRole> Roles { get; set; } = new();
+}
+
+internal class BrregRoleType
+{
+    // Short code for the role, e.g. "DAGL" for daglig leder (CEO).
+    [JsonPropertyName("kode")]
+    public string Code { get; set; } = "";
+}
+
+internal class BrregRole
+{
+    // True if the person no longer has this role.
+    [JsonPropertyName("avregistrert")]
+    public bool Deregistered { get; set; }
+
+    // Null when the role is held by a company instead of a person.
+    [JsonPropertyName("person")]
+    public BrregPerson? Person { get; set; }
+}
+
+internal class BrregPerson
+{
+    [JsonPropertyName("navn")]
+    public BrregPersonName Name { get; set; } = new();
+}
+
+internal class BrregPersonName
+{
+    [JsonPropertyName("fornavn")]
+    public string FirstName { get; set; } = "";
+
+    [JsonPropertyName("mellomnavn")]
+    public string MiddleName { get; set; } = "";
+
+    [JsonPropertyName("etternavn")]
+    public string LastName { get; set; } = "";
 }

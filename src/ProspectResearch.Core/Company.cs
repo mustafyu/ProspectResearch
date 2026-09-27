@@ -12,6 +12,12 @@ public class Company
 
     // Industry (NACE) code, e.g. "41.200". Construction starts with 41, 42 or 43.
     public string IndustryCode { get; set; } = "";
+
+    // What the industry code means, e.g. "Oppføring av bygninger".
+    public string IndustryDescription { get; set; } = "";
     public string Address { get; set; } = "";
     public string Municipality { get; set; } = "";
+
+    // Name of the daglig leder (CEO). Empty if Brønnøysund has none registered.
+    public string CeoName { get; set; } = "";
 }
