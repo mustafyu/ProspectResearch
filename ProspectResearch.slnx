@@ -1,0 +1,6 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/ProspectResearch.Console/ProspectResearch.Console.csproj" />
+    <Project Path="src/ProspectResearch.Core/ProspectResearch.Core.csproj" />
+  </Folder>
+</Solution>
