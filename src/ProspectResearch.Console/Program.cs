@@ -1,10 +1,20 @@
-﻿using ProspectResearch.Core;
+using ProspectResearch.Core;
 
-var company = new Company
+// Ask Brønnøysund for a company by name.
+var brreg = new BrregClient();
+var company = await brreg.SearchByNameAsync("veidekke");
+
+// Print what we found, or a message if nothing matched.
+if (company == null)
 {
-    Name = "Test Bygg AS",
-    OrgNumber = "123456789",
-    EmployeeCount = 25
-};
-
-Console.WriteLine($"{company.Name} has {company.EmployeeCount} employees");
+    Console.WriteLine("No company found.");
+}
+else
+{
+    Console.WriteLine($"Name:          {company.Name}");
+    Console.WriteLine($"Org number:    {company.OrgNumber}");
+    Console.WriteLine($"Employees:     {company.EmployeeCount}");
+    Console.WriteLine($"Industry code: {company.IndustryCode}");
+    Console.WriteLine($"Address:       {company.Address}");
+    Console.WriteLine($"Municipality:  {company.Municipality}");
+}
