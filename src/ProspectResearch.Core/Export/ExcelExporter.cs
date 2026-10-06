@@ -1,6 +1,8 @@
 using ClosedXML.Excel;
+using ProspectResearch.Core.Models;
+using ProspectResearch.Core.Outreach;
 
-namespace ProspectResearch.Core;
+namespace ProspectResearch.Core.Export;
 
 /// <summary>
 /// Writes a list of companies to an Excel file, one row per company.

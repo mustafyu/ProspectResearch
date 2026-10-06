@@ -1,8 +1,21 @@
 using System.Text;
-using ProspectResearch.Core;
+using ProspectResearch.Core.Brreg;
+using ProspectResearch.Core.Export;
+using ProspectResearch.Core.Outreach;
 
 // Make the Windows terminal show Norwegian letters (æ, ø, å) correctly.
 Console.OutputEncoding = Encoding.UTF8;
+
+// Read the Claude API key from the Windows environment variable.
+// Check it first, so we stop early instead of failing after fetching all the companies.
+// Never print the key itself.
+var apiKey = Environment.GetEnvironmentVariable("ANTHROPIC_API_KEY");
+if (string.IsNullOrEmpty(apiKey))
+{
+    Console.WriteLine("ANTHROPIC_API_KEY is not set. Set it as an environment variable and try again.");
+    return; // "return" here stops the whole program.
+}
+Console.WriteLine("Claude API key found.");
 
 // Find construction companies in Oslo (municipality 0301) with at least 10 employees.
 var brreg = new BrregClient();

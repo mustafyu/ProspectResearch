@@ -1,6 +1,6 @@
 using System.Text.Json.Serialization;
 
-namespace ProspectResearch.Core;
+namespace ProspectResearch.Core.Brreg;
 
 // These classes mirror the JSON that Brønnøysund sends back, field by field.
 // [JsonPropertyName("...")] links each property to its Norwegian name in the JSON.

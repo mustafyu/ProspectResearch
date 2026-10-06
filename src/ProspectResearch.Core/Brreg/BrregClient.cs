@@ -1,6 +1,7 @@
 using System.Net.Http.Json;
+using ProspectResearch.Core.Models;
 
-namespace ProspectResearch.Core;
+namespace ProspectResearch.Core.Brreg;
 
 /// <summary>
 /// Talks to Brønnøysund's Enhetsregisteret API and turns its answers into Company objects.

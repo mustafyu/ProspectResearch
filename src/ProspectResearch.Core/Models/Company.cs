@@ -1,4 +1,4 @@
-namespace ProspectResearch.Core;
+namespace ProspectResearch.Core.Models;
 
 /// <summary>
 /// A company in our app. This is our own format, independent of where the data came from.

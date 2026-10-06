@@ -1,4 +1,4 @@
-namespace ProspectResearch.Core;
+namespace ProspectResearch.Core.Outreach;
 
 /// <summary>
 /// Builds LinkedIn search links. We don't call LinkedIn, we only make a link
