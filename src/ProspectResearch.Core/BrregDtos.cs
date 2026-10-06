@@ -38,6 +38,10 @@ internal class BrregUnit
 
     [JsonPropertyName("forretningsadresse")]
     public BrregAddress? BusinessAddress { get; set; }
+
+    // Company website, e.g. "www.abcbygg.no". Missing for many companies.
+    [JsonPropertyName("hjemmeside")]
+    public string? Website { get; set; }
 }
 
 internal class BrregIndustryCode

@@ -481,3 +481,6 @@ $RECYCLE.BIN/
 # Vim temporary swap files
 *.swp
 CLAUDE.md
+
+# Generated Excel files (contain real names, keep them out of GitHub)
+output/

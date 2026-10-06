@@ -18,11 +18,22 @@ foreach (var company in companies)
 Console.WriteLine($"Found {companies.Count} companies:");
 Console.WriteLine();
 
-// Two lines per company: name and org number, then details.
+// Four lines per company: name and org number, details, website, then LinkedIn link.
 foreach (var company in companies)
 {
     var ceo = company.CeoName == "" ? "(no CEO registered)" : company.CeoName;
+    var website = company.Website == "" ? "(no website registered)" : company.Website;
+    var linkedIn = LinkedInLinks.PeopleSearch(company.CeoName, company.Name);
 
     Console.WriteLine($"{company.Name} ({company.OrgNumber})");
     Console.WriteLine($"    {company.IndustryCode} {company.IndustryDescription} | {company.EmployeeCount} employees | CEO: {ceo}");
+    Console.WriteLine($"    Website: {website}");
+    Console.WriteLine($"    LinkedIn: {linkedIn}");
 }
+
+// Save everything to an Excel file in the "output" folder, with date and time in the name.
+var filePath = Path.Combine("output", $"prospects-{DateTime.Now:yyyy-MM-dd-HHmm}.xlsx");
+ExcelExporter.Export(companies, filePath);
+
+Console.WriteLine();
+Console.WriteLine($"Saved Excel file: {Path.GetFullPath(filePath)}");

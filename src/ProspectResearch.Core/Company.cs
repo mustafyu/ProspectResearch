@@ -18,6 +18,9 @@ public class Company
     public string Address { get; set; } = "";
     public string Municipality { get; set; } = "";
 
+    // Company website. Empty if Brønnøysund has none registered.
+    public string Website { get; set; } = "";
+
     // Name of the daglig leder (CEO). Empty if Brønnøysund has none registered.
     public string CeoName { get; set; } = "";
 }

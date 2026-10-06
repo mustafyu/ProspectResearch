@@ -119,7 +119,8 @@ public class BrregClient
             IndustryCode = unit.IndustryCode?.Code ?? "",
             IndustryDescription = unit.IndustryCode?.Description ?? "",
             Address = FormatAddress(unit.BusinessAddress),
-            Municipality = unit.BusinessAddress?.Municipality ?? ""
+            Municipality = unit.BusinessAddress?.Municipality ?? "",
+            Website = unit.Website ?? ""
         };
     }
 
