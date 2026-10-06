@@ -484,3 +484,8 @@ CLAUDE.md
 
 # Generated Excel files (contain real names, keep them out of GitHub)
 output/
+
+# SQLite database files (contain real names, keep them out of GitHub)
+*.db
+*.db-shm
+*.db-wal

@@ -1,0 +1,65 @@
+using Microsoft.EntityFrameworkCore;
+using ProspectResearch.Core.Models;
+
+namespace ProspectResearch.Core.Data;
+
+/// <summary>
+/// Saves and loads companies in the database.
+/// The rest of the app uses this class instead of EF Core directly, so if the database
+/// changes later (e.g. SQLite to PostgreSQL), only the Data folder has to change.
+/// </summary>
+public class CompanyRepository
+{
+    /// <summary>
+    /// Creates the database, or updates its layout, by running any migrations that haven't run yet.
+    /// Safe to call every time the program starts: if everything is up to date, it does nothing.
+    /// </summary>
+    public async Task MigrateDatabaseAsync()
+    {
+        using var db = new ProspectDbContext();
+        await db.Database.MigrateAsync();
+    }
+
+    /// <summary>
+    /// Saves companies. Org numbers not in the database yet are added; ones already there are updated
+    /// with the latest values. Returns how many were added and how many were updated.
+    /// </summary>
+    public async Task<(int Added, int Updated)> SaveAsync(List<Company> companies)
+    {
+        // A DbContext is meant to be short-lived: open it, do one job, and let "using" close it.
+        using var db = new ProspectDbContext();
+
+        // Find out which of these companies are already saved, with one database query.
+        // Select:       take just the org number from each company.
+        // Where:        keep only rows whose org number is in our list.
+        // ToDictionary: make a lookup table from org number to saved company.
+        var orgNumbers = companies.Select(c => c.OrgNumber).ToList();
+        var alreadySaved = await db.Companies
+            .Where(c => orgNumbers.Contains(c.OrgNumber))
+            .ToDictionaryAsync(c => c.OrgNumber);
+
+        var added = 0;
+        var updated = 0;
+
+        foreach (var company in companies)
+        {
+            // TryGetValue: if the org number is in the lookup, put the saved company in "saved".
+            if (alreadySaved.TryGetValue(company.OrgNumber, out var saved))
+            {
+                // Copy every value from the fresh company onto the saved row.
+                db.Entry(saved).CurrentValues.SetValues(company);
+                updated++;
+            }
+            else
+            {
+                db.Companies.Add(company);
+                added++;
+            }
+        }
+
+        // Nothing is written to the file until here. EF then writes all the changes in one go.
+        await db.SaveChangesAsync();
+
+        return (added, updated);
+    }
+}

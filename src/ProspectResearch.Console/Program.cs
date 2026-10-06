@@ -1,5 +1,6 @@
 using System.Text;
 using ProspectResearch.Core.Brreg;
+using ProspectResearch.Core.Data;
 using ProspectResearch.Core.Export;
 using ProspectResearch.Core.Outreach;
 
@@ -17,6 +18,10 @@ if (string.IsNullOrEmpty(apiKey))
 }
 Console.WriteLine("Claude API key found.");
 
+// Create the database, or update its layout, before we use it.
+var repository = new CompanyRepository();
+await repository.MigrateDatabaseAsync();
+
 // Find construction companies in Oslo (municipality 0301) with at least 10 employees.
 var brreg = new BrregClient();
 var companies = await brreg.SearchConstructionCompaniesAsync(
@@ -27,6 +32,10 @@ foreach (var company in companies)
 {
     company.CeoName = await brreg.GetCeoNameAsync(company.OrgNumber) ?? "";
 }
+
+// Save to the database: new companies are added, ones we already had are updated.
+var (added, updated) = await repository.SaveAsync(companies);
+Console.WriteLine($"Saved to database: {added} new, {updated} updated.");
 
 Console.WriteLine($"Found {companies.Count} companies:");
 Console.WriteLine();
