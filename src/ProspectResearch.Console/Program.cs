@@ -2,7 +2,9 @@ using System.Text;
 using ProspectResearch.Core.Brreg;
 using ProspectResearch.Core.Data;
 using ProspectResearch.Core.Export;
+using ProspectResearch.Core.Models;
 using ProspectResearch.Core.Outreach;
+using ProspectResearch.Core.Regions;
 
 // Make the Windows terminal show Norwegian letters (æ, ø, å) correctly.
 Console.OutputEncoding = Encoding.UTF8;
@@ -22,10 +24,15 @@ Console.WriteLine("Claude API key found.");
 var repository = new CompanyRepository();
 await repository.MigrateDatabaseAsync();
 
-// Find construction companies in Oslo (municipality 0301) with at least 10 employees.
+// Ask which municipality to search in.
 var brreg = new BrregClient();
+var municipalities = await brreg.GetMunicipalitiesAsync();
+var municipality = AskForMunicipality(municipalities);
+
+// Find construction companies there with at least 10 employees.
+Console.WriteLine($"Searching for construction companies in {municipality.Name} ({municipality.Number})...");
 var companies = await brreg.SearchConstructionCompaniesAsync(
-    municipalityNumber: "0301", minEmployees: 10, maxResults: 20);
+    municipalityNumber: municipality.Number, minEmployees: 10, maxResults: 20);
 
 // The search doesn't include roles, so look up the CEO for each company separately.
 foreach (var company in companies)
@@ -59,3 +66,45 @@ ExcelExporter.Export(companies, filePath);
 
 Console.WriteLine();
 Console.WriteLine($"Saved Excel file: {Path.GetFullPath(filePath)}");
+
+
+// ---- Helper functions ----
+// Local functions: small functions that only this file uses. They can sit below the main code.
+
+// Keeps asking until the user picks exactly one municipality.
+// Pressing Enter without typing anything picks Oslo.
+static Municipality AskForMunicipality(List<Municipality> municipalities)
+{
+    // "while (true)" repeats forever. The "return" inside is the only way out.
+    while (true)
+    {
+        Console.Write("Which municipality? Type a name or 4-digit number (Enter = Oslo): ");
+
+        // ReadLine waits for the user to type and press Enter. "?? """ handles the rare case of no input at all.
+        var input = Console.ReadLine() ?? "";
+        if (input.Trim() == "")
+        {
+            input = "0301";
+        }
+
+        var matches = MunicipalityFinder.Find(municipalities, input);
+
+        if (matches.Count == 1)
+        {
+            return matches[0]; // Exactly one match: done. [0] means "the first item in the list".
+        }
+
+        if (matches.Count == 0)
+        {
+            Console.WriteLine($"No municipality matches \"{input.Trim()}\". Try again.");
+            continue;
+        }
+
+        // Several matches, e.g. two Herøy. Show them and ask again, this time for the number.
+        Console.WriteLine("Several municipalities match. Type the number of the one you mean:");
+        foreach (var match in matches)
+        {
+            Console.WriteLine($"    {match.Number}  {match.Name}");
+        }
+    }
+}

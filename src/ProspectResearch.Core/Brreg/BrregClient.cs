@@ -108,6 +108,30 @@ public class BrregClient
         return null;
     }
 
+    /// <summary>
+    /// Gets every Norwegian municipality (about 365) with its number and name.
+    /// </summary>
+    public async Task<List<Municipality>> GetMunicipalitiesAsync()
+    {
+        // size=1000 is more than there are municipalities, so we get them all in one call.
+        var url = $"{BaseUrl}/kommuner?size=1000";
+        var response = await _http.GetFromJsonAsync<BrregMunicipalitiesResponse>(url);
+
+        var municipalities = new List<Municipality>();
+        if (response?.Embedded == null)
+        {
+            return municipalities;
+        }
+
+        // Translate each one from Brønnøysund's format into our own Municipality class.
+        foreach (var item in response.Embedded.Municipalities)
+        {
+            municipalities.Add(new Municipality { Number = item.Number, Name = item.Name });
+        }
+
+        return municipalities;
+    }
+
     // Translates Brønnøysund's format into our own Company class.
     private static Company ToCompany(BrregUnit unit)
     {

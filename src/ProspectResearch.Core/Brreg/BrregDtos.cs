@@ -124,3 +124,27 @@ internal class BrregPersonName
     [JsonPropertyName("etternavn")]
     public string LastName { get; set; } = "";
 }
+
+// ---- Municipalities API (/kommuner) ----
+// A list of every Norwegian municipality with its number and name.
+
+internal class BrregMunicipalitiesResponse
+{
+    [JsonPropertyName("_embedded")]
+    public BrregMunicipalitiesEmbedded? Embedded { get; set; }
+}
+
+internal class BrregMunicipalitiesEmbedded
+{
+    [JsonPropertyName("kommuner")]
+    public List<BrregMunicipality> Municipalities { get; set; } = new();
+}
+
+internal class BrregMunicipality
+{
+    [JsonPropertyName("nummer")]
+    public string Number { get; set; } = "";
+
+    [JsonPropertyName("navn")]
+    public string Name { get; set; } = "";
+}
