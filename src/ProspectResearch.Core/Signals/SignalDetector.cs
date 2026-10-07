@@ -22,6 +22,7 @@ public static class SignalDetector
         AddSizeSignal(company, signals);
         AddIndustrySignal(company, signals);
         AddContactSignals(company, signals);
+        AddAgeSignal(company, signals);
 
         return signals;
     }
@@ -82,6 +83,45 @@ public static class SignalDetector
         {
             Add(signals, -1, "No website registered: harder to research, possibly less digital");
         }
+    }
+
+    // Established companies tend to have a steady pipeline of projects to manage.
+    // Very new ones may not have many projects yet.
+    private static void AddAgeSignal(Company company, List<Signal> signals)
+    {
+        if (company.FoundedDate == null)
+        {
+            return; // No founding date registered: no signal either way.
+        }
+
+        // ".Value" takes the actual date out of the nullable "DateOnly?".
+        var founded = company.FoundedDate.Value;
+        var years = YearsSince(founded);
+
+        if (years >= 10)
+        {
+            Add(signals, 1, $"Established company: founded {founded.Year} ({years} years ago)");
+        }
+        else if (years < 2)
+        {
+            Add(signals, -1, $"Very new company: founded {founded:yyyy-MM-dd}, may not have a steady project pipeline yet");
+        }
+        // 2 to 9 years: no signal either way.
+    }
+
+    // Whole years between a date and today, like calculating someone's age.
+    private static int YearsSince(DateOnly date)
+    {
+        var today = DateOnly.FromDateTime(DateTime.Today);
+        var years = today.Year - date.Year;
+
+        // If this year's "anniversary" hasn't happened yet, it's one year less.
+        if (date.AddYears(years) > today)
+        {
+            years--;
+        }
+
+        return years;
     }
 
     // Small helper so each rule above stays one short line.

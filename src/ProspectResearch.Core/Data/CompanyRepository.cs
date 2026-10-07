@@ -21,6 +21,19 @@ public class CompanyRepository
     }
 
     /// <summary>
+    /// Returns the CEO names already saved for these org numbers, as a lookup from org number to name.
+    /// Companies without a saved CEO are left out, so the caller knows to look those up again.
+    /// </summary>
+    public async Task<Dictionary<string, string>> GetSavedCeoNamesAsync(List<string> orgNumbers)
+    {
+        using var db = new ProspectDbContext();
+
+        return await db.Companies
+            .Where(c => orgNumbers.Contains(c.OrgNumber) && c.CeoName != "")
+            .ToDictionaryAsync(c => c.OrgNumber, c => c.CeoName);
+    }
+
+    /// <summary>
     /// Saves companies. Org numbers not in the database yet are added; ones already there are updated
     /// with the latest values. Returns how many were added and how many were updated.
     /// </summary>

@@ -1,4 +1,5 @@
 using ClosedXML.Excel;
+using ProspectResearch.Core.Brreg;
 using ProspectResearch.Core.Models;
 using ProspectResearch.Core.Outreach;
 
@@ -10,18 +11,22 @@ namespace ProspectResearch.Core.Export;
 /// </summary>
 public static class ExcelExporter
 {
+    // Shown instead of an empty cell, so the reader knows we checked and found nothing.
+    private const string NotRegistered = "Not registered";
+
     // The columns of the sheet, in order, with their width in Excel's units (about 1 per character).
-    // The last three are filled in later by the Claude ranking step.
+    // "Why" and "Confidence" are filled in later by the Claude ranking step.
     private static readonly (string Header, int Width)[] Columns =
     {
         ("Company", 35),
         ("Org number", 12),
+        ("Score", 8),
         ("Contact", 25),
         ("Role", 14),
-        ("LinkedIn search link", 20),
-        ("Company info", 50),
+        ("LinkedIn search link", 18),
+        ("Company info", 45),
         ("Why they're a good prospect", 50),
-        ("Evidence/sources", 70),
+        ("Evidence/sources", 60),
         ("Confidence", 12),
     };
 
@@ -43,6 +48,9 @@ public static class ExcelExporter
             WriteProspectRow(sheet, row, prospect);
             row++;
         }
+
+        // Add filter/sort buttons to the header row, covering every row we wrote.
+        sheet.Range(1, 1, row - 1, Columns.Length).SetAutoFilter();
 
         // Create the folder if it doesn't exist yet, then save.
         var folder = Path.GetDirectoryName(Path.GetFullPath(filePath));
@@ -73,54 +81,87 @@ public static class ExcelExporter
     {
         var company = prospect.Company;
         var hasCeo = company.CeoName != "";
-        var linkedInUrl = LinkedInLinks.PeopleSearch(company.CeoName, company.Name);
 
-        sheet.Cell(row, 1).Value = company.Name;
-        sheet.Cell(row, 2).Value = company.OrgNumber;
-        sheet.Cell(row, 3).Value = company.CeoName;
-        sheet.Cell(row, 4).Value = hasCeo ? "Daglig leder" : "";
+        // "col++" uses the current column number, then moves on to the next one.
+        // So the cells below are written in exactly the same order as the Columns list above.
+        var col = 1;
+
+        sheet.Cell(row, col++).Value = company.Name;
+
+        // The org number links to the company's Brønnøysund page: that's where our facts come from.
+        var orgCell = sheet.Cell(row, col++);
+        orgCell.Value = company.OrgNumber;
+        orgCell.SetHyperlink(new XLHyperlink(BrregLinks.CompanyPage(company.OrgNumber)));
+
+        // The score is stored as a number (not text), so Excel can sort and filter it.
+        var scoreCell = sheet.Cell(row, col++);
+        scoreCell.Value = prospect.Score;
+        scoreCell.Style.Font.Bold = true;
+        scoreCell.Style.Alignment.Horizontal = XLAlignmentHorizontalValues.Center;
+
+        sheet.Cell(row, col++).Value = hasCeo ? company.CeoName : NotRegistered;
+        sheet.Cell(row, col++).Value = hasCeo ? "Daglig leder" : "";
 
         // Show short text, but make the cell a clickable link.
-        var linkCell = sheet.Cell(row, 5);
+        var linkCell = sheet.Cell(row, col++);
         linkCell.Value = "Search LinkedIn";
-        linkCell.SetHyperlink(new XLHyperlink(linkedInUrl));
+        linkCell.SetHyperlink(new XLHyperlink(LinkedInLinks.PeopleSearch(company.CeoName, company.Name)));
 
-        sheet.Cell(row, 6).Value = BuildCompanyInfo(company);
+        sheet.Cell(row, col++).Value = BuildCompanyInfo(company);
 
-        // Column 7 (why) and 9 (confidence) stay empty until the Claude step.
-        sheet.Cell(row, 8).Value = BuildEvidence(prospect);
+        col++; // "Why they're a good prospect": skipped for now, the Claude step fills it in later.
+
+        sheet.Cell(row, col++).Value = BuildEvidence(prospect);
+
+        // "Confidence" (the last column) is also left for the Claude step.
 
         // Wrap long text onto several lines, and align everything to the top of the cell.
         sheet.Row(row).Style.Alignment.WrapText = true;
         sheet.Row(row).Style.Alignment.Vertical = XLAlignmentVerticalValues.Top;
     }
 
-    // Short summary of the company, one fact per line.
-    // "\n" starts a new line inside the cell.
+    // Short summary of the company, one fact per line ("\n" starts a new line inside the cell).
     private static string BuildCompanyInfo(Company company)
     {
-        var website = company.Website == "" ? "(no website)" : company.Website;
+        var employees = company.EmployeeCount > 0 ? company.EmployeeCount.ToString() : NotRegistered;
+        var founded = company.FoundedDate?.Year.ToString() ?? NotRegistered;
 
-        return $"{company.IndustryCode} {company.IndustryDescription}\n"
-            + $"{company.EmployeeCount} employees\n"
-            + $"{company.Address}\n"
-            + $"Website: {website}";
+        var lines = new List<string>
+        {
+            $"{company.IndustryCode} {company.IndustryDescription}",
+            $"Employees: {employees}",
+            $"Founded: {founded}",
+            $"Address: {OrNotRegistered(company.Address)}",
+            $"Website: {OrNotRegistered(company.Website)}",
+        };
+
+        return string.Join("\n", lines);
     }
 
-    // The score, then one signal per line with its points and source, e.g.
-    //   Score: 6
-    //   +3 Large company: 85 employees (Brønnøysundregistrene)
+    // The signals as short bullets: "•" for strengths, "–" for weaknesses.
+    // The points are left out (the Score column has the total), and the source is named once at the end.
     private static string BuildEvidence(Prospect prospect)
     {
-        var lines = new List<string> { $"Score: {prospect.Score}" };
+        var lines = prospect.Signals
+            .Select(s => (s.Points > 0 ? "• " : "– ") + s.Text)
+            .ToList();
 
-        foreach (var signal in prospect.Signals)
+        if (lines.Count == 0)
         {
-            // ":+0;-0;0" shows the sign: 3 → "+3", -1 → "-1".
-            lines.Add($"{signal.Points:+0;-0;0} {signal.Text} ({signal.Source})");
+            lines.Add("No signals found");
         }
 
-        // Join the lines into one text, with a line break between each.
+        // Distinct: each source only once, even if many signals came from it.
+        var sources = prospect.Signals.Select(s => s.Source).Distinct();
+        lines.Add("");
+        lines.Add($"Source: {string.Join(", ", sources)} (click the org number to check)");
+
         return string.Join("\n", lines);
+    }
+
+    // Returns the text, or "Not registered" if it's empty.
+    private static string OrNotRegistered(string value)
+    {
+        return value == "" ? NotRegistered : value;
     }
 }

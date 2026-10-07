@@ -35,11 +35,24 @@ Console.WriteLine($"Searching for construction companies in {municipality.Name} 
 var companies = await brreg.SearchConstructionCompaniesAsync(
     municipalityNumber: municipality.Number, minEmployees: 10, maxResults: 20);
 
-// The search doesn't include roles, so look up the CEO for each company separately.
+// The search doesn't include roles, so we need the CEO for each company separately.
+// Use the name saved in the database when we have one, and only ask Brønnøysund for the rest.
+// That saves one web request for every company we already know.
+var savedCeoNames = await repository.GetSavedCeoNamesAsync(companies.Select(c => c.OrgNumber).ToList());
+var fetchedCount = 0;
 foreach (var company in companies)
 {
-    company.CeoName = await brreg.GetCeoNameAsync(company.OrgNumber) ?? "";
+    if (savedCeoNames.TryGetValue(company.OrgNumber, out var savedName))
+    {
+        company.CeoName = savedName;
+    }
+    else
+    {
+        company.CeoName = await brreg.GetCeoNameAsync(company.OrgNumber) ?? "";
+        fetchedCount++;
+    }
 }
+Console.WriteLine($"CEO names: {companies.Count - fetchedCount} from database, {fetchedCount} fetched from Brønnøysund.");
 
 // Save to the database: new companies are added, ones we already had are updated.
 var (added, updated) = await repository.SaveAsync(companies);
@@ -64,9 +77,11 @@ foreach (var prospect in prospects)
     var ceo = company.CeoName == "" ? "(no CEO registered)" : company.CeoName;
     var website = company.Website == "" ? "(no website registered)" : company.Website;
     var linkedIn = LinkedInLinks.PeopleSearch(company.CeoName, company.Name);
+    // "?." and "??": if there's no founding date, show "?" instead.
+    var founded = company.FoundedDate?.Year.ToString() ?? "?";
 
     Console.WriteLine($"#{rank}  Score {prospect.Score}  {company.Name} ({company.OrgNumber})");
-    Console.WriteLine($"    {company.IndustryCode} {company.IndustryDescription} | {company.EmployeeCount} employees | CEO: {ceo}");
+    Console.WriteLine($"    {company.IndustryCode} {company.IndustryDescription} | {company.EmployeeCount} employees | Founded {founded} | CEO: {ceo}");
     Console.WriteLine($"    Website: {website}");
     Console.WriteLine($"    LinkedIn: {linkedIn}");
     Console.WriteLine("    Signals:");
