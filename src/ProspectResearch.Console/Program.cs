@@ -1,4 +1,6 @@
+using System.Globalization;
 using System.Text;
+using ProspectResearch.Core.AI;
 using ProspectResearch.Core.Brreg;
 using ProspectResearch.Core.Data;
 using ProspectResearch.Core.Enrichment;
@@ -30,7 +32,12 @@ var repository = new CompanyRepository();
 await repository.MigrateDatabaseAsync();
 var webClient = new PoliteWebClient(); // shared by both finders, so robots.txt rules are only read once per site
 var service = new ProspectSearchService(
-    new BrregClient(), new BrregAccountsClient(), repository, new WebsiteFinder(webClient), new EmailFinder(webClient));
+    new BrregClient(),
+    new BrregAccountsClient(),
+    repository,
+    new WebsiteFinder(webClient),
+    new EmailFinder(webClient),
+    new ProspectRanker(apiKey));
 
 // Ask what to search for. If Brønnøysund can't be reached, show the friendly message and stop.
 List<Municipality> municipalities;
@@ -47,11 +54,17 @@ var municipality = AskForMunicipality(municipalities);
 var minEmployees = AskForNumber("Minimum employees", defaultValue: 10, min: 0, max: 100_000);
 var maxResults = AskForNumber("How many companies", defaultValue: 20, min: 1, max: ProspectSearchService.MaxResultsLimit);
 
+// The AI ranking needs to know what's being sold. Pressing Enter skips it (and costs nothing).
+Console.WriteLine("What are you selling? Describe it in a sentence, e.g. \"project-management software for contractors\".");
+Console.Write("(Enter = skip AI ranking): ");
+var productDescription = ReadAnswer();
+
 var options = new SearchOptions
 {
     MunicipalityNumber = municipality.Number,
     MinEmployees = minEmployees,
     MaxResults = maxResults,
+    ProductDescription = productDescription,
 };
 
 // Run the search.
@@ -76,6 +89,15 @@ Console.WriteLine($"Saved to database: {result.CompaniesAdded} new, {result.Comp
 Console.WriteLine($"Coverage: contact person {result.WithContactPerson}/{total}, "
     + $"website {result.WithWebsite}/{total} ({result.WebsitesFoundOnWeb} found on the web), "
     + $"email {result.WithEmail}/{total}, revenue {result.WithRevenue}/{total}.");
+
+// Show what the AI step cost, so every run's cost is visible.
+// "0.0000" with InvariantCulture writes e.g. "0.0312" (always with a dot).
+if (result.AiRanking != null)
+{
+    var ai = result.AiRanking;
+    var cost = ai.EstimatedCostUsd.ToString("0.0000", CultureInfo.InvariantCulture);
+    Console.WriteLine($"AI ranking ({ai.Model}): {ai.InputTokens} input + {ai.OutputTokens} output tokens, about ${cost}.");
+}
 
 // Problems with single companies didn't stop the search, but the user should know about them.
 foreach (var warning in result.Warnings)
@@ -207,6 +229,17 @@ static void PrintProspects(List<Prospect> prospects)
         {
             // ":+0;-0;0" formats a number with its sign: 3 → "+3", -1 → "-1", 0 → "0".
             Console.WriteLine($"      {signal.Points:+0;-0;0}  {signal.Text}");
+        }
+
+        // The AI's reasons, if the AI ranking ran.
+        if (prospect.Reasons.Count > 0)
+        {
+            var fit = prospect.GoodFit == false ? ", not a strong fit" : "";
+            Console.WriteLine($"    Why (AI, confidence {prospect.Confidence}{fit}):");
+            foreach (var reason in prospect.Reasons)
+            {
+                Console.WriteLine($"      - {reason.Text}");
+            }
         }
         Console.WriteLine();
 

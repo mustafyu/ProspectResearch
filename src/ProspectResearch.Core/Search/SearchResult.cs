@@ -1,3 +1,4 @@
+using ProspectResearch.Core.AI;
 using ProspectResearch.Core.Models;
 
 namespace ProspectResearch.Core.Search;
@@ -10,6 +11,9 @@ public class SearchResult
 {
     // Best prospects first.
     public List<Prospect> Prospects { get; set; } = new();
+
+    // Details about the AI ranking (model, tokens, cost). Null if it didn't run.
+    public AiRankingResult? AiRanking { get; set; }
 
     // Problems that didn't stop the search, e.g. one company's accounts couldn't be fetched.
     // Written for the user, so the app can show them as they are.

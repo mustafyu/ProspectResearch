@@ -1,4 +1,5 @@
 using System.Text.Json;
+using ProspectResearch.Core.AI;
 using ProspectResearch.Core.Brreg;
 using ProspectResearch.Core.Data;
 using ProspectResearch.Core.Enrichment;
@@ -33,6 +34,9 @@ public class ProspectSearchService
     private readonly WebsiteFinder _websiteFinder;
     private readonly EmailFinder _emailFinder;
 
+    // Optional: without a ranker (null), searches just use the signal ranking.
+    private readonly ProspectRanker? _ranker;
+
     // A constructor runs when someone writes "new ProspectSearchService(...)".
     // The service gets its helpers handed in instead of creating them itself. This is called
     // "dependency injection": the app decides how the helpers are set up, and the web app
@@ -42,13 +46,15 @@ public class ProspectSearchService
         BrregAccountsClient accounts,
         CompanyRepository repository,
         WebsiteFinder websiteFinder,
-        EmailFinder emailFinder)
+        EmailFinder emailFinder,
+        ProspectRanker? ranker = null)
     {
         _brreg = brreg;
         _accounts = accounts;
         _repository = repository;
         _websiteFinder = websiteFinder;
         _emailFinder = emailFinder;
+        _ranker = ranker;
     }
 
     /// <summary>
@@ -110,7 +116,35 @@ public class ProspectSearchService
             .OrderByDescending(p => p.Score)
             .ToList();
 
+        // 5. Optional: let the AI rank the best prospects for what the user sells, and write reasons.
+        await RankWithAiAsync(options.ProductDescription.Trim(), result);
+
         return result;
+    }
+
+    // Sends the top prospects (by signal score) to the AI. If the AI step fails, the search
+    // still succeeds with the signal ranking, and the user gets a warning explaining why.
+    private async Task RankWithAiAsync(string productDescription, SearchResult result)
+    {
+        if (_ranker == null || productDescription == "" || result.Prospects.Count == 0)
+        {
+            return;
+        }
+
+        // Take the first N for the AI, and keep the rest (if any) in signal order after them.
+        var top = result.Prospects.Take(ProspectRanker.MaxProspects).ToList();
+        var rest = result.Prospects.Skip(ProspectRanker.MaxProspects).ToList();
+
+        try
+        {
+            var aiRanking = await _ranker.RankAsync(productDescription, top);
+            result.Prospects = aiRanking.RankedProspects.Concat(rest).ToList();
+            result.AiRanking = aiRanking;
+        }
+        catch (AiRankingFailedException ex)
+        {
+            result.Warnings.Add($"AI ranking didn't work: {ex.Message} Showing the signal ranking instead.");
+        }
     }
 
     // For each company: reuse the saved contact info if it's recent, otherwise look it up.

@@ -122,11 +122,15 @@ public static class ExcelExporter
 
         sheet.Cell(row, col++).Value = BuildCompanyInfo(company);
 
-        col++; // "Why they're a good prospect": skipped for now, the Claude step fills it in later.
+        // "Why" and "Confidence" come from the AI ranking. They stay empty if it didn't run.
+        sheet.Cell(row, col++).Value = BuildWhyText(prospect);
 
         sheet.Cell(row, col++).Value = BuildEvidence(prospect);
 
-        // "Confidence" (the last column) is also left for the Claude step.
+        // Capitalise the first letter: "high" → "High".
+        sheet.Cell(row, col++).Value = prospect.Confidence == ""
+            ? ""
+            : char.ToUpper(prospect.Confidence[0]) + prospect.Confidence[1..];
 
         // Wrap long text onto several lines, and align everything to the top of the cell.
         sheet.Row(row).Style.Alignment.WrapText = true;
@@ -200,6 +204,28 @@ public static class ExcelExporter
         return company.WebsiteSource == DataSources.WebsiteGuess
             ? $"{company.Website} (found on the web, org.nr verified)"
             : company.Website;
+    }
+
+    // The AI's reasons, numbered, each with the sources of the signals it's based on, e.g.
+    //   1. Revenue grew 23% to NOK 10.1 bn, so they're taking on more projects. [Regnskapsregisteret (...)]
+    private static string BuildWhyText(Prospect prospect)
+    {
+        var lines = new List<string>();
+
+        if (prospect.GoodFit == false)
+        {
+            lines.Add("Not a strong fit for your product:");
+        }
+
+        var number = 1;
+        foreach (var reason in prospect.Reasons)
+        {
+            var sources = string.Join(", ", reason.Evidence.Select(s => s.Source).Distinct());
+            lines.Add($"{number}. {reason.Text} [{sources}]");
+            number++;
+        }
+
+        return string.Join("\n", lines);
     }
 
     // The signals as short bullets: "•" for strengths, "–" for weaknesses.
