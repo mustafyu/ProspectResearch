@@ -20,29 +20,8 @@ public class BrregClient
     //   INNH = innehaver (owner), for sole proprietorships
     private static readonly string[] ContactRoleCodes = { "DAGL", "LEDE", "KONT", "INNH" };
 
-    // HttpClient is .NET's built-in way to call websites from code.
-    private readonly HttpClient _http = new HttpClient();
-
-    /// <summary>
-    /// Searches for companies by name and returns the first match, or null if none was found.
-    /// </summary>
-    public async Task<Company?> SearchByNameAsync(string name)
-    {
-        // EscapeDataString makes spaces and ÆØÅ safe to put in a web address.
-        var url = $"{BaseUrl}/enheter?navn={Uri.EscapeDataString(name)}&size=1";
-
-        // Download the JSON and fill in our BrregSearchResponse classes from it.
-        var response = await _http.GetFromJsonAsync<BrregSearchResponse>(url);
-
-        // "?." means: only continue if the thing on the left is not null.
-        var firstUnit = response?.Embedded?.Units.FirstOrDefault();
-        if (firstUnit == null)
-        {
-            return null;
-        }
-
-        return ToCompany(firstUnit);
-    }
+    // HttpClient is .NET's built-in way to call websites from code. This one has our 30-second timeout.
+    private readonly HttpClient _http = BrregHttp.CreateClient();
 
     /// <summary>
     /// Finds active companies in one municipality, in the given industries, with at least a given number of employees.
@@ -69,7 +48,7 @@ public class BrregClient
             + "&underTvangsavviklingEllerTvangsopplosning=false"
             + $"&size={maxResults}";
 
-        var response = await _http.GetFromJsonAsync<BrregSearchResponse>(url);
+        var response = await GetJsonAsync<BrregSearchResponse>(url);
 
         // Start with an empty list, then add one Company per result.
         var companies = new List<Company>();
@@ -95,7 +74,7 @@ public class BrregClient
         var url = $"{BaseUrl}/enheter/{Uri.EscapeDataString(orgNumber)}/roller";
 
         // "using" closes the response when we're done with it.
-        using var httpResponse = await _http.GetAsync(url);
+        using var httpResponse = await BrregHttp.GetWithRetryAsync(_http, url);
 
         // Some units (e.g. foreign companies) have no roles page at all, and Brønnøysund answers
         // 404 "not found". That just means "no contact person", so it shouldn't crash the search.
@@ -144,7 +123,7 @@ public class BrregClient
     {
         // size=1000 is more than there are municipalities, so we get them all in one call.
         var url = $"{BaseUrl}/kommuner?size=1000";
-        var response = await _http.GetFromJsonAsync<BrregMunicipalitiesResponse>(url);
+        var response = await GetJsonAsync<BrregMunicipalitiesResponse>(url);
 
         var municipalities = new List<Municipality>();
         if (response?.Embedded == null)
@@ -159,6 +138,16 @@ public class BrregClient
         }
 
         return municipalities;
+    }
+
+    // Downloads JSON (with retries) and fills in the given class from it.
+    // "<T>" makes this a generic method: T stands for whichever class you ask for,
+    // e.g. GetJsonAsync<BrregSearchResponse>(url). One method then works for every response type.
+    private async Task<T?> GetJsonAsync<T>(string url)
+    {
+        using var response = await BrregHttp.GetWithRetryAsync(_http, url);
+        response.EnsureSuccessStatusCode(); // An error answer (after retries) becomes an exception.
+        return await response.Content.ReadFromJsonAsync<T>();
     }
 
     // Translates Brønnøysund's format into our own Company class.

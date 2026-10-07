@@ -1,3 +1,4 @@
+using System.Text.Json;
 using ProspectResearch.Core.Brreg;
 using ProspectResearch.Core.Data;
 using ProspectResearch.Core.Enrichment;
@@ -21,6 +22,10 @@ public class ProspectSearchService
 
     // Saved contact info and accounts are reused for this long, then looked up again so they don't go stale.
     private static readonly TimeSpan MaxAgeOfSavedInfo = TimeSpan.FromDays(30);
+
+    // Shown to the user when Brønnøysund can't be reached (after the retries in BrregHttp).
+    private const string BrregUnavailableMessage =
+        "Couldn't get data from Brønnøysund right now. Check your internet connection, or try again in a few minutes.";
 
     private readonly BrregClient _brreg;
     private readonly BrregAccountsClient _accounts;
@@ -49,14 +54,25 @@ public class ProspectSearchService
     /// <summary>
     /// All Norwegian municipalities, so the app can let the user pick one.
     /// </summary>
-    public Task<List<Municipality>> GetMunicipalitiesAsync()
+    /// Throws a SearchFailedException (with a message for the user) if Brønnøysund can't be reached.
+    /// </summary>
+    public async Task<List<Municipality>> GetMunicipalitiesAsync()
     {
-        return _brreg.GetMunicipalitiesAsync();
+        try
+        {
+            return await _brreg.GetMunicipalitiesAsync();
+        }
+        catch (Exception ex) when (IsLookupProblem(ex))
+        {
+            throw new SearchFailedException(BrregUnavailableMessage, ex);
+        }
     }
 
     /// <summary>
     /// Runs a full search and returns the prospects, best first.
-    /// Throws an ArgumentException if the options don't make sense.
+    /// Throws an ArgumentException if the options don't make sense, and a SearchFailedException
+    /// (with a message for the user) if Brønnøysund can't be reached.
+    /// Problems with single companies don't stop the search: they end up in result.Warnings.
     /// </summary>
     public async Task<SearchResult> SearchAsync(SearchOptions options)
     {
@@ -64,9 +80,18 @@ public class ProspectSearchService
 
         var result = new SearchResult();
 
-        // 1. Fetch the matching companies from Brønnøysund.
-        var companies = await _brreg.SearchCompaniesAsync(
-            options.MunicipalityNumber, options.IndustryCodes, options.MinEmployees, options.MaxResults);
+        // 1. Fetch the matching companies from Brønnøysund. Without them there's nothing to do,
+        //    so a failure here stops the search with a clear message.
+        List<Company> companies;
+        try
+        {
+            companies = await _brreg.SearchCompaniesAsync(
+                options.MunicipalityNumber, options.IndustryCodes, options.MinEmployees, options.MaxResults);
+        }
+        catch (Exception ex) when (IsLookupProblem(ex))
+        {
+            throw new SearchFailedException(BrregUnavailableMessage, ex);
+        }
 
         // 2. Fill in contact info (person, website, email) and accounts (revenue, profit),
         //    reusing what we saved in earlier searches when it's recent enough.
@@ -101,8 +126,17 @@ public class ProspectSearchService
             }
             else
             {
-                await LookUpContactInfoAsync(company);
-                result.ContactInfoLookedUp++;
+                // If the lookup fails for this one company, note it and carry on with the rest.
+                // Its "checked at" date stays empty, so it's tried again next search.
+                try
+                {
+                    await LookUpContactInfoAsync(company);
+                    result.ContactInfoLookedUp++;
+                }
+                catch (Exception ex) when (IsLookupProblem(ex))
+                {
+                    result.Warnings.Add($"Couldn't look up contact info for {company.Name} ({company.OrgNumber}). It will be tried again next search.");
+                }
             }
         }
     }
@@ -181,18 +215,35 @@ public class ProspectSearchService
             }
             else
             {
-                var accounts = await _accounts.GetLatestAccountsAsync(company.OrgNumber);
-                if (accounts != null)
+                // Same as for contact info: one failing company doesn't stop the search.
+                try
                 {
-                    company.AccountsYear = accounts.Year;
-                    company.Revenue = accounts.Revenue;
-                    company.PreviousRevenue = accounts.PreviousRevenue;
-                    company.Profit = accounts.Profit;
+                    var accounts = await _accounts.GetLatestAccountsAsync(company.OrgNumber);
+                    if (accounts != null)
+                    {
+                        company.AccountsYear = accounts.Year;
+                        company.Revenue = accounts.Revenue;
+                        company.PreviousRevenue = accounts.PreviousRevenue;
+                        company.Profit = accounts.Profit;
+                    }
+                    company.AccountsCheckedAt = DateTime.UtcNow;
+                    result.AccountsLookedUp++;
                 }
-                company.AccountsCheckedAt = DateTime.UtcNow;
-                result.AccountsLookedUp++;
+                catch (Exception ex) when (IsLookupProblem(ex))
+                {
+                    result.Warnings.Add($"Couldn't look up accounts for {company.Name} ({company.OrgNumber}). It will be tried again next search.");
+                }
             }
         }
+    }
+
+    // The kinds of errors a lookup can run into: the site couldn't be reached or answered
+    // with an error (HttpRequestException), it took too long (TaskCanceledException), or it
+    // sent something that isn't the JSON we expected (JsonException).
+    // Anything else is a bug in our own code, and should NOT be hidden.
+    private static bool IsLookupProblem(Exception ex)
+    {
+        return ex is HttpRequestException or TaskCanceledException or JsonException;
     }
 
     // True if the info was checked less than MaxAgeOfSavedInfo ago.

@@ -11,6 +11,10 @@ public class SearchResult
     // Best prospects first.
     public List<Prospect> Prospects { get; set; } = new();
 
+    // Problems that didn't stop the search, e.g. one company's accounts couldn't be fetched.
+    // Written for the user, so the app can show them as they are.
+    public List<string> Warnings { get; } = new();
+
     // How many companies had recent contact info saved in our database (reused),
     // and how many we had to look up (Brønnøysund roles + their website).
     public int ContactInfoFromDatabase { get; set; }

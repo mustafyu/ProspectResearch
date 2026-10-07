@@ -32,8 +32,17 @@ var webClient = new PoliteWebClient(); // shared by both finders, so robots.txt 
 var service = new ProspectSearchService(
     new BrregClient(), new BrregAccountsClient(), repository, new WebsiteFinder(webClient), new EmailFinder(webClient));
 
-// Ask what to search for.
-var municipalities = await service.GetMunicipalitiesAsync();
+// Ask what to search for. If Brønnøysund can't be reached, show the friendly message and stop.
+List<Municipality> municipalities;
+try
+{
+    municipalities = await service.GetMunicipalitiesAsync();
+}
+catch (SearchFailedException ex)
+{
+    Console.WriteLine(ex.Message);
+    return;
+}
 var municipality = AskForMunicipality(municipalities);
 var minEmployees = AskForNumber("Minimum employees", defaultValue: 10, min: 0, max: 100_000);
 var maxResults = AskForNumber("How many companies", defaultValue: 20, min: 1, max: ProspectSearchService.MaxResultsLimit);
@@ -49,7 +58,16 @@ var options = new SearchOptions
 Console.WriteLine();
 Console.WriteLine($"Searching for construction companies in {municipality.Name} ({municipality.Number})...");
 Console.WriteLine("(Looking up contact info can take a little while the first time: we visit company websites.)");
-var result = await service.SearchAsync(options);
+SearchResult result;
+try
+{
+    result = await service.SearchAsync(options);
+}
+catch (SearchFailedException ex)
+{
+    Console.WriteLine(ex.Message);
+    return;
+}
 
 var total = result.Prospects.Count;
 Console.WriteLine($"Contact info: {result.ContactInfoFromDatabase} reused from database, {result.ContactInfoLookedUp} looked up.");
@@ -58,6 +76,12 @@ Console.WriteLine($"Saved to database: {result.CompaniesAdded} new, {result.Comp
 Console.WriteLine($"Coverage: contact person {result.WithContactPerson}/{total}, "
     + $"website {result.WithWebsite}/{total} ({result.WebsitesFoundOnWeb} found on the web), "
     + $"email {result.WithEmail}/{total}, revenue {result.WithRevenue}/{total}.");
+
+// Problems with single companies didn't stop the search, but the user should know about them.
+foreach (var warning in result.Warnings)
+{
+    Console.WriteLine($"Warning: {warning}");
+}
 
 if (result.Prospects.Count == 0)
 {

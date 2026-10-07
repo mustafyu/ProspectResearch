@@ -12,7 +12,8 @@ public class BrregAccountsClient
 {
     private const string BaseUrl = "https://data.brreg.no/regnskapsregisteret/regnskap";
 
-    private readonly HttpClient _http = new HttpClient();
+    // This HttpClient has our 30-second timeout (see BrregHttp).
+    private readonly HttpClient _http = BrregHttp.CreateClient();
 
     /// <summary>
     /// Returns the key numbers from the company's latest accounts, or null if it has none
@@ -20,7 +21,7 @@ public class BrregAccountsClient
     /// </summary>
     public async Task<AccountsSummary?> GetLatestAccountsAsync(string orgNumber)
     {
-        using var httpResponse = await _http.GetAsync($"{BaseUrl}/{Uri.EscapeDataString(orgNumber)}");
+        using var httpResponse = await BrregHttp.GetWithRetryAsync(_http, $"{BaseUrl}/{Uri.EscapeDataString(orgNumber)}");
 
         // No accounts registered: that's a normal answer, not an error.
         if (httpResponse.StatusCode == HttpStatusCode.NotFound)
