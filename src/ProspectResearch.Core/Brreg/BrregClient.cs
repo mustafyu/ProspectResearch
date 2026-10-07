@@ -1,3 +1,4 @@
+using System.Net;
 using System.Net.Http.Json;
 using ProspectResearch.Core.Models;
 
@@ -12,12 +13,12 @@ public class BrregClient
     // "const" means this value never changes.
     private const string BaseUrl = "https://data.brreg.no/enhetsregisteret/api";
 
-    // Construction industry codes: 41 = buildings, 42 = civil engineering, 43 = specialised trades.
-    // Brønnøysund matches every code that starts with these numbers (e.g. 43.320).
-    private const string ConstructionIndustryCodes = "41,42,43";
-
-    // Brønnøysund's role code for daglig leder (CEO).
-    private const string CeoRoleCode = "DAGL";
+    // Who to contact, in order of preference (Brønnøysund's role codes):
+    //   DAGL = daglig leder (CEO)
+    //   LEDE = styrets leder (board chair), for AS companies without a daglig leder
+    //   KONT = kontaktperson (contact person), e.g. for NUF (Norwegian branches of foreign companies)
+    //   INNH = innehaver (owner), for sole proprietorships
+    private static readonly string[] ContactRoleCodes = { "DAGL", "LEDE", "KONT", "INNH" };
 
     // HttpClient is .NET's built-in way to call websites from code.
     private readonly HttpClient _http = new HttpClient();
@@ -44,16 +45,21 @@ public class BrregClient
     }
 
     /// <summary>
-    /// Finds construction companies in one municipality with at least a given number of employees.
+    /// Finds active companies in one municipality, in the given industries, with at least a given number of employees.
     /// </summary>
     /// <param name="municipalityNumber">4-digit municipality number, e.g. "0301" for Oslo.</param>
+    /// <param name="industryCodes">Industry code prefixes, e.g. "41". Brønnøysund matches every code
+    /// that starts with them, so "43" also finds "43.320".</param>
     /// <param name="minEmployees">Skip companies smaller than this.</param>
     /// <param name="maxResults">How many companies to return at most.</param>
-    public async Task<List<Company>> SearchConstructionCompaniesAsync(
-        string municipalityNumber, int minEmployees, int maxResults)
+    public async Task<List<Company>> SearchCompaniesAsync(
+        string municipalityNumber, List<string> industryCodes, int minEmployees, int maxResults)
     {
+        // Brønnøysund wants the codes as one comma-separated text: "41,42,43".
+        var codes = string.Join(",", industryCodes.Select(Uri.EscapeDataString));
+
         var url = $"{BaseUrl}/enheter"
-            + $"?naeringskode={ConstructionIndustryCodes}"
+            + $"?naeringskode={codes}"
             + $"&kommunenummer={Uri.EscapeDataString(municipalityNumber)}"
             + $"&fraAntallAnsatte={minEmployees}"
             // Skip companies that are bankrupt (konkurs) or being shut down (avvikling).
@@ -81,31 +87,49 @@ public class BrregClient
     }
 
     /// <summary>
-    /// Looks up a company's daglig leder (CEO). Returns null if none is registered.
+    /// Finds the best person to contact at a company: the daglig leder if there is one,
+    /// otherwise the next role in ContactRoleCodes. Returns null if none of them is registered.
     /// </summary>
-    public async Task<string?> GetCeoNameAsync(string orgNumber)
+    public async Task<ContactPerson?> GetContactPersonAsync(string orgNumber)
     {
         var url = $"{BaseUrl}/enheter/{Uri.EscapeDataString(orgNumber)}/roller";
-        var response = await _http.GetFromJsonAsync<BrregRolesResponse>(url);
+
+        // "using" closes the response when we're done with it.
+        using var httpResponse = await _http.GetAsync(url);
+
+        // Some units (e.g. foreign companies) have no roles page at all, and Brønnøysund answers
+        // 404 "not found". That just means "no contact person", so it shouldn't crash the search.
+        if (httpResponse.StatusCode == HttpStatusCode.NotFound)
+        {
+            return null;
+        }
+
+        // Any other error (e.g. Brønnøysund is down) still stops with an exception.
+        httpResponse.EnsureSuccessStatusCode();
+
+        var response = await httpResponse.Content.ReadFromJsonAsync<BrregRolesResponse>();
         if (response == null)
         {
             return null;
         }
 
-        foreach (var group in response.RoleGroups)
+        // Try each role code in order of preference, and return the first active person found.
+        foreach (var roleCode in ContactRoleCodes)
         {
-            // "continue" skips to the next group. We only care about daglig leder.
-            if (group.Type.Code != CeoRoleCode)
+            foreach (var group in response.RoleGroups)
             {
-                continue;
-            }
-
-            foreach (var role in group.Roles)
-            {
-                // Skip people who have left the role, and roles held by a company.
-                if (!role.Deregistered && role.Person != null)
+                foreach (var role in group.Roles)
                 {
-                    return FormatPersonName(role.Person.Name);
+                    // Skip other roles, people who have left the role, and roles held by a company.
+                    if (role.Type.Code == roleCode && !role.Deregistered && role.Person != null)
+                    {
+                        return new ContactPerson
+                        {
+                            Name = FormatPersonName(role.Person.Name),
+                            Role = role.Type.Description,
+                            LastChanged = group.LastChanged,
+                        };
+                    }
                 }
             }
         }
@@ -151,6 +175,8 @@ public class BrregClient
             Address = FormatAddress(unit.BusinessAddress),
             Municipality = unit.BusinessAddress?.Municipality ?? "",
             Website = unit.Website ?? "",
+            // Only name a source when there actually is a website.
+            WebsiteSource = string.IsNullOrEmpty(unit.Website) ? "" : DataSources.Brreg,
             FoundedDate = unit.FoundedDate
         };
     }

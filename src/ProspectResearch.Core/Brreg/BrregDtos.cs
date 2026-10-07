@@ -75,8 +75,9 @@ internal class BrregAddress
 }
 
 // ---- Roles API (/enheter/{orgnumber}/roller) ----
-// Roles come in groups, e.g. "Daglig leder" (DAGL) or "Styre" (the board).
-// Each group has a type and a list of people in that role.
+// Roles come in groups, e.g. "Daglig leder" (DAGL) or "Styre" (STYR, the board).
+// Each group has a type and a list of roles; each role has its own type too.
+// Example: the group STYR contains the role LEDE (styrets leder) and the roles MEDL (board members).
 
 internal class BrregRolesResponse
 {
@@ -89,19 +90,31 @@ internal class BrregRoleGroup
     [JsonPropertyName("type")]
     public BrregRoleType Type { get; set; } = new();
 
+    // When this group was last changed in the register, e.g. a new CEO registered.
+    [JsonPropertyName("sistEndret")]
+    public DateOnly? LastChanged { get; set; }
+
     [JsonPropertyName("roller")]
     public List<BrregRole> Roles { get; set; } = new();
 }
 
 internal class BrregRoleType
 {
-    // Short code for the role, e.g. "DAGL" for daglig leder (CEO).
+    // Short code for the role, e.g. "DAGL" for daglig leder (CEO), "LEDE" for styrets leder.
     [JsonPropertyName("kode")]
     public string Code { get; set; } = "";
+
+    // Norwegian text for the role, e.g. "Daglig leder" or "Styrets leder".
+    [JsonPropertyName("beskrivelse")]
+    public string Description { get; set; } = "";
 }
 
 internal class BrregRole
 {
+    // Which role this is, e.g. LEDE inside the STYR group.
+    [JsonPropertyName("type")]
+    public BrregRoleType Type { get; set; } = new();
+
     // True if the person no longer has this role.
     [JsonPropertyName("avregistrert")]
     public bool Deregistered { get; set; }

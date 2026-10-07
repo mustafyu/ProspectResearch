@@ -22,7 +22,8 @@ public static class ExcelExporter
         ("Org number", 12),
         ("Score", 8),
         ("Contact", 25),
-        ("Role", 14),
+        ("Role", 24),
+        ("Email", 28),
         ("LinkedIn search link", 18),
         ("Company info", 45),
         ("Why they're a good prospect", 50),
@@ -80,7 +81,7 @@ public static class ExcelExporter
     private static void WriteProspectRow(IXLWorksheet sheet, int row, Prospect prospect)
     {
         var company = prospect.Company;
-        var hasCeo = company.CeoName != "";
+        var hasContact = company.ContactName != "";
 
         // "col++" uses the current column number, then moves on to the next one.
         // So the cells below are written in exactly the same order as the Columns list above.
@@ -99,13 +100,25 @@ public static class ExcelExporter
         scoreCell.Style.Font.Bold = true;
         scoreCell.Style.Alignment.Horizontal = XLAlignmentHorizontalValues.Center;
 
-        sheet.Cell(row, col++).Value = hasCeo ? company.CeoName : NotRegistered;
-        sheet.Cell(row, col++).Value = hasCeo ? "Daglig leder" : "";
+        sheet.Cell(row, col++).Value = hasContact ? company.ContactName : NotRegistered;
+        sheet.Cell(row, col++).Value = hasContact ? BuildRoleText(company) : "";
+
+        // The email links to "mailto:", so clicking it opens a new email to that address.
+        var emailCell = sheet.Cell(row, col++);
+        if (company.Email != "")
+        {
+            emailCell.Value = company.Email;
+            emailCell.SetHyperlink(new XLHyperlink("mailto:" + company.Email));
+        }
+        else
+        {
+            emailCell.Value = "Not found";
+        }
 
         // Show short text, but make the cell a clickable link.
         var linkCell = sheet.Cell(row, col++);
         linkCell.Value = "Search LinkedIn";
-        linkCell.SetHyperlink(new XLHyperlink(LinkedInLinks.PeopleSearch(company.CeoName, company.Name)));
+        linkCell.SetHyperlink(new XLHyperlink(LinkedInLinks.PeopleSearch(company.ContactName, company.Name)));
 
         sheet.Cell(row, col++).Value = BuildCompanyInfo(company);
 
@@ -132,10 +145,34 @@ public static class ExcelExporter
             $"Employees: {employees}",
             $"Founded: {founded}",
             $"Address: {OrNotRegistered(company.Address)}",
-            $"Website: {OrNotRegistered(company.Website)}",
+            $"Website: {BuildWebsiteText(company)}",
         };
 
         return string.Join("\n", lines);
+    }
+
+    // E.g. "Daglig leder" and, on the next line, "Brønnøysund, updated 2018".
+    // An old year warns the salesperson that the registration may be out of date.
+    private static string BuildRoleText(Company company)
+    {
+        var updated = company.ContactRoleUpdated == null
+            ? "Brønnøysund"
+            : $"Brønnøysund, updated {company.ContactRoleUpdated.Value.Year}";
+
+        return $"{company.ContactRole}\n({updated})";
+    }
+
+    // The website, plus a note when we found it ourselves rather than in Brønnøysund.
+    private static string BuildWebsiteText(Company company)
+    {
+        if (company.Website == "")
+        {
+            return "Not found";
+        }
+
+        return company.WebsiteSource == DataSources.WebsiteGuess
+            ? $"{company.Website} (found on the web, org.nr verified)"
+            : company.Website;
     }
 
     // The signals as short bullets: "•" for strengths, "–" for weaknesses.

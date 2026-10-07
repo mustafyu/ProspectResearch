@@ -1,0 +1,22 @@
+namespace ProspectResearch.Core.Search;
+
+/// <summary>
+/// What to search for. The app (console now, web later) fills one of these in
+/// and hands it to ProspectSearchService. Every option except the municipality has a sensible default.
+/// </summary>
+public class SearchOptions
+{
+    // 4-digit municipality number, e.g. "0301" for Oslo. Required: there's no default.
+    public string MunicipalityNumber { get; set; } = "";
+
+    // Industry code prefixes to include. The default is all of construction:
+    // 41 = buildings, 42 = civil engineering, 43 = specialised trades.
+    public List<string> IndustryCodes { get; set; } = new() { "41", "42", "43" };
+
+    // Skip companies with fewer employees than this.
+    public int MinEmployees { get; set; } = 10;
+
+    // How many companies to fetch at most. Each one can need an extra request for its CEO,
+    // so the service limits this (see ProspectSearchService.MaxResultsLimit).
+    public int MaxResults { get; set; } = 20;
+}

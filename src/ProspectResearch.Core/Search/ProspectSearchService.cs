@@ -1,0 +1,191 @@
+using ProspectResearch.Core.Brreg;
+using ProspectResearch.Core.Data;
+using ProspectResearch.Core.Enrichment;
+using ProspectResearch.Core.Models;
+using ProspectResearch.Core.Signals;
+
+namespace ProspectResearch.Core.Search;
+
+/// <summary>
+/// The whole prospect search in one place: fetch companies, fill in their contact info
+/// (reusing what the database already knows), save them, score them with signals, and sort them best-first.
+///
+/// It never reads input or prints anything. That's the app's job. So the console app
+/// and the web app can both use exactly the same search.
+/// </summary>
+public class ProspectSearchService
+{
+    // Upper limit for SearchOptions.MaxResults. Each company can need its own lookups
+    // (Brønnøysund roles, website, email), so this keeps every search reasonably quick and polite.
+    public const int MaxResultsLimit = 100;
+
+    // Saved contact info is reused for this long, then looked up again so it doesn't go stale.
+    private static readonly TimeSpan ContactInfoMaxAge = TimeSpan.FromDays(30);
+
+    private readonly BrregClient _brreg;
+    private readonly CompanyRepository _repository;
+    private readonly WebsiteFinder _websiteFinder;
+    private readonly EmailFinder _emailFinder;
+
+    // A constructor runs when someone writes "new ProspectSearchService(...)".
+    // The service gets its helpers handed in instead of creating them itself. This is called
+    // "dependency injection": the app decides how the helpers are set up, and the web app
+    // will rely on exactly this later.
+    public ProspectSearchService(
+        BrregClient brreg, CompanyRepository repository, WebsiteFinder websiteFinder, EmailFinder emailFinder)
+    {
+        _brreg = brreg;
+        _repository = repository;
+        _websiteFinder = websiteFinder;
+        _emailFinder = emailFinder;
+    }
+
+    /// <summary>
+    /// All Norwegian municipalities, so the app can let the user pick one.
+    /// </summary>
+    public Task<List<Municipality>> GetMunicipalitiesAsync()
+    {
+        return _brreg.GetMunicipalitiesAsync();
+    }
+
+    /// <summary>
+    /// Runs a full search and returns the prospects, best first.
+    /// Throws an ArgumentException if the options don't make sense.
+    /// </summary>
+    public async Task<SearchResult> SearchAsync(SearchOptions options)
+    {
+        Validate(options);
+
+        var result = new SearchResult();
+
+        // 1. Fetch the matching companies from Brønnøysund.
+        var companies = await _brreg.SearchCompaniesAsync(
+            options.MunicipalityNumber, options.IndustryCodes, options.MinEmployees, options.MaxResults);
+
+        // 2. Fill in each company's contact info: person, website and email.
+        await FillInContactInfoAsync(companies, result);
+
+        // 3. Save to the database: new companies are added, ones we already had are updated.
+        var (added, updated) = await _repository.SaveAsync(companies);
+        result.CompaniesAdded = added;
+        result.CompaniesUpdated = updated;
+
+        // 4. Score each company with signals, and sort from highest to lowest score.
+        result.Prospects = companies
+            .Select(c => new Prospect { Company = c, Signals = SignalDetector.Detect(c) })
+            .OrderByDescending(p => p.Score)
+            .ToList();
+
+        return result;
+    }
+
+    // For each company: reuse the saved contact info if it's recent, otherwise look it up.
+    private async Task FillInContactInfoAsync(List<Company> companies, SearchResult result)
+    {
+        var orgNumbers = companies.Select(c => c.OrgNumber).ToList();
+        var savedCompanies = await _repository.GetSavedCompaniesAsync(orgNumbers);
+
+        foreach (var company in companies)
+        {
+            if (savedCompanies.TryGetValue(company.OrgNumber, out var saved) && IsRecent(saved.ContactInfoCheckedAt))
+            {
+                CopySavedContactInfo(saved, company);
+                result.ContactInfoFromDatabase++;
+            }
+            else
+            {
+                await LookUpContactInfoAsync(company);
+                result.ContactInfoLookedUp++;
+            }
+        }
+    }
+
+    // The "waterfall": each piece of contact info comes from the first source that has it,
+    // and we always record which source that was.
+    private async Task LookUpContactInfoAsync(Company company)
+    {
+        // Contact person: daglig leder, or the next best registered role (see BrregClient).
+        var contact = await _brreg.GetContactPersonAsync(company.OrgNumber);
+        if (contact != null)
+        {
+            company.ContactName = contact.Name;
+            company.ContactRole = contact.Role;
+            company.ContactRoleUpdated = contact.LastChanged;
+        }
+
+        // Website: Brønnøysund's if it has one (already filled in), otherwise try to find it ourselves.
+        if (company.Website == "")
+        {
+            var website = await _websiteFinder.FindAsync(company);
+            if (website != null)
+            {
+                company.Website = website;
+                company.WebsiteSource = DataSources.WebsiteGuess;
+            }
+        }
+
+        // Email: a general address from the company's own website, if we know the website.
+        if (company.Website != "")
+        {
+            var email = await _emailFinder.FindGeneralEmailAsync(company.Website);
+            if (email != null)
+            {
+                company.Email = email;
+                company.EmailSource = DataSources.CompanyWebsite;
+            }
+        }
+
+        company.ContactInfoCheckedAt = DateTime.UtcNow;
+    }
+
+    // Copies contact info we saved earlier onto the fresh company from Brønnøysund.
+    private static void CopySavedContactInfo(Company saved, Company company)
+    {
+        company.ContactName = saved.ContactName;
+        company.ContactRole = saved.ContactRole;
+        company.ContactRoleUpdated = saved.ContactRoleUpdated;
+        company.Email = saved.Email;
+        company.EmailSource = saved.EmailSource;
+        company.ContactInfoCheckedAt = saved.ContactInfoCheckedAt;
+
+        // Brønnøysund's website wins if it has one now. Otherwise keep the one we found earlier.
+        if (company.Website == "")
+        {
+            company.Website = saved.Website;
+            company.WebsiteSource = saved.WebsiteSource;
+        }
+    }
+
+    // True if the contact info was checked less than ContactInfoMaxAge ago.
+    // UtcNow is the current time in UTC (world time), so it doesn't jump with summer time.
+    private static bool IsRecent(DateTime? checkedAt)
+    {
+        return checkedAt != null && DateTime.UtcNow - checkedAt.Value < ContactInfoMaxAge;
+    }
+
+    // Stops with a clear message if the options can't work, before any web requests are made.
+    // "throw" stops the method immediately and hands the error to whoever called it.
+    private static void Validate(SearchOptions options)
+    {
+        var number = options.MunicipalityNumber;
+        if (number.Length != 4 || !number.All(char.IsDigit))
+        {
+            throw new ArgumentException($"Municipality number must be 4 digits, but was \"{number}\".");
+        }
+
+        if (options.IndustryCodes.Count == 0)
+        {
+            throw new ArgumentException("Choose at least one industry code.");
+        }
+
+        if (options.MinEmployees < 0)
+        {
+            throw new ArgumentException("Minimum employees can't be negative.");
+        }
+
+        if (options.MaxResults < 1 || options.MaxResults > MaxResultsLimit)
+        {
+            throw new ArgumentException($"Max results must be between 1 and {MaxResultsLimit}.");
+        }
+    }
+}

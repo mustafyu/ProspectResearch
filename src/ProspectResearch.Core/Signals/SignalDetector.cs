@@ -9,9 +9,6 @@ namespace ProspectResearch.Core.Signals;
 /// </summary>
 public static class SignalDetector
 {
-    // Every fact we use so far comes from Brønnøysund's registers.
-    private const string BrregSource = "Brønnøysundregistrene";
-
     /// <summary>
     /// Returns all signals found for one company. The list can be empty.
     /// </summary>
@@ -70,18 +67,23 @@ public static class SignalDetector
     // Can a salesperson actually find and reach someone at this company?
     private static void AddContactSignals(Company company, List<Signal> signals)
     {
-        if (company.CeoName != "")
+        if (company.ContactName != "")
         {
-            Add(signals, 1, $"Named decision-maker: {company.CeoName} (daglig leder)");
+            Add(signals, 1, $"Named contact: {company.ContactName} ({company.ContactRole})");
         }
         else
         {
-            Add(signals, -1, "No daglig leder registered: no named person to contact");
+            Add(signals, -1, "No contact person registered: no named person to contact");
         }
 
         if (company.Website == "")
         {
-            Add(signals, -1, "No website registered: harder to research, possibly less digital");
+            Add(signals, -1, "No website found: harder to research, possibly less digital");
+        }
+
+        if (company.Email != "")
+        {
+            Add(signals, 1, $"Company email found: {company.Email}", company.EmailSource);
         }
     }
 
@@ -125,8 +127,10 @@ public static class SignalDetector
     }
 
     // Small helper so each rule above stays one short line.
-    private static void Add(List<Signal> signals, int points, string text)
+    // "source = DataSources.Brreg" is an optional parameter: if a rule doesn't pass a source,
+    // Brønnøysund is used, since that's where most of our facts come from.
+    private static void Add(List<Signal> signals, int points, string text, string source = DataSources.Brreg)
     {
-        signals.Add(new Signal { Text = text, Points = points, Source = BrregSource });
+        signals.Add(new Signal { Text = text, Points = points, Source = source });
     }
 }

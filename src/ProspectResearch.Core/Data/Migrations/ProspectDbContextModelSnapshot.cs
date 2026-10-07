@@ -26,7 +26,25 @@ namespace ProspectResearch.Core.Data.Migrations
                         .IsRequired()
                         .HasColumnType("TEXT");
 
-                    b.Property<string>("CeoName")
+                    b.Property<DateTime?>("ContactInfoCheckedAt")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("ContactName")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("ContactRole")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateOnly?>("ContactRoleUpdated")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Email")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("EmailSource")
                         .IsRequired()
                         .HasColumnType("TEXT");
 
@@ -53,6 +71,10 @@ namespace ProspectResearch.Core.Data.Migrations
                         .HasColumnType("TEXT");
 
                     b.Property<string>("Website")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("WebsiteSource")
                         .IsRequired()
                         .HasColumnType("TEXT");
 

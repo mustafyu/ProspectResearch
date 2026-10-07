@@ -21,16 +21,18 @@ public class CompanyRepository
     }
 
     /// <summary>
-    /// Returns the CEO names already saved for these org numbers, as a lookup from org number to name.
-    /// Companies without a saved CEO are left out, so the caller knows to look those up again.
+    /// Returns the companies already saved for these org numbers, as a lookup from org number to company.
+    /// Org numbers we haven't saved yet are simply missing from the lookup.
     /// </summary>
-    public async Task<Dictionary<string, string>> GetSavedCeoNamesAsync(List<string> orgNumbers)
+    public async Task<Dictionary<string, Company>> GetSavedCompaniesAsync(List<string> orgNumbers)
     {
         using var db = new ProspectDbContext();
 
+        // AsNoTracking: we only read these, so EF doesn't need to keep watching them for changes.
         return await db.Companies
-            .Where(c => orgNumbers.Contains(c.OrgNumber) && c.CeoName != "")
-            .ToDictionaryAsync(c => c.OrgNumber, c => c.CeoName);
+            .AsNoTracking()
+            .Where(c => orgNumbers.Contains(c.OrgNumber))
+            .ToDictionaryAsync(c => c.OrgNumber);
     }
 
     /// <summary>

@@ -1,0 +1,16 @@
+namespace ProspectResearch.Core.Models;
+
+/// <summary>
+/// Names for where our data comes from. Using these constants (instead of typing the text
+/// in many places) keeps the wording identical everywhere it's shown.
+/// </summary>
+public static class DataSources
+{
+    public const string Brreg = "Brønnøysundregistrene";
+
+    // We guessed the web address and confirmed it by finding the org number on the page.
+    public const string WebsiteGuess = "Found on the web (org.nr verified on the site)";
+
+    // Found on the company's own website, e.g. on its contact page.
+    public const string CompanyWebsite = "Company website";
+}

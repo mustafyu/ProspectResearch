@@ -1,11 +1,15 @@
 using System.Text;
 using ProspectResearch.Core.Brreg;
 using ProspectResearch.Core.Data;
+using ProspectResearch.Core.Enrichment;
 using ProspectResearch.Core.Export;
 using ProspectResearch.Core.Models;
 using ProspectResearch.Core.Outreach;
 using ProspectResearch.Core.Regions;
-using ProspectResearch.Core.Signals;
+using ProspectResearch.Core.Search;
+
+// This file is only the console "screen": it asks questions, hands them to the search
+// service in Core, and shows the result. All the real work happens in ProspectSearchService.
 
 // Make the Windows terminal show Norwegian letters (æ, ø, å) correctly.
 Console.OutputEncoding = Encoding.UTF8;
@@ -21,84 +25,51 @@ if (string.IsNullOrEmpty(apiKey))
 }
 Console.WriteLine("Claude API key found.");
 
-// Create the database, or update its layout, before we use it.
+// Set up: make sure the database is ready, then create the search service with its helpers.
 var repository = new CompanyRepository();
 await repository.MigrateDatabaseAsync();
+var webClient = new PoliteWebClient(); // shared by both finders, so robots.txt rules are only read once per site
+var service = new ProspectSearchService(
+    new BrregClient(), repository, new WebsiteFinder(webClient), new EmailFinder(webClient));
 
-// Ask which municipality to search in.
-var brreg = new BrregClient();
-var municipalities = await brreg.GetMunicipalitiesAsync();
+// Ask what to search for.
+var municipalities = await service.GetMunicipalitiesAsync();
 var municipality = AskForMunicipality(municipalities);
+var minEmployees = AskForNumber("Minimum employees", defaultValue: 10, min: 0, max: 100_000);
+var maxResults = AskForNumber("How many companies", defaultValue: 20, min: 1, max: ProspectSearchService.MaxResultsLimit);
 
-// Find construction companies there with at least 10 employees.
-Console.WriteLine($"Searching for construction companies in {municipality.Name} ({municipality.Number})...");
-var companies = await brreg.SearchConstructionCompaniesAsync(
-    municipalityNumber: municipality.Number, minEmployees: 10, maxResults: 20);
-
-// The search doesn't include roles, so we need the CEO for each company separately.
-// Use the name saved in the database when we have one, and only ask Brønnøysund for the rest.
-// That saves one web request for every company we already know.
-var savedCeoNames = await repository.GetSavedCeoNamesAsync(companies.Select(c => c.OrgNumber).ToList());
-var fetchedCount = 0;
-foreach (var company in companies)
+var options = new SearchOptions
 {
-    if (savedCeoNames.TryGetValue(company.OrgNumber, out var savedName))
-    {
-        company.CeoName = savedName;
-    }
-    else
-    {
-        company.CeoName = await brreg.GetCeoNameAsync(company.OrgNumber) ?? "";
-        fetchedCount++;
-    }
-}
-Console.WriteLine($"CEO names: {companies.Count - fetchedCount} from database, {fetchedCount} fetched from Brønnøysund.");
+    MunicipalityNumber = municipality.Number,
+    MinEmployees = minEmployees,
+    MaxResults = maxResults,
+};
 
-// Save to the database: new companies are added, ones we already had are updated.
-var (added, updated) = await repository.SaveAsync(companies);
-Console.WriteLine($"Saved to database: {added} new, {updated} updated.");
-
-// Turn each company into a prospect with its signals, then sort the best score first.
-// Select:            make one Prospect from each company.
-// OrderByDescending: sort from highest to lowest score.
-var prospects = companies
-    .Select(c => new Prospect { Company = c, Signals = SignalDetector.Detect(c) })
-    .OrderByDescending(p => p.Score)
-    .ToList();
-
-Console.WriteLine($"Found {prospects.Count} companies, best prospects first:");
+// Run the search.
 Console.WriteLine();
+Console.WriteLine($"Searching for construction companies in {municipality.Name} ({municipality.Number})...");
+Console.WriteLine("(Looking up contact info can take a little while the first time: we visit company websites.)");
+var result = await service.SearchAsync(options);
 
-// One block per prospect: rank and score, company details, then the signals behind the score.
-var rank = 1;
-foreach (var prospect in prospects)
+var total = result.Prospects.Count;
+Console.WriteLine($"Contact info: {result.ContactInfoFromDatabase} reused from database, {result.ContactInfoLookedUp} looked up.");
+Console.WriteLine($"Saved to database: {result.CompaniesAdded} new, {result.CompaniesUpdated} updated.");
+Console.WriteLine($"Coverage: contact person {result.WithContactPerson}/{total}, "
+    + $"website {result.WithWebsite}/{total} ({result.WebsitesFoundOnWeb} found on the web), "
+    + $"email {result.WithEmail}/{total}.");
+
+if (result.Prospects.Count == 0)
 {
-    var company = prospect.Company;
-    var ceo = company.CeoName == "" ? "(no CEO registered)" : company.CeoName;
-    var website = company.Website == "" ? "(no website registered)" : company.Website;
-    var linkedIn = LinkedInLinks.PeopleSearch(company.CeoName, company.Name);
-    // "?." and "??": if there's no founding date, show "?" instead.
-    var founded = company.FoundedDate?.Year.ToString() ?? "?";
-
-    Console.WriteLine($"#{rank}  Score {prospect.Score}  {company.Name} ({company.OrgNumber})");
-    Console.WriteLine($"    {company.IndustryCode} {company.IndustryDescription} | {company.EmployeeCount} employees | Founded {founded} | CEO: {ceo}");
-    Console.WriteLine($"    Website: {website}");
-    Console.WriteLine($"    LinkedIn: {linkedIn}");
-    Console.WriteLine("    Signals:");
-    foreach (var signal in prospect.Signals)
-    {
-        // ":+0;-0;0" formats a number with its sign: 3 → "+3", -1 → "-1", 0 → "0".
-        Console.WriteLine($"      {signal.Points:+0;-0;0}  {signal.Text}");
-    }
-    Console.WriteLine();
-
-    rank++;
+    Console.WriteLine("No companies matched. Try another municipality or a lower minimum number of employees.");
+    return;
 }
+
+PrintProspects(result.Prospects);
 
 // Save everything to an Excel file in the "output" folder, with date and time in the name.
 // The prospects are already sorted, so the Excel rows come out best-first too.
 var filePath = Path.Combine("output", $"prospects-{DateTime.Now:yyyy-MM-dd-HHmm}.xlsx");
-ExcelExporter.Export(prospects, filePath);
+ExcelExporter.Export(result.Prospects, filePath);
 
 Console.WriteLine();
 Console.WriteLine($"Saved Excel file: {Path.GetFullPath(filePath)}");
@@ -106,6 +77,15 @@ Console.WriteLine($"Saved Excel file: {Path.GetFullPath(filePath)}");
 
 // ---- Helper functions ----
 // Local functions: small functions that only this file uses. They can sit below the main code.
+
+// Reads one line of input and cleans it up.
+// "﻿" is an invisible marker (a "BOM") that PowerShell can put in front of piped input. We remove it,
+// then Trim removes spaces at the start and end.
+static string ReadAnswer()
+{
+    var input = Console.ReadLine() ?? "";
+    return input.Replace("﻿", "").Trim();
+}
 
 // Keeps asking until the user picks exactly one municipality.
 // Pressing Enter without typing anything picks Oslo.
@@ -116,9 +96,8 @@ static Municipality AskForMunicipality(List<Municipality> municipalities)
     {
         Console.Write("Which municipality? Type a name or 4-digit number (Enter = Oslo): ");
 
-        // ReadLine waits for the user to type and press Enter. "?? """ handles the rare case of no input at all.
-        var input = Console.ReadLine() ?? "";
-        if (input.Trim() == "")
+        var input = ReadAnswer();
+        if (input == "")
         {
             input = "0301";
         }
@@ -132,7 +111,7 @@ static Municipality AskForMunicipality(List<Municipality> municipalities)
 
         if (matches.Count == 0)
         {
-            Console.WriteLine($"No municipality matches \"{input.Trim()}\". Try again.");
+            Console.WriteLine($"No municipality matches \"{input}\". Try again.");
             continue;
         }
 
@@ -142,5 +121,64 @@ static Municipality AskForMunicipality(List<Municipality> municipalities)
         {
             Console.WriteLine($"    {match.Number}  {match.Name}");
         }
+    }
+}
+
+// Keeps asking until the user types a whole number between min and max.
+// Pressing Enter without typing anything picks the default.
+static int AskForNumber(string question, int defaultValue, int min, int max)
+{
+    while (true)
+    {
+        Console.Write($"{question}? (Enter = {defaultValue}): ");
+
+        var input = ReadAnswer();
+        if (input == "")
+        {
+            return defaultValue;
+        }
+
+        // int.TryParse tries to turn text into a whole number. If it works, it returns true
+        // and puts the number in "number". If not ("abc"), it returns false.
+        if (int.TryParse(input, out var number) && number >= min && number <= max)
+        {
+            return number;
+        }
+
+        Console.WriteLine($"Please type a whole number from {min} to {max}.");
+    }
+}
+
+// One block per prospect: rank and score, company details, then the signals behind the score.
+static void PrintProspects(List<Prospect> prospects)
+{
+    Console.WriteLine($"Found {prospects.Count} companies, best prospects first:");
+    Console.WriteLine();
+
+    var rank = 1;
+    foreach (var prospect in prospects)
+    {
+        var company = prospect.Company;
+        var contact = company.ContactName == "" ? "(none registered)" : $"{company.ContactName} ({company.ContactRole})";
+        var website = company.Website == "" ? "(not found)" : company.Website;
+        var email = company.Email == "" ? "(not found)" : company.Email;
+        var linkedIn = LinkedInLinks.PeopleSearch(company.ContactName, company.Name);
+        // "?." and "??": if there's no founding date, show "?" instead.
+        var founded = company.FoundedDate?.Year.ToString() ?? "?";
+
+        Console.WriteLine($"#{rank}  Score {prospect.Score}  {company.Name} ({company.OrgNumber})");
+        Console.WriteLine($"    {company.IndustryCode} {company.IndustryDescription} | {company.EmployeeCount} employees | Founded {founded}");
+        Console.WriteLine($"    Contact: {contact}");
+        Console.WriteLine($"    Website: {website} | Email: {email}");
+        Console.WriteLine($"    LinkedIn: {linkedIn}");
+        Console.WriteLine("    Signals:");
+        foreach (var signal in prospect.Signals)
+        {
+            // ":+0;-0;0" formats a number with its sign: 3 → "+3", -1 → "-1", 0 → "0".
+            Console.WriteLine($"      {signal.Points:+0;-0;0}  {signal.Text}");
+        }
+        Console.WriteLine();
+
+        rank++;
     }
 }
