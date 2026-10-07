@@ -20,6 +20,7 @@ public static class SignalDetector
         AddIndustrySignal(company, signals);
         AddContactSignals(company, signals);
         AddAgeSignal(company, signals);
+        AddAccountsSignals(company, signals);
 
         return signals;
     }
@@ -109,6 +110,49 @@ public static class SignalDetector
             Add(signals, -1, $"Very new company: founded {founded:yyyy-MM-dd}, may not have a steady project pipeline yet");
         }
         // 2 to 9 years: no signal either way.
+    }
+
+    // Revenue shows the real size of the business, growth shows momentum (growing companies
+    // often need better tools to keep up), and a loss can mean they're cutting costs.
+    private static void AddAccountsSignals(Company company, List<Signal> signals)
+    {
+        if (company.Revenue == null)
+        {
+            return; // No accounts: no signal either way.
+        }
+
+        var revenue = company.Revenue.Value;
+        var year = company.AccountsYear;
+        var source = DataSources.BrregAccounts;
+
+        if (revenue >= 100_000_000)
+        {
+            Add(signals, 2, $"High revenue: {MoneyText.Format(revenue)} in {year}", source);
+        }
+        else if (revenue >= 20_000_000)
+        {
+            Add(signals, 1, $"Solid revenue: {MoneyText.Format(revenue)} in {year}", source);
+        }
+
+        var growth = company.RevenueGrowthPercent;
+        if (growth >= 20)
+        {
+            Add(signals, 2, $"Fast-growing: revenue up {growth:0}% from {year - 1} to {year}", source);
+        }
+        else if (growth >= 5)
+        {
+            Add(signals, 1, $"Growing: revenue up {growth:0}% from {year - 1} to {year}", source);
+        }
+        else if (growth <= -15)
+        {
+            // "{-growth:0}" turns -22 into "22", since the text already says "down".
+            Add(signals, -1, $"Shrinking: revenue down {-growth:0}% from {year - 1} to {year}", source);
+        }
+
+        if (company.Profit < 0)
+        {
+            Add(signals, -1, $"Loss-making: lost {MoneyText.Format(-company.Profit.Value)} in {year}, may be cutting costs", source);
+        }
     }
 
     // Whole years between a date and today, like calculating someone's age.

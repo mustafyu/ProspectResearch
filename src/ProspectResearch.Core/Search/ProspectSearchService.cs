@@ -19,10 +19,11 @@ public class ProspectSearchService
     // (Brønnøysund roles, website, email), so this keeps every search reasonably quick and polite.
     public const int MaxResultsLimit = 100;
 
-    // Saved contact info is reused for this long, then looked up again so it doesn't go stale.
-    private static readonly TimeSpan ContactInfoMaxAge = TimeSpan.FromDays(30);
+    // Saved contact info and accounts are reused for this long, then looked up again so they don't go stale.
+    private static readonly TimeSpan MaxAgeOfSavedInfo = TimeSpan.FromDays(30);
 
     private readonly BrregClient _brreg;
+    private readonly BrregAccountsClient _accounts;
     private readonly CompanyRepository _repository;
     private readonly WebsiteFinder _websiteFinder;
     private readonly EmailFinder _emailFinder;
@@ -32,9 +33,14 @@ public class ProspectSearchService
     // "dependency injection": the app decides how the helpers are set up, and the web app
     // will rely on exactly this later.
     public ProspectSearchService(
-        BrregClient brreg, CompanyRepository repository, WebsiteFinder websiteFinder, EmailFinder emailFinder)
+        BrregClient brreg,
+        BrregAccountsClient accounts,
+        CompanyRepository repository,
+        WebsiteFinder websiteFinder,
+        EmailFinder emailFinder)
     {
         _brreg = brreg;
+        _accounts = accounts;
         _repository = repository;
         _websiteFinder = websiteFinder;
         _emailFinder = emailFinder;
@@ -62,8 +68,11 @@ public class ProspectSearchService
         var companies = await _brreg.SearchCompaniesAsync(
             options.MunicipalityNumber, options.IndustryCodes, options.MinEmployees, options.MaxResults);
 
-        // 2. Fill in each company's contact info: person, website and email.
-        await FillInContactInfoAsync(companies, result);
+        // 2. Fill in contact info (person, website, email) and accounts (revenue, profit),
+        //    reusing what we saved in earlier searches when it's recent enough.
+        var savedCompanies = await _repository.GetSavedCompaniesAsync(companies.Select(c => c.OrgNumber).ToList());
+        await FillInContactInfoAsync(companies, savedCompanies, result);
+        await FillInAccountsAsync(companies, savedCompanies, result);
 
         // 3. Save to the database: new companies are added, ones we already had are updated.
         var (added, updated) = await _repository.SaveAsync(companies);
@@ -80,11 +89,9 @@ public class ProspectSearchService
     }
 
     // For each company: reuse the saved contact info if it's recent, otherwise look it up.
-    private async Task FillInContactInfoAsync(List<Company> companies, SearchResult result)
+    private async Task FillInContactInfoAsync(
+        List<Company> companies, Dictionary<string, Company> savedCompanies, SearchResult result)
     {
-        var orgNumbers = companies.Select(c => c.OrgNumber).ToList();
-        var savedCompanies = await _repository.GetSavedCompaniesAsync(orgNumbers);
-
         foreach (var company in companies)
         {
             if (savedCompanies.TryGetValue(company.OrgNumber, out var saved) && IsRecent(saved.ContactInfoCheckedAt))
@@ -156,11 +163,43 @@ public class ProspectSearchService
         }
     }
 
-    // True if the contact info was checked less than ContactInfoMaxAge ago.
+    // For each company: reuse the saved accounts if they're recent, otherwise look them up.
+    // Accounts only change once a year, but we still re-check now and then to pick up new years.
+    private async Task FillInAccountsAsync(
+        List<Company> companies, Dictionary<string, Company> savedCompanies, SearchResult result)
+    {
+        foreach (var company in companies)
+        {
+            if (savedCompanies.TryGetValue(company.OrgNumber, out var saved) && IsRecent(saved.AccountsCheckedAt))
+            {
+                company.AccountsYear = saved.AccountsYear;
+                company.Revenue = saved.Revenue;
+                company.PreviousRevenue = saved.PreviousRevenue;
+                company.Profit = saved.Profit;
+                company.AccountsCheckedAt = saved.AccountsCheckedAt;
+                result.AccountsFromDatabase++;
+            }
+            else
+            {
+                var accounts = await _accounts.GetLatestAccountsAsync(company.OrgNumber);
+                if (accounts != null)
+                {
+                    company.AccountsYear = accounts.Year;
+                    company.Revenue = accounts.Revenue;
+                    company.PreviousRevenue = accounts.PreviousRevenue;
+                    company.Profit = accounts.Profit;
+                }
+                company.AccountsCheckedAt = DateTime.UtcNow;
+                result.AccountsLookedUp++;
+            }
+        }
+    }
+
+    // True if the info was checked less than MaxAgeOfSavedInfo ago.
     // UtcNow is the current time in UTC (world time), so it doesn't jump with summer time.
     private static bool IsRecent(DateTime? checkedAt)
     {
-        return checkedAt != null && DateTime.UtcNow - checkedAt.Value < ContactInfoMaxAge;
+        return checkedAt != null && DateTime.UtcNow - checkedAt.Value < MaxAgeOfSavedInfo;
     }
 
     // Stops with a clear message if the options can't work, before any web requests are made.

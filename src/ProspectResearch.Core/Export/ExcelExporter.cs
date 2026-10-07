@@ -144,11 +144,38 @@ public static class ExcelExporter
             $"{company.IndustryCode} {company.IndustryDescription}",
             $"Employees: {employees}",
             $"Founded: {founded}",
+            $"Revenue: {BuildRevenueText(company)}",
+            $"Profit: {BuildProfitText(company)}",
             $"Address: {OrNotRegistered(company.Address)}",
             $"Website: {BuildWebsiteText(company)}",
         };
 
         return string.Join("\n", lines);
+    }
+
+    // E.g. "NOK 10.1 bn (2025, +23% from 2024)", or "Not registered".
+    private static string BuildRevenueText(Company company)
+    {
+        if (company.Revenue == null)
+        {
+            return NotRegistered;
+        }
+
+        var text = $"{MoneyText.Format(company.Revenue.Value)} ({company.AccountsYear}";
+        if (company.RevenueGrowthPercent != null)
+        {
+            text += $", {company.RevenueGrowthPercent:+0;-0;0}% from {company.AccountsYear - 1}";
+        }
+
+        return text + ")";
+    }
+
+    // E.g. "NOK 844 M (2025)". A loss shows as a negative amount.
+    private static string BuildProfitText(Company company)
+    {
+        return company.Profit == null
+            ? NotRegistered
+            : $"{MoneyText.Format(company.Profit.Value)} ({company.AccountsYear})";
     }
 
     // E.g. "Daglig leder" and, on the next line, "Brønnøysund, updated 2018".

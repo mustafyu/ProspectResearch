@@ -16,6 +16,10 @@ public class SearchResult
     public int ContactInfoFromDatabase { get; set; }
     public int ContactInfoLookedUp { get; set; }
 
+    // The same for accounts (revenue, profit).
+    public int AccountsFromDatabase { get; set; }
+    public int AccountsLookedUp { get; set; }
+
     // How many companies were new to the database, and how many were already there and got updated.
     public int CompaniesAdded { get; set; }
     public int CompaniesUpdated { get; set; }
@@ -26,4 +30,5 @@ public class SearchResult
     public int WithWebsite => Prospects.Count(p => p.Company.Website != "");
     public int WebsitesFoundOnWeb => Prospects.Count(p => p.Company.WebsiteSource == DataSources.WebsiteGuess);
     public int WithEmail => Prospects.Count(p => p.Company.Email != "");
+    public int WithRevenue => Prospects.Count(p => p.Company.Revenue != null);
 }

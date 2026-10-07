@@ -22,6 +22,12 @@ namespace ProspectResearch.Core.Data.Migrations
                     b.Property<string>("OrgNumber")
                         .HasColumnType("TEXT");
 
+                    b.Property<DateTime?>("AccountsCheckedAt")
+                        .HasColumnType("TEXT");
+
+                    b.Property<int?>("AccountsYear")
+                        .HasColumnType("INTEGER");
+
                     b.Property<string>("Address")
                         .IsRequired()
                         .HasColumnType("TEXT");
@@ -69,6 +75,15 @@ namespace ProspectResearch.Core.Data.Migrations
                     b.Property<string>("Name")
                         .IsRequired()
                         .HasColumnType("TEXT");
+
+                    b.Property<long?>("PreviousRevenue")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<long?>("Profit")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<long?>("Revenue")
+                        .HasColumnType("INTEGER");
 
                     b.Property<string>("Website")
                         .IsRequired()

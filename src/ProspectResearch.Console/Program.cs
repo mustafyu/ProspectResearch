@@ -30,7 +30,7 @@ var repository = new CompanyRepository();
 await repository.MigrateDatabaseAsync();
 var webClient = new PoliteWebClient(); // shared by both finders, so robots.txt rules are only read once per site
 var service = new ProspectSearchService(
-    new BrregClient(), repository, new WebsiteFinder(webClient), new EmailFinder(webClient));
+    new BrregClient(), new BrregAccountsClient(), repository, new WebsiteFinder(webClient), new EmailFinder(webClient));
 
 // Ask what to search for.
 var municipalities = await service.GetMunicipalitiesAsync();
@@ -53,10 +53,11 @@ var result = await service.SearchAsync(options);
 
 var total = result.Prospects.Count;
 Console.WriteLine($"Contact info: {result.ContactInfoFromDatabase} reused from database, {result.ContactInfoLookedUp} looked up.");
+Console.WriteLine($"Accounts: {result.AccountsFromDatabase} reused from database, {result.AccountsLookedUp} looked up.");
 Console.WriteLine($"Saved to database: {result.CompaniesAdded} new, {result.CompaniesUpdated} updated.");
 Console.WriteLine($"Coverage: contact person {result.WithContactPerson}/{total}, "
     + $"website {result.WithWebsite}/{total} ({result.WebsitesFoundOnWeb} found on the web), "
-    + $"email {result.WithEmail}/{total}.");
+    + $"email {result.WithEmail}/{total}, revenue {result.WithRevenue}/{total}.");
 
 if (result.Prospects.Count == 0)
 {
@@ -170,6 +171,12 @@ static void PrintProspects(List<Prospect> prospects)
         Console.WriteLine($"    {company.IndustryCode} {company.IndustryDescription} | {company.EmployeeCount} employees | Founded {founded}");
         Console.WriteLine($"    Contact: {contact}");
         Console.WriteLine($"    Website: {website} | Email: {email}");
+        if (company.Revenue != null)
+        {
+            var growth = company.RevenueGrowthPercent == null ? "" : $" ({company.RevenueGrowthPercent:+0;-0;0}%)";
+            var profit = company.Profit == null ? "?" : MoneyText.Format(company.Profit.Value);
+            Console.WriteLine($"    Revenue {company.AccountsYear}: {MoneyText.Format(company.Revenue.Value)}{growth} | Profit: {profit}");
+        }
         Console.WriteLine($"    LinkedIn: {linkedIn}");
         Console.WriteLine("    Signals:");
         foreach (var signal in prospect.Signals)
