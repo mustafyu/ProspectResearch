@@ -42,6 +42,10 @@ internal class BrregUnit
     // Company website, e.g. "www.abcbygg.no". Missing for many companies.
     [JsonPropertyName("hjemmeside")]
     public string? Website { get; set; }
+
+    // Founding date, sent as text like "2005-03-14". .NET turns it into a DateOnly for us.
+    [JsonPropertyName("stiftelsesdato")]
+    public DateOnly? FoundedDate { get; set; }
 }
 
 internal class BrregIndustryCode

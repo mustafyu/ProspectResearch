@@ -23,4 +23,8 @@ public class Company
 
     // Name of the daglig leder (CEO). Empty if Brønnøysund has none registered.
     public string CeoName { get; set; } = "";
+
+    // When the company was founded (stiftelsesdato). Null if Brønnøysund doesn't have it.
+    // DateOnly is a date without a time of day, e.g. 2005-03-14.
+    public DateOnly? FoundedDate { get; set; }
 }

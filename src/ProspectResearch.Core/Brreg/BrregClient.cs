@@ -56,6 +56,11 @@ public class BrregClient
             + $"?naeringskode={ConstructionIndustryCodes}"
             + $"&kommunenummer={Uri.EscapeDataString(municipalityNumber)}"
             + $"&fraAntallAnsatte={minEmployees}"
+            // Skip companies that are bankrupt (konkurs) or being shut down (avvikling).
+            // They can't buy anything, so they should never be on a prospect list.
+            + "&konkurs=false"
+            + "&underAvvikling=false"
+            + "&underTvangsavviklingEllerTvangsopplosning=false"
             + $"&size={maxResults}";
 
         var response = await _http.GetFromJsonAsync<BrregSearchResponse>(url);
@@ -145,7 +150,8 @@ public class BrregClient
             IndustryDescription = unit.IndustryCode?.Description ?? "",
             Address = FormatAddress(unit.BusinessAddress),
             Municipality = unit.BusinessAddress?.Municipality ?? "",
-            Website = unit.Website ?? ""
+            Website = unit.Website ?? "",
+            FoundedDate = unit.FoundedDate
         };
     }
 
