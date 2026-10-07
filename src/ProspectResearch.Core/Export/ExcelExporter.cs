@@ -5,7 +5,7 @@ using ProspectResearch.Core.Outreach;
 namespace ProspectResearch.Core.Export;
 
 /// <summary>
-/// Writes a list of companies to an Excel file, one row per company.
+/// Writes a list of prospects to an Excel file, one row per company, in the order given.
 /// This is the only class that knows about Excel and ClosedXML.
 /// </summary>
 public static class ExcelExporter
@@ -21,14 +21,14 @@ public static class ExcelExporter
         ("LinkedIn search link", 20),
         ("Company info", 50),
         ("Why they're a good prospect", 50),
-        ("Evidence/sources", 40),
+        ("Evidence/sources", 70),
         ("Confidence", 12),
     };
 
     /// <summary>
     /// Creates (or overwrites) an .xlsx file at the given path.
     /// </summary>
-    public static void Export(List<Company> companies, string filePath)
+    public static void Export(List<Prospect> prospects, string filePath)
     {
         // "using" makes sure the workbook is cleaned up from memory when we're done with it.
         using var workbook = new XLWorkbook();
@@ -36,11 +36,11 @@ public static class ExcelExporter
 
         WriteHeaderRow(sheet);
 
-        // Row 1 is the header, so companies start on row 2.
+        // Row 1 is the header, so prospects start on row 2, in the order we were given them.
         var row = 2;
-        foreach (var company in companies)
+        foreach (var prospect in prospects)
         {
-            WriteCompanyRow(sheet, row, company);
+            WriteProspectRow(sheet, row, prospect);
             row++;
         }
 
@@ -69,8 +69,9 @@ public static class ExcelExporter
         sheet.SheetView.FreezeRows(1);
     }
 
-    private static void WriteCompanyRow(IXLWorksheet sheet, int row, Company company)
+    private static void WriteProspectRow(IXLWorksheet sheet, int row, Prospect prospect)
     {
+        var company = prospect.Company;
         var hasCeo = company.CeoName != "";
         var linkedInUrl = LinkedInLinks.PeopleSearch(company.CeoName, company.Name);
 
@@ -86,7 +87,8 @@ public static class ExcelExporter
 
         sheet.Cell(row, 6).Value = BuildCompanyInfo(company);
 
-        // Columns 7-9 (why, evidence, confidence) stay empty until the Claude step.
+        // Column 7 (why) and 9 (confidence) stay empty until the Claude step.
+        sheet.Cell(row, 8).Value = BuildEvidence(prospect);
 
         // Wrap long text onto several lines, and align everything to the top of the cell.
         sheet.Row(row).Style.Alignment.WrapText = true;
@@ -103,5 +105,22 @@ public static class ExcelExporter
             + $"{company.EmployeeCount} employees\n"
             + $"{company.Address}\n"
             + $"Website: {website}";
+    }
+
+    // The score, then one signal per line with its points and source, e.g.
+    //   Score: 6
+    //   +3 Large company: 85 employees (Brønnøysundregistrene)
+    private static string BuildEvidence(Prospect prospect)
+    {
+        var lines = new List<string> { $"Score: {prospect.Score}" };
+
+        foreach (var signal in prospect.Signals)
+        {
+            // ":+0;-0;0" shows the sign: 3 → "+3", -1 → "-1".
+            lines.Add($"{signal.Points:+0;-0;0} {signal.Text} ({signal.Source})");
+        }
+
+        // Join the lines into one text, with a line break between each.
+        return string.Join("\n", lines);
     }
 }

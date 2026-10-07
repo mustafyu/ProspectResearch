@@ -5,6 +5,7 @@ using ProspectResearch.Core.Export;
 using ProspectResearch.Core.Models;
 using ProspectResearch.Core.Outreach;
 using ProspectResearch.Core.Regions;
+using ProspectResearch.Core.Signals;
 
 // Make the Windows terminal show Norwegian letters (æ, ø, å) correctly.
 Console.OutputEncoding = Encoding.UTF8;
@@ -44,25 +45,45 @@ foreach (var company in companies)
 var (added, updated) = await repository.SaveAsync(companies);
 Console.WriteLine($"Saved to database: {added} new, {updated} updated.");
 
-Console.WriteLine($"Found {companies.Count} companies:");
+// Turn each company into a prospect with its signals, then sort the best score first.
+// Select:            make one Prospect from each company.
+// OrderByDescending: sort from highest to lowest score.
+var prospects = companies
+    .Select(c => new Prospect { Company = c, Signals = SignalDetector.Detect(c) })
+    .OrderByDescending(p => p.Score)
+    .ToList();
+
+Console.WriteLine($"Found {prospects.Count} companies, best prospects first:");
 Console.WriteLine();
 
-// Four lines per company: name and org number, details, website, then LinkedIn link.
-foreach (var company in companies)
+// One block per prospect: rank and score, company details, then the signals behind the score.
+var rank = 1;
+foreach (var prospect in prospects)
 {
+    var company = prospect.Company;
     var ceo = company.CeoName == "" ? "(no CEO registered)" : company.CeoName;
     var website = company.Website == "" ? "(no website registered)" : company.Website;
     var linkedIn = LinkedInLinks.PeopleSearch(company.CeoName, company.Name);
 
-    Console.WriteLine($"{company.Name} ({company.OrgNumber})");
+    Console.WriteLine($"#{rank}  Score {prospect.Score}  {company.Name} ({company.OrgNumber})");
     Console.WriteLine($"    {company.IndustryCode} {company.IndustryDescription} | {company.EmployeeCount} employees | CEO: {ceo}");
     Console.WriteLine($"    Website: {website}");
     Console.WriteLine($"    LinkedIn: {linkedIn}");
+    Console.WriteLine("    Signals:");
+    foreach (var signal in prospect.Signals)
+    {
+        // ":+0;-0;0" formats a number with its sign: 3 → "+3", -1 → "-1", 0 → "0".
+        Console.WriteLine($"      {signal.Points:+0;-0;0}  {signal.Text}");
+    }
+    Console.WriteLine();
+
+    rank++;
 }
 
 // Save everything to an Excel file in the "output" folder, with date and time in the name.
+// The prospects are already sorted, so the Excel rows come out best-first too.
 var filePath = Path.Combine("output", $"prospects-{DateTime.Now:yyyy-MM-dd-HHmm}.xlsx");
-ExcelExporter.Export(companies, filePath);
+ExcelExporter.Export(prospects, filePath);
 
 Console.WriteLine();
 Console.WriteLine($"Saved Excel file: {Path.GetFullPath(filePath)}");
