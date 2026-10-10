@@ -1,0 +1,94 @@
+using ProspectResearch.Api.Endpoints;
+using ProspectResearch.Api.Searches;
+using ProspectResearch.Core.AI;
+using ProspectResearch.Core.Brreg;
+using ProspectResearch.Core.Data;
+using ProspectResearch.Core.Enrichment;
+using ProspectResearch.Core.Search;
+using Scalar.AspNetCore;
+
+// The web API for the website. Like the console app, this is only a "screen": it receives requests,
+// hands them to Core's ProspectSearchService, and sends back JSON. No search logic lives here.
+
+var builder = WebApplication.CreateBuilder(args);
+
+// ---- 1. Register services ("dependency injection") ----
+// We tell ASP.NET Core how to create each helper. Whenever something needs one (an endpoint, the worker),
+// ASP.NET Core hands it in automatically, including the helpers *that* helper needs.
+// "Singleton" means one shared instance for the whole time the API runs.
+
+// The database location comes from appsettings.json ("Database:Path"). Empty means the default AppData folder.
+builder.Services.AddSingleton(new CompanyRepository(builder.Configuration["Database:Path"]));
+builder.Services.AddSingleton<BrregClient>();
+builder.Services.AddSingleton<BrregAccountsClient>();
+builder.Services.AddSingleton<PoliteWebClient>();
+builder.Services.AddSingleton<WebsiteFinder>();
+builder.Services.AddSingleton<EmailFinder>();
+
+// The AI ranking is only switched on if a Claude API key is set. Configuration also reads environment
+// variables, so this finds the same ANTHROPIC_API_KEY the console app uses. The key stays on the server:
+// the website never sees it.
+var apiKey = builder.Configuration["ANTHROPIC_API_KEY"];
+if (!string.IsNullOrEmpty(apiKey))
+{
+    builder.Services.AddSingleton(new ProspectRanker(apiKey));
+}
+
+// ProspectSearchService's ranker parameter is optional, so without a registered ProspectRanker it gets null.
+builder.Services.AddSingleton<ProspectSearchService>();
+
+// Background searches: where they're kept, the queue, and the worker that runs them.
+builder.Services.AddSingleton<SearchJobStore>();
+builder.Services.AddSingleton<SearchQueue>();
+builder.Services.AddHostedService<SearchWorker>();
+
+// A small in-memory cache (used for the municipality list).
+builder.Services.AddMemoryCache();
+
+// OpenAPI describes all endpoints in a standard format; Scalar turns that into a test page.
+builder.Services.AddOpenApi();
+
+// CORS: browsers only let a web page call an API on another address (here: localhost:3000 → localhost:5080)
+// if the API says that's allowed. The allowed website addresses are in appsettings.json.
+// "Content-Disposition" is exposed so the website can read the download's file name.
+var allowedOrigins = builder.Configuration.GetSection("Cors:AllowedOrigins").Get<string[]>() ?? [];
+builder.Services.AddCors(cors => cors.AddDefaultPolicy(policy => policy
+    .WithOrigins(allowedOrigins)
+    .AllowAnyHeader()
+    .AllowAnyMethod()
+    .WithExposedHeaders("Content-Disposition")));
+
+var app = builder.Build();
+
+// ---- 2. Start up ----
+
+// Make sure the database exists and has the latest layout before the first request comes in.
+await app.Services.GetRequiredService<CompanyRepository>().MigrateDatabaseAsync();
+
+if (string.IsNullOrEmpty(apiKey))
+{
+    app.Logger.LogWarning("ANTHROPIC_API_KEY is not set: searches will skip the AI ranking.");
+}
+else
+{
+    app.Logger.LogInformation("AI ranking is on ({Model}).", ProspectRanker.ModelId);
+}
+
+// ---- 3. How requests are handled ----
+
+if (app.Environment.IsDevelopment())
+{
+    // While developing: the API description at /openapi/v1.json and the test page at /scalar.
+    app.MapOpenApi();
+    app.MapScalarApiReference();
+}
+else
+{
+    // On a real server, always use secure https.
+    app.UseHttpsRedirection();
+}
+
+app.UseCors();
+app.MapProspectEndpoints();
+
+app.Run();

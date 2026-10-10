@@ -10,13 +10,30 @@ namespace ProspectResearch.Core.Data;
 /// </summary>
 public class CompanyRepository
 {
+    // Which database file to use. The console uses the default; the web API can pass its own.
+    private readonly string _databasePath;
+
+    // "string? databasePath = null" is optional: leave it out to use the default location.
+    public CompanyRepository(string? databasePath = null)
+    {
+        _databasePath = string.IsNullOrWhiteSpace(databasePath)
+            ? ProspectDbContext.DefaultDatabasePath
+            : databasePath;
+    }
+
+    // Every method opens its own short-lived connection to the database through this.
+    private ProspectDbContext CreateDb()
+    {
+        return new ProspectDbContext(_databasePath);
+    }
+
     /// <summary>
     /// Creates the database, or updates its layout, by running any migrations that haven't run yet.
     /// Safe to call every time the program starts: if everything is up to date, it does nothing.
     /// </summary>
     public async Task MigrateDatabaseAsync()
     {
-        using var db = new ProspectDbContext();
+        using var db = CreateDb();
         await db.Database.MigrateAsync();
     }
 
@@ -26,7 +43,7 @@ public class CompanyRepository
     /// </summary>
     public async Task<Dictionary<string, Company>> GetSavedCompaniesAsync(List<string> orgNumbers)
     {
-        using var db = new ProspectDbContext();
+        using var db = CreateDb();
 
         // AsNoTracking: we only read these, so EF doesn't need to keep watching them for changes.
         return await db.Companies
@@ -42,7 +59,7 @@ public class CompanyRepository
     public async Task<(int Added, int Updated)> SaveAsync(List<Company> companies)
     {
         // A DbContext is meant to be short-lived: open it, do one job, and let "using" close it.
-        using var db = new ProspectDbContext();
+        using var db = CreateDb();
 
         // Find out which of these companies are already saved, with one database query.
         // Select:       take just the org number from each company.

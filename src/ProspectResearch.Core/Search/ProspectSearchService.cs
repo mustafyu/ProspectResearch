@@ -80,7 +80,9 @@ public class ProspectSearchService
     /// (with a message for the user) if Brønnøysund can't be reached.
     /// Problems with single companies don't stop the search: they end up in result.Warnings.
     /// </summary>
-    public async Task<SearchResult> SearchAsync(SearchOptions options)
+    /// <param name="progress">Optional. If given, the search reports how far it has come
+    /// (e.g. "Looking up contact info 12/30"), so the app can show it while waiting.</param>
+    public async Task<SearchResult> SearchAsync(SearchOptions options, IProgress<SearchProgress>? progress = null)
     {
         Validate(options);
 
@@ -88,6 +90,7 @@ public class ProspectSearchService
 
         // 1. Fetch the matching companies from Brønnøysund. Without them there's nothing to do,
         //    so a failure here stops the search with a clear message.
+        Report(progress, "Fetching companies from Brønnøysund");
         List<Company> companies;
         try
         {
@@ -102,10 +105,11 @@ public class ProspectSearchService
         // 2. Fill in contact info (person, website, email) and accounts (revenue, profit),
         //    reusing what we saved in earlier searches when it's recent enough.
         var savedCompanies = await _repository.GetSavedCompaniesAsync(companies.Select(c => c.OrgNumber).ToList());
-        await FillInContactInfoAsync(companies, savedCompanies, result);
-        await FillInAccountsAsync(companies, savedCompanies, result);
+        await FillInContactInfoAsync(companies, savedCompanies, result, progress);
+        await FillInAccountsAsync(companies, savedCompanies, result, progress);
 
         // 3. Save to the database: new companies are added, ones we already had are updated.
+        Report(progress, "Saving");
         var (added, updated) = await _repository.SaveAsync(companies);
         result.CompaniesAdded = added;
         result.CompaniesUpdated = updated;
@@ -117,19 +121,29 @@ public class ProspectSearchService
             .ToList();
 
         // 5. Optional: let the AI rank the best prospects for what the user sells, and write reasons.
-        await RankWithAiAsync(options.ProductDescription.Trim(), result);
+        await RankWithAiAsync(options.ProductDescription.Trim(), result, progress);
 
+        Report(progress, "Done");
         return result;
+    }
+
+    // Sends a progress update, if anyone asked for them. "?." skips the call when progress is null.
+    private static void Report(IProgress<SearchProgress>? progress, string stage, int done = 0, int total = 0)
+    {
+        progress?.Report(new SearchProgress { Stage = stage, Done = done, Total = total });
     }
 
     // Sends the top prospects (by signal score) to the AI. If the AI step fails, the search
     // still succeeds with the signal ranking, and the user gets a warning explaining why.
-    private async Task RankWithAiAsync(string productDescription, SearchResult result)
+    private async Task RankWithAiAsync(
+        string productDescription, SearchResult result, IProgress<SearchProgress>? progress)
     {
         if (_ranker == null || productDescription == "" || result.Prospects.Count == 0)
         {
             return;
         }
+
+        Report(progress, "AI is ranking the best prospects");
 
         // Take the first N for the AI, and keep the rest (if any) in signal order after them.
         var top = result.Prospects.Take(ProspectRanker.MaxProspects).ToList();
@@ -149,10 +163,16 @@ public class ProspectSearchService
 
     // For each company: reuse the saved contact info if it's recent, otherwise look it up.
     private async Task FillInContactInfoAsync(
-        List<Company> companies, Dictionary<string, Company> savedCompanies, SearchResult result)
+        List<Company> companies,
+        Dictionary<string, Company> savedCompanies,
+        SearchResult result,
+        IProgress<SearchProgress>? progress)
     {
-        foreach (var company in companies)
+        for (var i = 0; i < companies.Count; i++)
         {
+            var company = companies[i];
+            Report(progress, "Looking up contact info", i, companies.Count);
+
             if (savedCompanies.TryGetValue(company.OrgNumber, out var saved) && IsRecent(saved.ContactInfoCheckedAt))
             {
                 CopySavedContactInfo(saved, company);
@@ -234,10 +254,16 @@ public class ProspectSearchService
     // For each company: reuse the saved accounts if they're recent, otherwise look them up.
     // Accounts only change once a year, but we still re-check now and then to pick up new years.
     private async Task FillInAccountsAsync(
-        List<Company> companies, Dictionary<string, Company> savedCompanies, SearchResult result)
+        List<Company> companies,
+        Dictionary<string, Company> savedCompanies,
+        SearchResult result,
+        IProgress<SearchProgress>? progress)
     {
-        foreach (var company in companies)
+        for (var i = 0; i < companies.Count; i++)
         {
+            var company = companies[i];
+            Report(progress, "Looking up accounts", i, companies.Count);
+
             if (savedCompanies.TryGetValue(company.OrgNumber, out var saved) && IsRecent(saved.AccountsCheckedAt))
             {
                 company.AccountsYear = saved.AccountsYear;
@@ -287,9 +313,13 @@ public class ProspectSearchService
         return checkedAt != null && DateTime.UtcNow - checkedAt.Value < MaxAgeOfSavedInfo;
     }
 
-    // Stops with a clear message if the options can't work, before any web requests are made.
+    /// <summary>
+    /// Throws an ArgumentException with a clear message if the options can't work.
+    /// SearchAsync calls it first, and an app can call it itself to reject bad input straight away
+    /// (the web API does this before it queues a search).
+    /// </summary>
     // "throw" stops the method immediately and hands the error to whoever called it.
-    private static void Validate(SearchOptions options)
+    public static void Validate(SearchOptions options)
     {
         var number = options.MunicipalityNumber;
         if (number.Length != 4 || !number.All(char.IsDigit))

@@ -36,8 +36,31 @@ public static class ExcelExporter
     /// </summary>
     public static void Export(List<Prospect> prospects, string filePath)
     {
-        // "using" makes sure the workbook is cleaned up from memory when we're done with it.
-        using var workbook = new XLWorkbook();
+        // Create the folder if it doesn't exist yet, then save.
+        var folder = Path.GetDirectoryName(Path.GetFullPath(filePath));
+        if (folder != null)
+        {
+            Directory.CreateDirectory(folder);
+        }
+
+        using var workbook = BuildWorkbook(prospects);
+        workbook.SaveAs(filePath);
+    }
+
+    /// <summary>
+    /// Writes the .xlsx file into a stream instead of a file, e.g. to send it as a download from the web API.
+    /// A "stream" is a flow of bytes: it can go to a file, to memory, or over the internet.
+    /// </summary>
+    public static void Export(List<Prospect> prospects, Stream output)
+    {
+        using var workbook = BuildWorkbook(prospects);
+        workbook.SaveAs(output);
+    }
+
+    // Builds the whole workbook in memory. Both Export methods above use it.
+    private static XLWorkbook BuildWorkbook(List<Prospect> prospects)
+    {
+        var workbook = new XLWorkbook();
         var sheet = workbook.Worksheets.Add("Prospects");
 
         WriteHeaderRow(sheet);
@@ -53,14 +76,7 @@ public static class ExcelExporter
         // Add filter/sort buttons to the header row, covering every row we wrote.
         sheet.Range(1, 1, row - 1, Columns.Length).SetAutoFilter();
 
-        // Create the folder if it doesn't exist yet, then save.
-        var folder = Path.GetDirectoryName(Path.GetFullPath(filePath));
-        if (folder != null)
-        {
-            Directory.CreateDirectory(folder);
-        }
-
-        workbook.SaveAs(filePath);
+        return workbook;
     }
 
     private static void WriteHeaderRow(IXLWorksheet sheet)

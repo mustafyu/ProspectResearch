@@ -1,3 +1,5 @@
+using System.Collections.Concurrent;
+
 namespace ProspectResearch.Core.Enrichment;
 
 /// <summary>
@@ -24,7 +26,8 @@ public class PoliteWebClient
 
     // The robots.txt rules per website, so each site's robots.txt is only downloaded once.
     // Key: "https://www.firma.no", value: the paths we're not allowed to visit there.
-    private readonly Dictionary<string, List<string>> _disallowedPathsBySite = new();
+    // A ConcurrentDictionary is safe to use from several searches at the same time (the web API shares one client).
+    private readonly ConcurrentDictionary<string, List<string>> _disallowedPathsBySite = new();
 
     public PoliteWebClient()
     {

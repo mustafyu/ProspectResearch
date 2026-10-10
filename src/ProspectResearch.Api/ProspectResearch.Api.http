@@ -1,0 +1,26 @@
+# Example requests for the API. In VS Code, the "REST Client" extension adds a "Send Request" link above each one.
+# Or use the test page instead: http://localhost:5080/scalar
+@api = http://localhost:5080/api
+
+### All municipalities
+GET {{api}}/municipalities
+
+### Start a search (no product description = no AI ranking, so it costs nothing)
+POST {{api}}/searches
+Content-Type: application/json
+
+{
+  "municipalityNumber": "0301",
+  "minEmployees": 10,
+  "maxResults": 5,
+  "productDescription": ""
+}
+
+### Progress and results: paste the searchId from the answer above
+GET {{api}}/searches/PASTE-SEARCH-ID-HERE
+
+### Download as Excel / CSV
+GET {{api}}/searches/PASTE-SEARCH-ID-HERE/excel
+
+###
+GET {{api}}/searches/PASTE-SEARCH-ID-HERE/csv

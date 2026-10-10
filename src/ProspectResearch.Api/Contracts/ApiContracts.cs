@@ -1,0 +1,78 @@
+namespace ProspectResearch.Api.Contracts;
+
+// The JSON shapes the API sends and receives: the "contract" between the API and the website.
+// They're separate from Core's classes on purpose: Core can change without breaking the website,
+// and the website only gets the fields it needs, named the way it wants them.
+//
+// A "record" is a short way to write a small class that just holds data. This one line:
+//   public record MunicipalityDto(string Number, string Name);
+// gives a class with two read-only properties, Number and Name, and a constructor that sets them.
+// In JSON, the names become camelCase automatically: { "number": "0301", "name": "OSLO" }.
+
+/// <summary>What the website sends to start a search. Only the municipality is required.</summary>
+public record StartSearchRequest(
+    string MunicipalityNumber,
+    int MinEmployees = 10,
+    int MaxResults = 20,
+    string ProductDescription = "",
+    List<string>? IndustryCodes = null);
+
+/// <summary>The answer to "start a search": the ID to ask about its progress with.</summary>
+public record StartSearchResponse(Guid SearchId);
+
+public record MunicipalityDto(string Number, string Name);
+
+/// <summary>Where a search is at. Result is only filled in when Status is "completed".</summary>
+public record SearchStatusResponse(
+    Guid SearchId,
+    string Status,          // "queued", "running", "completed" or "failed"
+    ProgressDto Progress,
+    string? Error,          // a message for the user when Status is "failed"
+    SearchResultDto? Result);
+
+public record ProgressDto(string Stage, int Done, int Total);
+
+public record SearchResultDto(
+    List<ProspectDto> Prospects,
+    List<string> Warnings,
+    CoverageDto Coverage,
+    AiUsageDto? Ai);        // null if the AI ranking didn't run
+
+public record CoverageDto(
+    int Total, int WithContactPerson, int WithWebsite, int WebsitesFoundOnWeb, int WithEmail, int WithRevenue);
+
+public record AiUsageDto(string Model, long InputTokens, long OutputTokens, decimal EstimatedCostUsd);
+
+/// <summary>One company in the results, best first (Rank 1 = best).</summary>
+public record ProspectDto(
+    int Rank,
+    string OrgNumber,
+    string Name,
+    int Score,
+    string Confidence,      // "high", "medium", "low", or "" if the AI ranking didn't run
+    bool? GoodFit,          // null if the AI ranking didn't run
+    string IndustryCode,
+    string IndustryDescription,
+    int EmployeeCount,
+    int? FoundedYear,
+    string Address,
+    string Municipality,
+    ContactDto Contact,
+    AccountsDto? Accounts,  // null if the company has no accounts we could use
+    List<ReasonDto> Reasons,
+    List<SignalDto> Signals,
+    LinksDto Links);
+
+public record ContactDto(
+    string Name, string Role, int? RoleUpdatedYear,
+    string Email, string EmailSource,
+    string Website, string WebsiteSource);
+
+public record AccountsDto(int Year, long? Revenue, long? PreviousRevenue, double? GrowthPercent, long? Profit);
+
+public record ReasonDto(string Text, List<string> Sources);
+
+public record SignalDto(string Text, int Points, string Source);
+
+/// <summary>Ready-to-use links for the website to show.</summary>
+public record LinksDto(string Brreg, string LinkedIn, string? Website);
