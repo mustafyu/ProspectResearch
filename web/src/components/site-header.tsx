@@ -9,6 +9,7 @@ type Props = { lang: Locale; dict: Dictionary };
 /**
  * The menu at the top of every page. A server component: it gets its texts as props from the layout.
  * Log in / Sign up lead nowhere yet: those pages come with the login milestones (W2–W3).
+ * Privacy is in the footer (site-footer.tsx) instead, to keep the menu short.
  */
 export function SiteHeader({ lang, dict }: Props) {
   const linkClass = "text-muted-foreground hover:text-foreground";
@@ -21,6 +22,10 @@ export function SiteHeader({ lang, dict }: Props) {
         </Link>
 
         <nav className="flex gap-4 text-sm">
+          {/* Open to everyone until login exists (W3). Then it moves to the logged-in menu. */}
+          <Link href={`/${lang}/app/search`} className={linkClass}>
+            {dict.nav.search}
+          </Link>
           <Link href={`/${lang}/about`} className={linkClass}>
             {dict.nav.about}
           </Link>
