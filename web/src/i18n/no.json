@@ -1,0 +1,13 @@
+{
+  "site": {
+    "name": "Prospect Research",
+    "description": "Finn byggefirmaer det er verdt å kontakte, med begrunnelse og kilder for hvert enkelt."
+  },
+  "nav": {
+    "about": "Om oss",
+    "contact": "Kontakt",
+    "login": "Logg inn",
+    "signup": "Registrer deg",
+    "language": "Språk"
+  }
+}

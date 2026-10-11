@@ -1,0 +1,13 @@
+{
+  "site": {
+    "name": "Prospect Research",
+    "description": "Find construction companies worth contacting, with the reasons and sources behind each one."
+  },
+  "nav": {
+    "about": "About",
+    "contact": "Contact",
+    "login": "Log in",
+    "signup": "Sign up",
+    "language": "Language"
+  }
+}
