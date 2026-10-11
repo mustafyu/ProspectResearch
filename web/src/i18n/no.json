@@ -4,10 +4,76 @@
     "description": "Finn byggefirmaer det er verdt å kontakte, med begrunnelse og kilder for hvert enkelt."
   },
   "nav": {
+    "search": "Søk",
     "about": "Om oss",
     "contact": "Kontakt",
     "login": "Logg inn",
     "signup": "Registrer deg",
     "language": "Språk"
+  },
+  "footer": {
+    "privacy": "Personvern",
+    "contact": "Kontakt"
+  },
+  "landing": {
+    "title": "Finn byggefirmaene det er verdt å ringe",
+    "subtitle": "Ikke en liste med tusenvis av firmaer, men de 20–50 beste for det du selger. Med tre konkrete grunner for hvert firma, og kildene bak.",
+    "cta": "Start et søk",
+    "requestAccess": "Be om tilgang",
+    "stepsTitle": "Slik fungerer det",
+    "steps": [
+      {
+        "title": "1. Velg område og hva du selger",
+        "text": "Velg kommune, størrelse på firmaene, og beskriv produktet ditt med én setning."
+      },
+      {
+        "title": "2. Vi samler offentlige data",
+        "text": "Brønnøysundregistrene, regnskap og firmaenes egne nettsider: ansatte, omsetning, vekst, daglig leder og kontaktinfo."
+      },
+      {
+        "title": "3. Få en rangert liste",
+        "text": "De beste kandidatene først, med begrunnelse og kilder. Last ned som Excel eller CSV."
+      }
+    ]
+  },
+  "about": {
+    "title": "Om oss",
+    "paragraphs": [
+      "Prospect Research er laget av [ditt navn], for selgere som selger programvare til byggebransjen.",
+      "[Hvorfor laget du dette? For eksempel: selgere bruker timer på å lete etter de riktige firmaene å ringe. Dette verktøyet gjør jobben på minutter, og viser hvorfor hvert firma er verdt å kontakte.]",
+      "Alle fakta kommer fra offentlige kilder, og hver begrunnelse viser hvor den kommer fra."
+    ]
+  },
+  "contact": {
+    "title": "Kontakt",
+    "intro": "Spørsmål, tilbakemeldinger, eller vil du ha tilgang? Tilgang er foreløpig kun på invitasjon.",
+    "emailLabel": "Send en e-post til",
+    "email": "kontakt@example.com"
+  },
+  "privacy": {
+    "title": "Personvern",
+    "draftNotice": "Utkast: denne teksten er ikke juridisk gjennomgått ennå.",
+    "sections": [
+      {
+        "heading": "Hvem er ansvarlig",
+        "text": "Prospect Research er ansvarlig for personopplysningene som behandles i tjenesten. Kontakt oss på kontakt@example.com."
+      },
+      {
+        "heading": "Hva vi lagrer om deg som bruker",
+        "text": "Når du får en konto: navn, e-postadresse og passord (lagret kryptert), og søkene du gjør, slik at du kan se dem igjen og vi kan følge med på bruk og kostnader."
+      },
+      {
+        "heading": "Firmadata vi viser",
+        "text": "Firmaopplysninger kommer fra offentlige registre (Brønnøysundregistrene og Regnskapsregisteret), inkludert navn på daglig leder eller styreleder slik de er registrert der. Fra firmaenes egne nettsider henter vi kun nettadresse og generelle e-postadresser (som post@firma.no), ikke personlige e-postadresser."
+      },
+      {
+        "heading": "Hvem vi deler data med",
+        "text": "Leverandører som drifter tjenesten for oss. Når du bruker AI-rangering, sendes firmaopplysningene i søket til vår AI-leverandør (Anthropic) for å lage rangeringen og begrunnelsene."
+      },
+      {
+        "heading": "Dine rettigheter",
+        "text": "Du kan be om innsyn i, retting av og sletting av opplysninger om deg, og du kan slette kontoen din. Du kan også klage til Datatilsynet."
+      }
+    ]
   }
 }

@@ -4,10 +4,76 @@
     "description": "Find construction companies worth contacting, with the reasons and sources behind each one."
   },
   "nav": {
+    "search": "Search",
     "about": "About",
     "contact": "Contact",
     "login": "Log in",
     "signup": "Sign up",
     "language": "Language"
+  },
+  "footer": {
+    "privacy": "Privacy",
+    "contact": "Contact"
+  },
+  "landing": {
+    "title": "Find the construction companies worth calling",
+    "subtitle": "Not a list of thousands of companies, but the best 20–50 for what you sell. With three specific reasons for each one, and the sources behind them.",
+    "cta": "Start a search",
+    "requestAccess": "Request access",
+    "stepsTitle": "How it works",
+    "steps": [
+      {
+        "title": "1. Choose an area and what you sell",
+        "text": "Pick a municipality, the company size, and describe your product in one sentence."
+      },
+      {
+        "title": "2. We gather public data",
+        "text": "Brønnøysund registers, annual accounts and the companies' own websites: employees, revenue, growth, CEO and contact details."
+      },
+      {
+        "title": "3. Get a ranked list",
+        "text": "The best prospects first, with reasons and sources. Download it as Excel or CSV."
+      }
+    ]
+  },
+  "about": {
+    "title": "About",
+    "paragraphs": [
+      "Prospect Research is made by [your name], for salespeople who sell software to the construction industry.",
+      "[Why did you build this? For example: salespeople spend hours finding the right companies to call. This tool does it in minutes, and shows why each company is worth contacting.]",
+      "Every fact comes from public sources, and every reason shows where it comes from."
+    ]
+  },
+  "contact": {
+    "title": "Contact",
+    "intro": "Questions, feedback, or want access? Access is invite-only for now.",
+    "emailLabel": "Send an email to",
+    "email": "contact@example.com"
+  },
+  "privacy": {
+    "title": "Privacy",
+    "draftNotice": "Draft: this text has not been legally reviewed yet.",
+    "sections": [
+      {
+        "heading": "Who is responsible",
+        "text": "Prospect Research is responsible for the personal data processed in the service. Contact us at contact@example.com."
+      },
+      {
+        "heading": "What we store about you as a user",
+        "text": "Once you have an account: your name, email address and password (stored encrypted), and the searches you run, so you can see them again and we can keep track of usage and costs."
+      },
+      {
+        "heading": "Company data we show",
+        "text": "Company details come from public registers (the Brønnøysund registers and the Register of Company Accounts), including the name of the CEO or board chair as registered there. From companies' own websites we only collect the web address and general email addresses (like post@company.no), never personal email addresses."
+      },
+      {
+        "heading": "Who we share data with",
+        "text": "Providers that run the service for us. When you use AI ranking, the company details in your search are sent to our AI provider (Anthropic) to create the ranking and the reasons."
+      },
+      {
+        "heading": "Your rights",
+        "text": "You can ask to see, correct and delete data about you, and you can delete your account. You can also complain to the Norwegian Data Protection Authority (Datatilsynet)."
+      }
+    ]
   }
 }

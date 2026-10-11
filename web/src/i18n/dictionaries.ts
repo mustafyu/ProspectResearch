@@ -1,4 +1,5 @@
-import type { Locale } from "./locales";
+import { notFound } from "next/navigation";
+import { hasLocale, type Locale } from "./locales";
 
 // Each language's texts, loaded only when that language is needed.
 const dictionaries = {
@@ -13,4 +14,16 @@ export type Dictionary = Awaited<ReturnType<(typeof dictionaries)["no"]>>;
 /** All texts for one language. Use it in server components (pages and layouts), and pass texts down as props. */
 export function getDictionary(locale: Locale): Promise<Dictionary> {
   return dictionaries[locale]();
+}
+
+/**
+ * What almost every page starts with: read the language from the address, check it,
+ * and load its texts. An unknown language (e.g. /fr/about) shows "page not found".
+ * Usage in a page: const { lang, dict } = await getPageTexts(params);
+ */
+export async function getPageTexts(params: Promise<{ lang: string }>): Promise<{ lang: Locale; dict: Dictionary }> {
+  const { lang } = await params;
+  if (!hasLocale(lang)) notFound();
+
+  return { lang, dict: await getDictionary(lang) };
 }
