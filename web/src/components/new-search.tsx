@@ -1,0 +1,44 @@
+"use client";
+
+import { useState } from "react";
+import { useRouter } from "next/navigation";
+import { SearchForm } from "@/components/search-form";
+import { Alert, AlertDescription } from "@/components/ui/alert";
+import { errorMessage, startSearch, type StartSearchRequest } from "@/lib/api";
+import type { Locale } from "@/i18n/locales";
+
+type Props = { lang: Locale };
+
+/**
+ * The search form plus what happens when you submit it: start the search on the API,
+ * then go to the results page for that search (/no/app/searches/<id>), which follows its progress.
+ */
+export function NewSearch({ lang }: Props) {
+  const router = useRouter();
+  const [isStarting, setIsStarting] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  async function handleSearch(request: StartSearchRequest) {
+    setError(null);
+    setIsStarting(true);
+    try {
+      const { searchId } = await startSearch(request);
+      // router.push changes the page without a full reload, like clicking a link.
+      router.push(`/${lang}/app/searches/${searchId}`);
+    } catch (e) {
+      setError(errorMessage(e));
+      setIsStarting(false);
+    }
+  }
+
+  return (
+    <div className="grid gap-6">
+      <SearchForm onSearch={handleSearch} isRunning={isStarting} />
+      {error && (
+        <Alert variant="destructive">
+          <AlertDescription>{error}</AlertDescription>
+        </Alert>
+      )}
+    </div>
+  );
+}
