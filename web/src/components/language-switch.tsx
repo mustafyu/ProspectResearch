@@ -1,13 +1,15 @@
 "use client";
 
-import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { locales, type Locale } from "@/i18n/locales";
-import { cn } from "@/lib/utils";
+import { LanguageLinks } from "@/components/language-links";
+import type { Locale } from "@/i18n/locales";
 
 type Props = { current: Locale; label: string };
 
-/** "NO | EN": switches language but stays on the same page, e.g. /no/about ↔ /en/about. */
+/**
+ * "NO | EN": switches language but stays on the same page, e.g. /no/about ↔ /en/about.
+ * It reads the current address, so it must sit inside <Suspense> (see site-header.tsx).
+ */
 export function LanguageSwitch({ current, label }: Props) {
   // The address of the current page. It needs the browser, which is why this is a client component.
   const pathname = usePathname();
@@ -19,23 +21,5 @@ export function LanguageSwitch({ current, label }: Props) {
     return parts.join("/");
   }
 
-  return (
-    <nav aria-label={label} className="flex items-center gap-1 text-sm">
-      {locales.map((locale, index) => (
-        <span key={locale} className="flex items-center gap-1">
-          {index > 0 && <span className="text-muted-foreground">|</span>}
-          <Link
-            href={pathFor(locale)}
-            aria-current={locale === current ? "true" : undefined}
-            className={cn(
-              "px-1 uppercase",
-              locale === current ? "font-semibold" : "text-muted-foreground hover:text-foreground",
-            )}
-          >
-            {locale}
-          </Link>
-        </span>
-      ))}
-    </nav>
-  );
+  return <LanguageLinks current={current} label={label} hrefs={{ no: pathFor("no"), en: pathFor("en") }} />;
 }

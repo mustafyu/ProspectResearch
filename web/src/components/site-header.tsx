@@ -1,4 +1,6 @@
+import { Suspense } from "react";
 import Link from "next/link";
+import { LanguageLinks } from "@/components/language-links";
 import { LanguageSwitch } from "@/components/language-switch";
 import { buttonVariants } from "@/components/ui/button";
 import type { Dictionary } from "@/i18n/dictionaries";
@@ -35,7 +37,14 @@ export function SiteHeader({ lang, dict }: Props) {
         </nav>
 
         <div className="ml-auto flex items-center gap-3">
-          <LanguageSwitch current={lang} label={dict.nav.language} />
+          {/* The switch reads the current address. On pages whose address isn't known when the site is
+              built (like a search's results), Next.js shows the fallback first: links to each language's
+              front page. In the browser it's replaced by the real switch a moment later. */}
+          <Suspense
+            fallback={<LanguageLinks current={lang} label={dict.nav.language} hrefs={{ no: "/no", en: "/en" }} />}
+          >
+            <LanguageSwitch current={lang} label={dict.nav.language} />
+          </Suspense>
           <Link href={`/${lang}/login`} className={buttonVariants({ variant: "ghost" })}>
             {dict.nav.login}
           </Link>
