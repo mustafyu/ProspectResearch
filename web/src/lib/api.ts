@@ -101,7 +101,15 @@ export type Links = { brreg: string; linkedIn: string; website: string | null };
 // ---- Errors ----
 
 // Thrown by every function below, with a message that can be shown to the user as it is.
-export class ApiError extends Error {}
+// "status" is the HTTP status code (e.g. 404), or undefined if the server couldn't be reached at all.
+export class ApiError extends Error {
+  readonly status?: number;
+
+  constructor(message: string, status?: number) {
+    super(message);
+    this.status = status;
+  }
+}
 
 // Our API sends errors as "problem details" JSON: { "title": ..., "detail": "the message", "status": 400 }.
 type ProblemDetails = { detail?: string; title?: string };
@@ -119,6 +127,7 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
     const problem = (await response.json().catch(() => null)) as ProblemDetails | null;
     throw new ApiError(
       problem?.detail ?? problem?.title ?? `The server answered with an error (${response.status}).`,
+      response.status,
     );
   }
 
@@ -139,9 +148,17 @@ export function startSearch(body: StartSearchRequest): Promise<{ searchId: strin
   });
 }
 
-export function getSearch(searchId: string): Promise<SearchStatusResponse> {
-  // "no-store": always ask the server, never reuse an old answer (we poll this every second).
-  return request<SearchStatusResponse>(`/api/searches/${searchId}`, { cache: "no-store" });
+export async function getSearch(searchId: string): Promise<SearchStatusResponse> {
+  try {
+    // "no-store": always ask the server, never reuse an old answer (we poll this every second).
+    return await request<SearchStatusResponse>(`/api/searches/${searchId}`, { cache: "no-store" });
+  } catch (e) {
+    // The API only keeps searches in memory for now: they're gone after 2 hours or an API restart.
+    if (e instanceof ApiError && e.status === 404) {
+      throw new ApiError("This search wasn't found. Searches are kept for 2 hours, and are lost if the API restarts.", 404);
+    }
+    throw e;
+  }
 }
 
 // Plain links: the browser downloads these files by itself.
