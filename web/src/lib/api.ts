@@ -1,0 +1,159 @@
+// Talks to our C# web API (src/ProspectResearch.Api).
+// The types below mirror the API's JSON shapes in src/ProspectResearch.Api/Contracts/ApiContracts.cs.
+// If you change one side, change the other too.
+
+// Where the API runs. NEXT_PUBLIC_ variables are built into the browser code by Next.js.
+const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:5080";
+
+// ---- JSON shapes ----
+
+export type Municipality = { number: string; name: string };
+
+export type StartSearchRequest = {
+  municipalityNumber: string;
+  minEmployees: number;
+  maxResults: number;
+  productDescription: string;
+  industryCodes?: string[];
+};
+
+export type SearchStatus = "queued" | "running" | "completed" | "failed";
+
+export type SearchProgress = { stage: string; done: number; total: number };
+
+export type SearchStatusResponse = {
+  searchId: string;
+  status: SearchStatus;
+  progress: SearchProgress;
+  error: string | null; // a message for the user when status is "failed"
+  result: SearchResult | null; // only when status is "completed"
+};
+
+export type SearchResult = {
+  prospects: Prospect[]; // best first
+  warnings: string[];
+  coverage: Coverage;
+  ai: AiUsage | null; // null if the AI ranking didn't run
+};
+
+export type Coverage = {
+  total: number;
+  withContactPerson: number;
+  withWebsite: number;
+  websitesFoundOnWeb: number;
+  withEmail: number;
+  withRevenue: number;
+};
+
+export type AiUsage = {
+  model: string;
+  inputTokens: number;
+  outputTokens: number;
+  estimatedCostUsd: number;
+};
+
+export type Confidence = "high" | "medium" | "low" | "";
+
+export type Prospect = {
+  rank: number;
+  orgNumber: string;
+  name: string;
+  score: number;
+  confidence: Confidence; // "" if the AI ranking didn't run
+  goodFit: boolean | null; // null if the AI ranking didn't run
+  industryCode: string;
+  industryDescription: string;
+  employeeCount: number;
+  foundedYear: number | null;
+  address: string;
+  municipality: string;
+  contact: Contact;
+  accounts: Accounts | null;
+  reasons: Reason[];
+  signals: Signal[];
+  links: Links;
+};
+
+export type Contact = {
+  name: string;
+  role: string;
+  roleUpdatedYear: number | null;
+  email: string;
+  emailSource: string;
+  website: string;
+  websiteSource: string;
+};
+
+export type Accounts = {
+  year: number;
+  revenue: number | null;
+  previousRevenue: number | null;
+  growthPercent: number | null;
+  profit: number | null;
+};
+
+export type Reason = { text: string; sources: string[] };
+
+export type Signal = { text: string; points: number; source: string };
+
+export type Links = { brreg: string; linkedIn: string; website: string | null };
+
+// ---- Errors ----
+
+// Thrown by every function below, with a message that can be shown to the user as it is.
+export class ApiError extends Error {}
+
+// Our API sends errors as "problem details" JSON: { "title": ..., "detail": "the message", "status": 400 }.
+type ProblemDetails = { detail?: string; title?: string };
+
+async function request<T>(path: string, init?: RequestInit): Promise<T> {
+  let response: Response;
+  try {
+    response = await fetch(`${API_URL}${path}`, init);
+  } catch {
+    // fetch only throws when it can't reach the server at all.
+    throw new ApiError("Couldn't reach the server. Is the API running?");
+  }
+
+  if (!response.ok) {
+    const problem = (await response.json().catch(() => null)) as ProblemDetails | null;
+    throw new ApiError(
+      problem?.detail ?? problem?.title ?? `The server answered with an error (${response.status}).`,
+    );
+  }
+
+  return (await response.json()) as T;
+}
+
+// ---- The API's endpoints ----
+
+export function getMunicipalities(): Promise<Municipality[]> {
+  return request<Municipality[]>("/api/municipalities");
+}
+
+export function startSearch(body: StartSearchRequest): Promise<{ searchId: string }> {
+  return request<{ searchId: string }>("/api/searches", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(body),
+  });
+}
+
+export function getSearch(searchId: string): Promise<SearchStatusResponse> {
+  // "no-store": always ask the server, never reuse an old answer (we poll this every second).
+  return request<SearchStatusResponse>(`/api/searches/${searchId}`, { cache: "no-store" });
+}
+
+// Plain links: the browser downloads these files by itself.
+export function excelDownloadUrl(searchId: string): string {
+  return `${API_URL}/api/searches/${searchId}/excel`;
+}
+
+export function csvDownloadUrl(searchId: string): string {
+  return `${API_URL}/api/searches/${searchId}/csv`;
+}
+
+// Turns any caught error into a message for the user.
+export function errorMessage(error: unknown): string {
+  return error instanceof Error ? error.message : "Something went wrong.";
+}
