@@ -1,12 +1,14 @@
 import { Progress } from "@/components/ui/progress";
+import type { SearchTexts } from "@/i18n/dictionaries";
 import type { SearchStatusResponse } from "@/lib/api";
 
-type Props = { status: SearchStatusResponse | null };
+type Props = { status: SearchStatusResponse | null; text: SearchTexts["progress"] };
 
 /** Shows what the running search is doing, e.g. "Looking up contact info 12/30", with a progress bar. */
-export function SearchProgress({ status }: Props) {
+export function SearchProgress({ status, text }: Props) {
   const progress = status?.progress;
-  const stage = status?.status === "queued" ? "Waiting for another search to finish" : progress?.stage ?? "Starting";
+  // The stage text itself comes from the C# API (English for now; milestone L1 translates it).
+  const stage = status?.status === "queued" ? text.queued : progress?.stage ?? text.starting;
 
   // A percentage when the stage has a count; null makes the bar "indeterminate" (it just shows activity).
   const hasCount = progress !== undefined && progress.total > 0;
@@ -23,10 +25,7 @@ export function SearchProgress({ status }: Props) {
         )}
       </div>
       <Progress value={percent} />
-      <p className="text-xs text-muted-foreground">
-        The first search in an area takes a minute or two: we visit company websites to find contact details.
-        Repeat searches are much faster.
-      </p>
+      <p className="text-xs text-muted-foreground">{text.note}</p>
     </div>
   );
 }

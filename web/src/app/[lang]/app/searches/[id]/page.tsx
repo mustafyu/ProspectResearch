@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import { SearchResultsView } from "@/components/search-results-view";
+import { getDictionary } from "@/i18n/dictionaries";
 import { hasLocale } from "@/i18n/locales";
 
 // /no/app/searches/<id>: one search's progress and results. Refreshing the page keeps you here,
@@ -25,5 +26,6 @@ async function Results({ params }: { params: Params }) {
   const { lang, id } = await params;
   if (!hasLocale(lang)) notFound();
 
-  return <SearchResultsView lang={lang} searchId={id} />;
+  const dict = await getDictionary(lang);
+  return <SearchResultsView lang={lang} searchId={id} text={dict.search} />;
 }

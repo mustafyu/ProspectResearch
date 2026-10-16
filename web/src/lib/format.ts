@@ -1,12 +1,21 @@
 // Small helpers for showing numbers and names nicely. Pure functions: no React, no state.
 
-// 10_112_892_000 → "NOK 10.1 bn". Same rules as MoneyText.cs in the C# Core, so both sides look alike.
-export function formatNok(amount: number): string {
-  const size = Math.abs(amount);
-  if (size >= 1_000_000_000) return `NOK ${(amount / 1_000_000_000).toFixed(1)} bn`;
-  if (size >= 1_000_000) return `NOK ${trimZero((amount / 1_000_000).toFixed(1))} M`;
-  if (size >= 1_000) return `NOK ${Math.round(amount / 1_000)} k`;
-  return `NOK ${amount}`;
+import { intlLocales, type Locale } from "@/i18n/locales";
+
+// 10_112_892_000 → "10,1 mrd. kr" (Norwegian) or "NOK 10.1bn" (English).
+// Intl.NumberFormat is built into every browser and knows how each language writes money.
+export function formatNok(amount: number, lang: Locale): string {
+  return new Intl.NumberFormat(intlLocales[lang], {
+    style: "currency",
+    currency: "NOK",
+    notation: "compact", // "10,1 mrd." instead of "10 112 892 000"
+    maximumFractionDigits: 1,
+  }).format(amount);
+}
+
+// 9412 → "9 412" (Norwegian) or "9,412" (English).
+export function formatNumber(value: number, lang: Locale): string {
+  return value.toLocaleString(intlLocales[lang]);
 }
 
 // 23.4 → "+23%", -12.6 → "-13%".
@@ -28,12 +37,3 @@ export function formatName(name: string): string {
     .join(" ");
 }
 
-// "high" → "High".
-export function capitalize(text: string): string {
-  return text.charAt(0).toUpperCase() + text.slice(1);
-}
-
-// "120.0" → "120", "10.5" → "10.5".
-function trimZero(text: string): string {
-  return text.endsWith(".0") ? text.slice(0, -2) : text;
-}

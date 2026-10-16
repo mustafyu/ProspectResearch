@@ -10,13 +10,14 @@ import { SearchProgress } from "@/components/search-progress";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { buttonVariants } from "@/components/ui/button";
 import { useSearchStatus } from "@/hooks/use-search-status";
-import type { Prospect } from "@/lib/api";
+import type { SearchTexts } from "@/i18n/dictionaries";
 import type { Locale } from "@/i18n/locales";
+import type { Prospect } from "@/lib/api";
 
-type Props = { lang: Locale; searchId: string };
+type Props = { lang: Locale; searchId: string; text: SearchTexts };
 
 /** Everything on the results page: progress while the search runs, then the results, table and details. */
-export function SearchResultsView({ lang, searchId }: Props) {
+export function SearchResultsView({ lang, searchId, text }: Props) {
   const { status, error, isRunning } = useSearchStatus(searchId);
   const [selected, setSelected] = useState<Prospect | null>(null);
 
@@ -26,35 +27,45 @@ export function SearchResultsView({ lang, searchId }: Props) {
   return (
     <div className="grid gap-8">
       <header className="flex flex-wrap items-center justify-between gap-4">
-        <h1 className="text-2xl font-semibold tracking-tight">Search results</h1>
+        <h1 className="text-2xl font-semibold tracking-tight">{text.results.title}</h1>
         <Link href={`/${lang}/app/search`} className={buttonVariants({ variant: "outline" })}>
-          <PlusIcon /> New search
+          <PlusIcon /> {text.results.newSearch}
         </Link>
       </header>
 
-      {isRunning && <SearchProgress status={status} />}
+      {isRunning && <SearchProgress status={status} text={text.progress} />}
 
       {(error || failedMessage) && (
         <Alert variant="destructive">
-          <AlertTitle>The search didn&apos;t work</AlertTitle>
+          <AlertTitle>{text.results.failedTitle}</AlertTitle>
           <AlertDescription>{error ?? failedMessage}</AlertDescription>
         </Alert>
       )}
 
       {result && (
         <section className="grid gap-6">
-          <ResultsSummary result={result} searchId={searchId} />
+          <ResultsSummary result={result} searchId={searchId} lang={lang} text={text.results} />
           {result.prospects.length > 0 ? (
-            <ResultsTable prospects={result.prospects} onSelect={setSelected} />
+            <ResultsTable
+              prospects={result.prospects}
+              onSelect={setSelected}
+              lang={lang}
+              text={text.table}
+              confidenceText={text.confidence}
+            />
           ) : (
-            <p className="text-muted-foreground">
-              No companies matched. Try another municipality or a lower minimum number of employees.
-            </p>
+            <p className="text-muted-foreground">{text.results.noMatches}</p>
           )}
         </section>
       )}
 
-      <ProspectDetails prospect={selected} onClose={() => setSelected(null)} />
+      <ProspectDetails
+        prospect={selected}
+        onClose={() => setSelected(null)}
+        lang={lang}
+        text={text.details}
+        confidenceText={text.confidence}
+      />
     </div>
   );
 }

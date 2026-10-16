@@ -1,20 +1,24 @@
 import { DownloadIcon, SparklesIcon, TriangleAlertIcon } from "lucide-react";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { buttonVariants } from "@/components/ui/button";
+import type { SearchTexts } from "@/i18n/dictionaries";
+import { fill } from "@/i18n/fill";
+import type { Locale } from "@/i18n/locales";
 import { csvDownloadUrl, excelDownloadUrl, type SearchResult } from "@/lib/api";
+import { formatNumber } from "@/lib/format";
 
-type Props = { result: SearchResult; searchId: string };
+type Props = { result: SearchResult; searchId: string; lang: Locale; text: SearchTexts["results"] };
 
 /** Above the table: how complete the data is, what the AI cost, any warnings, and the download buttons. */
-export function ResultsSummary({ result, searchId }: Props) {
+export function ResultsSummary({ result, searchId, lang, text }: Props) {
   const { coverage, ai, warnings } = result;
 
   const stats = [
-    { label: "Companies", value: coverage.total },
-    { label: "Contact person", value: `${coverage.withContactPerson}/${coverage.total}` },
-    { label: "Website", value: `${coverage.withWebsite}/${coverage.total}` },
-    { label: "Email", value: `${coverage.withEmail}/${coverage.total}` },
-    { label: "Revenue", value: `${coverage.withRevenue}/${coverage.total}` },
+    { label: text.companies, value: coverage.total },
+    { label: text.contactPerson, value: `${coverage.withContactPerson}/${coverage.total}` },
+    { label: text.website, value: `${coverage.withWebsite}/${coverage.total}` },
+    { label: text.email, value: `${coverage.withEmail}/${coverage.total}` },
+    { label: text.revenue, value: `${coverage.withRevenue}/${coverage.total}` },
   ];
 
   return (
@@ -43,16 +47,21 @@ export function ResultsSummary({ result, searchId }: Props) {
       {ai && (
         <p className="flex items-center gap-2 text-xs text-muted-foreground">
           <SparklesIcon className="size-3.5" />
-          Ranked by AI ({ai.model}): {ai.inputTokens.toLocaleString("en")} input +{" "}
-          {ai.outputTokens.toLocaleString("en")} output tokens, about ${ai.estimatedCostUsd.toFixed(4)}.
+          {fill(text.aiUsage, {
+            model: ai.model,
+            input: formatNumber(ai.inputTokens, lang),
+            output: formatNumber(ai.outputTokens, lang),
+            cost: ai.estimatedCostUsd.toFixed(4),
+          })}
         </p>
       )}
 
       {warnings.length > 0 && (
         <Alert>
           <TriangleAlertIcon />
-          <AlertTitle>Some things didn&apos;t work</AlertTitle>
+          <AlertTitle>{text.warningsTitle}</AlertTitle>
           <AlertDescription>
+            {/* The warnings themselves come from the C# API (English for now; milestone L1 translates them). */}
             <ul className="list-disc pl-4">
               {warnings.map((warning) => (
                 <li key={warning}>{warning}</li>

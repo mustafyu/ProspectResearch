@@ -7,6 +7,9 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import type { SearchTexts } from "@/i18n/dictionaries";
+import { fill } from "@/i18n/fill";
+import type { Locale } from "@/i18n/locales";
 import type { Prospect } from "@/lib/api";
 import { formatName, formatNok, formatPercent } from "@/lib/format";
 
@@ -26,6 +29,9 @@ const sortValue: Record<SortKey, (p: Prospect) => number | string | null> = {
 type Props = {
   prospects: Prospect[];
   onSelect: (prospect: Prospect) => void;
+  lang: Locale;
+  text: SearchTexts["table"];
+  confidenceText: SearchTexts["confidence"];
 };
 
 type SortableHeadProps = {
@@ -51,7 +57,7 @@ function SortableHead({ label, sortKey, sort, onSort, className }: SortableHeadP
 }
 
 /** The results as a table you can filter, sort (click a column header) and click through to details. */
-export function ResultsTable({ prospects, onSelect }: Props) {
+export function ResultsTable({ prospects, onSelect, lang, text, confidenceText }: Props) {
   const [filterText, setFilterText] = useState("");
   const [goodFitOnly, setGoodFitOnly] = useState(false);
   const [withEmailOnly, setWithEmailOnly] = useState(false);
@@ -62,16 +68,16 @@ export function ResultsTable({ prospects, onSelect }: Props) {
 
   // useMemo: only recalculate when the inputs change, not on every render.
   const visible = useMemo(() => {
-    const text = filterText.trim().toLowerCase();
+    const search = filterText.trim().toLowerCase();
 
     const filtered = prospects.filter((p) => {
       if (goodFitOnly && p.goodFit === false) return false;
       if (withEmailOnly && p.contact.email === "") return false;
-      if (text === "") return true;
+      if (search === "") return true;
       const searchable = [p.name, p.municipality, p.industryDescription, p.contact.name, p.orgNumber]
         .join(" ")
         .toLowerCase();
-      return searchable.includes(text);
+      return searchable.includes(search);
     });
 
     // Sort a copy ([...filtered]) so the original list isn't changed.
@@ -103,7 +109,7 @@ export function ResultsTable({ prospects, onSelect }: Props) {
     <div className="grid gap-3">
       <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
         <Input
-          placeholder="Filter by company, place, industry or contact…"
+          placeholder={text.filterPlaceholder}
           value={filterText}
           onChange={(e) => setFilterText(e.target.value)}
           className="max-w-sm"
@@ -111,15 +117,15 @@ export function ResultsTable({ prospects, onSelect }: Props) {
         {hasAi && (
           <div className="flex items-center gap-2">
             <Switch id="good-fit" checked={goodFitOnly} onCheckedChange={setGoodFitOnly} />
-            <Label htmlFor="good-fit">Hide weak fits</Label>
+            <Label htmlFor="good-fit">{text.hideWeakFits}</Label>
           </div>
         )}
         <div className="flex items-center gap-2">
           <Switch id="with-email" checked={withEmailOnly} onCheckedChange={setWithEmailOnly} />
-          <Label htmlFor="with-email">Only with email</Label>
+          <Label htmlFor="with-email">{text.onlyWithEmail}</Label>
         </div>
         <span className="text-sm text-muted-foreground">
-          Showing {visible.length} of {prospects.length}
+          {fill(text.showing, { visible: visible.length, total: prospects.length })}
         </span>
       </div>
 
@@ -127,14 +133,14 @@ export function ResultsTable({ prospects, onSelect }: Props) {
         <Table>
           <TableHeader>
             <TableRow>
-              <SortableHead label="#" sortKey="rank" className="w-12" {...sortProps} />
-              <SortableHead label="Company" sortKey="name" {...sortProps} />
-              <SortableHead label="Score" sortKey="score" className="text-right" {...sortProps} />
-              {hasAi && <TableHead>AI</TableHead>}
-              <SortableHead label="Revenue" sortKey="revenue" className="text-right" {...sortProps} />
-              <SortableHead label="Growth" sortKey="growth" className="text-right" {...sortProps} />
-              <SortableHead label="Employees" sortKey="employees" className="text-right" {...sortProps} />
-              <TableHead>Contact</TableHead>
+              <SortableHead label={text.rank} sortKey="rank" className="w-12" {...sortProps} />
+              <SortableHead label={text.company} sortKey="name" {...sortProps} />
+              <SortableHead label={text.score} sortKey="score" className="text-right" {...sortProps} />
+              {hasAi && <TableHead>{text.ai}</TableHead>}
+              <SortableHead label={text.revenue} sortKey="revenue" className="text-right" {...sortProps} />
+              <SortableHead label={text.growth} sortKey="growth" className="text-right" {...sortProps} />
+              <SortableHead label={text.employees} sortKey="employees" className="text-right" {...sortProps} />
+              <TableHead>{text.contact}</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
@@ -153,11 +159,11 @@ export function ResultsTable({ prospects, onSelect }: Props) {
                 <TableCell className="text-right font-semibold tabular-nums">{p.score}</TableCell>
                 {hasAi && (
                   <TableCell>
-                    <ConfidenceBadge prospect={p} />
+                    <ConfidenceBadge prospect={p} text={confidenceText} />
                   </TableCell>
                 )}
                 <TableCell className="text-right tabular-nums">
-                  {p.accounts?.revenue != null ? formatNok(p.accounts.revenue) : "–"}
+                  {p.accounts?.revenue != null ? formatNok(p.accounts.revenue, lang) : "–"}
                 </TableCell>
                 <TableCell className="text-right tabular-nums">
                   {p.accounts?.growthPercent != null ? formatPercent(p.accounts.growthPercent) : "–"}
@@ -170,7 +176,7 @@ export function ResultsTable({ prospects, onSelect }: Props) {
                       <div className="text-xs text-muted-foreground">{p.contact.role}</div>
                     </>
                   ) : (
-                    <span className="text-muted-foreground">Not registered</span>
+                    <span className="text-muted-foreground">{text.notRegistered}</span>
                   )}
                   {p.contact.email && (
                     <div className="flex items-center gap-1 text-xs text-muted-foreground">
@@ -183,7 +189,7 @@ export function ResultsTable({ prospects, onSelect }: Props) {
             {visible.length === 0 && (
               <TableRow>
                 <TableCell colSpan={hasAi ? 8 : 7} className="py-8 text-center text-muted-foreground">
-                  No companies match the filter.
+                  {text.noMatch}
                 </TableCell>
               </TableRow>
             )}
