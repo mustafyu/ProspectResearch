@@ -1,2 +1,148 @@
-# ProspectResearch
-AI-powered prospect research: finds Norwegian construction companies worth contacting for software salespeople, with evidence for why.
+# Prospect Research
+
+AI-powered prospect research for software salespeople: finds Norwegian construction companies worth contacting, and explains **why** each one is a good prospect, with the evidence and sources behind every reason.
+
+It isn't a lead database. Instead of thousands of rows, you get the best 20–50 companies for what you sell, each with up to three specific reasons ("Revenue up 23% to NOK 10.1 bn", "General contractor with 85 employees") that link back to public sources.
+
+> **Status:** early MVP, in active development. Runs locally; not hosted yet. Sign-up will be invite-only.
+
+## What it does
+
+1. **Finds companies** in a chosen municipality from the Brønnøysund Register Centre (industry codes 41, 42 and 43: construction), skipping bankrupt companies and ones being wound up.
+2. **Enriches them** with:
+   - the contact person (daglig leder, or the board chair / contact person when there's none),
+   - revenue, profit and growth from the Register of Company Accounts,
+   - the company website (from the register, or found and verified by the org number on the site),
+   - a general company email (like `post@company.no`) from the company's own website.
+3. **Scores them** with transparent rules ("signals"): size, industry, revenue, growth, age, contact info.
+4. **Ranks them with AI** (optional): Claude ranks the top 30 for what you sell and writes up to three reasons each, plus a confidence level. Claude only sees our collected facts, and every reason must point to one of them. Reasons without evidence are discarded.
+5. **Shows the results** on a website (sortable, filterable table with a details panel) and exports **Excel** and **CSV**.
+
+The website is available in **Norwegian and English**.
+
+## Architecture
+
+```
+Browser ──▶ Next.js website (web/) ──HTTP──▶ ASP.NET Core API (src/ProspectResearch.Api)
+                                                   │
+                                                   ▼
+                                     ProspectResearch.Core (all the logic)
+                                       │            │             │
+                                       ▼            ▼             ▼
+                            Brønnøysund APIs   company websites   Claude API
+                                       │
+                                       ▼
+                                 SQLite database (cache of companies and contact info)
+```
+
+- **Core** holds all the logic. The API and the console app are thin "screens" on top of it.
+- Searches run **in the background** on the API; the website polls their progress.
+- Contact info and accounts are cached in the database and refreshed after 30 days.
+
+## Tech stack
+
+| Part | Technology |
+|---|---|
+| Backend | C# / .NET 10, ASP.NET Core minimal APIs, Entity Framework Core + SQLite |
+| Frontend | Next.js 16 (App Router), React 19, TypeScript, Tailwind CSS 4, shadcn/ui |
+| AI | Claude API via the official `Anthropic` .NET SDK (Claude Haiku 4.5, structured JSON output) |
+| Exports | ClosedXML (Excel), CSV |
+| Data | Brønnøysund Register Centre (Enhetsregisteret, Regnskapsregisteret), company websites |
+
+## Project structure
+
+```
+ProspectResearch.slnx            .NET solution
+src/
+  ProspectResearch.Core/         All logic, one folder per job:
+    Brreg/                         Brønnøysund API clients (companies, roles, accounts)
+    Enrichment/                    Website and email finders (polite crawling, robots.txt)
+    Signals/                       Scoring rules
+    AI/                            Claude ranking
+    Search/                        The whole search flow (ProspectSearchService)
+    Data/                          EF Core database, repository, migrations
+    Export/                        Excel and CSV
+    Models/, Regions/, Outreach/   Data classes, municipality search, LinkedIn links
+  ProspectResearch.Api/          Web API: endpoints, background search jobs, JSON contracts
+  ProspectResearch.Console/      Console app (the original V1)
+web/                             Next.js website
+  src/app/[lang]/                Pages, under /no and /en
+  src/components/                Search form, results table, details panel, menu...
+  src/i18n/                      Norwegian and English texts
+  src/lib/api.ts                 Client for the C# API
+```
+
+## Getting started
+
+### Prerequisites
+
+- [.NET 10 SDK](https://dotnet.microsoft.com/download)
+- [Node.js](https://nodejs.org) 20 or newer (LTS recommended)
+- Optional: a Claude API key, for AI ranking. Without it, searches use the signal ranking only.
+
+### Run it
+
+Start the API and the website in two terminals, from the repository root:
+
+```bash
+# Terminal 1: the API → http://localhost:5080 (API test page: http://localhost:5080/scalar)
+dotnet run --project src/ProspectResearch.Api
+```
+
+```bash
+# Terminal 2: the website → http://localhost:3000
+cd web
+npm install      # first time only
+npm run dev
+```
+
+Then open http://localhost:3000. The database is created automatically on first start.
+
+> **Windows/PowerShell:** if `npm` is blocked by the execution policy, use `npm.cmd` instead, or run `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned`.
+
+The console app still works on its own:
+
+```bash
+dotnet run --project src/ProspectResearch.Console
+```
+
+### Configuration
+
+| Setting | Where | Default |
+|---|---|---|
+| `ANTHROPIC_API_KEY` | Environment variable | Not set → AI ranking is skipped |
+| `Database:Path` | `src/ProspectResearch.Api/appsettings.json` | Empty → `%LOCALAPPDATA%\ProspectResearch\prospects.db` |
+| `Cors:AllowedOrigins` | `src/ProspectResearch.Api/appsettings.json` | `http://localhost:3000` |
+| `NEXT_PUBLIC_API_URL` | `web/.env.local` (see `web/.env.example`) | `http://localhost:5080` |
+
+Never commit API keys. The key is read from the environment and stays on the server; the website never sees it.
+
+## API
+
+| Method | Endpoint | Description |
+|---|---|---|
+| `GET` | `/api/municipalities` | All Norwegian municipalities |
+| `POST` | `/api/searches` | Start a search (runs in the background); returns its ID |
+| `GET` | `/api/searches/{id}` | Progress, and the results when done |
+| `GET` | `/api/searches/{id}/excel` | Results as Excel |
+| `GET` | `/api/searches/{id}/csv` | Results as CSV |
+
+Try them at http://localhost:5080/scalar while the API runs.
+
+## Data and privacy
+
+- Company data comes from **public registers** (the Brønnøysund Register Centre) and companies' **own public websites**.
+- Only **general** company email addresses are collected (`post@`, `firmapost@`, ...), never personal ones.
+- Website visits are polite: the crawler identifies itself, respects `robots.txt`, and only opens a couple of pages per company.
+- With AI ranking on, the collected company facts are sent to Anthropic's Claude API to write the reasons.
+
+## Roadmap
+
+- [x] Console app (V1): search, enrichment, signals, AI ranking, Excel
+- [x] Web API with background searches
+- [x] Website: search, live progress, results table, details, Excel/CSV download
+- [x] Norwegian and English
+- [ ] AI reasons and API texts in the user's language
+- [ ] Login with invite codes, searches saved per user
+- [ ] Settings, admin panel and usage limits
+- [ ] PostgreSQL, hosting, payments
