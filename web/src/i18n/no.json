@@ -3,6 +3,92 @@
     "name": "Prospect Research",
     "description": "Finn byggefirmaer det er verdt å kontakte, med begrunnelse og kilder for hvert enkelt."
   },
+  "search": {
+    "newSearch": {
+      "title": "Nytt søk",
+      "subtitle": "Finn byggefirmaer det er verdt å kontakte, med begrunnelse og kilder for hvert enkelt."
+    },
+    "form": {
+      "municipality": "Kommune",
+      "chooseMunicipality": "Velg en kommune…",
+      "searchMunicipality": "Søk etter kommune eller nummer…",
+      "noMunicipality": "Fant ingen kommune.",
+      "minEmployees": "Minst antall ansatte",
+      "maxResults": "Antall firmaer",
+      "product": "Hva selger du?",
+      "productPlaceholder": "f.eks. prosjektstyringsverktøy for byggefirmaer med 20–200 ansatte",
+      "productHelp": "Brukes av AI-en til å rangere firmaene og skrive begrunnelsene. La feltet stå tomt for å hoppe over AI (gratis).",
+      "submit": "Finn kandidater",
+      "submitting": "Starter søket…",
+      "loadError": "Klarte ikke å hente kommunene: {error}"
+    },
+    "progress": {
+      "queued": "Venter på at et annet søk blir ferdig",
+      "starting": "Starter",
+      "note": "Første søk i et område tar et minutt eller to: vi besøker firmaenes nettsider for å finne kontaktinfo. Senere søk går mye raskere."
+    },
+    "results": {
+      "title": "Søkeresultat",
+      "newSearch": "Nytt søk",
+      "failedTitle": "Søket fungerte ikke",
+      "noMatches": "Ingen firmaer passet. Prøv en annen kommune eller et lavere minimum antall ansatte.",
+      "companies": "Firmaer",
+      "contactPerson": "Kontaktperson",
+      "website": "Nettside",
+      "email": "E-post",
+      "revenue": "Omsetning",
+      "aiUsage": "Rangert av AI ({model}): {input} input- og {output} output-tokens, ca. ${cost}.",
+      "warningsTitle": "Noe fungerte ikke helt"
+    },
+    "table": {
+      "filterPlaceholder": "Filtrer på firma, sted, bransje eller kontakt…",
+      "hideWeakFits": "Skjul svake treff",
+      "onlyWithEmail": "Bare med e-post",
+      "showing": "Viser {visible} av {total}",
+      "rank": "#",
+      "company": "Firma",
+      "score": "Poeng",
+      "ai": "AI",
+      "revenue": "Omsetning",
+      "growth": "Vekst",
+      "employees": "Ansatte",
+      "contact": "Kontakt",
+      "notRegistered": "Ikke registrert",
+      "noMatch": "Ingen firmaer passer filteret."
+    },
+    "confidence": {
+      "high": "Høy",
+      "medium": "Middels",
+      "low": "Lav",
+      "weakFit": "Svakt treff"
+    },
+    "details": {
+      "orgNr": "Org.nr",
+      "rank": "Rangering #{rank}",
+      "score": "Poeng {score}",
+      "whyTitle": "Hvorfor de er gode kandidater (AI)",
+      "source": "Kilde: {sources}",
+      "contactTitle": "Kontakt",
+      "person": "Person",
+      "role": "Rolle",
+      "roleUpdated": "{role} (Brønnøysund, oppdatert {year})",
+      "email": "E-post",
+      "website": "Nettside",
+      "notFound": "Ikke funnet",
+      "notRegistered": "Ikke registrert",
+      "linkedIn": "Søk på LinkedIn",
+      "brreg": "Side i Brønnøysund",
+      "companyTitle": "Firma",
+      "employees": "Ansatte",
+      "founded": "Stiftet",
+      "address": "Adresse",
+      "revenue": "Omsetning",
+      "profit": "Resultat",
+      "amountInYear": "{amount} ({year})",
+      "amountWithGrowth": "{amount} ({year}, {growth} fra {previousYear})",
+      "signalsTitle": "Signaler (våre regler)"
+    }
+  },
   "nav": {
     "search": "Søk",
     "about": "Om oss",

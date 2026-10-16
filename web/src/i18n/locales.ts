@@ -9,6 +9,9 @@ export type Locale = (typeof locales)[number];
 // Norwegian first: the customers are Norwegian salespeople.
 export const defaultLocale: Locale = "no";
 
+// The full language code browsers use for formatting numbers, e.g. 10,1 (Norwegian) vs 10.1 (English).
+export const intlLocales: Record<Locale, string> = { no: "nb-NO", en: "en-GB" };
+
 // True if the text is one of our languages. "value is Locale" tells TypeScript that afterwards
 // it can treat the value as a Locale.
 export function hasLocale(value: string): value is Locale {
