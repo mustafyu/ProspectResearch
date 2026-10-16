@@ -5,15 +5,16 @@ import { useRouter } from "next/navigation";
 import { SearchForm } from "@/components/search-form";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { errorMessage, startSearch, type StartSearchRequest } from "@/lib/api";
+import type { SearchTexts } from "@/i18n/dictionaries";
 import type { Locale } from "@/i18n/locales";
 
-type Props = { lang: Locale };
+type Props = { lang: Locale; text: SearchTexts["form"] };
 
 /**
  * The search form plus what happens when you submit it: start the search on the API,
  * then go to the results page for that search (/no/app/searches/<id>), which follows its progress.
  */
-export function NewSearch({ lang }: Props) {
+export function NewSearch({ lang, text }: Props) {
   const router = useRouter();
   const [isStarting, setIsStarting] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -33,7 +34,7 @@ export function NewSearch({ lang }: Props) {
 
   return (
     <div className="grid gap-6">
-      <SearchForm onSearch={handleSearch} isRunning={isStarting} />
+      <SearchForm onSearch={handleSearch} isRunning={isStarting} text={text} />
       {error && (
         <Alert variant="destructive">
           <AlertDescription>{error}</AlertDescription>

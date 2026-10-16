@@ -8,6 +8,8 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
+import type { SearchTexts } from "@/i18n/dictionaries";
+import { fill } from "@/i18n/fill";
 import { errorMessage, getMunicipalities, type Municipality, type StartSearchRequest } from "@/lib/api";
 
 // Same limits as the API (ProspectSearchService.MaxResultsLimit), so the form can't send what the API rejects.
@@ -17,10 +19,11 @@ const OSLO = "0301";
 type Props = {
   onSearch: (request: StartSearchRequest) => void;
   isRunning: boolean;
+  text: SearchTexts["form"];
 };
 
 /** The search form: where, how big, how many, and what the user sells. */
-export function SearchForm({ onSearch, isRunning }: Props) {
+export function SearchForm({ onSearch, isRunning, text }: Props) {
   const [municipalities, setMunicipalities] = useState<Municipality[]>([]);
   const [loadError, setLoadError] = useState<string | null>(null);
 
@@ -55,22 +58,23 @@ export function SearchForm({ onSearch, isRunning }: Props) {
     <form onSubmit={handleSubmit} className="grid gap-5">
       {loadError && (
         <Alert variant="destructive">
-          <AlertDescription>Couldn&apos;t load municipalities: {loadError}</AlertDescription>
+          <AlertDescription>{fill(text.loadError, { error: loadError })}</AlertDescription>
         </Alert>
       )}
 
       <div className="grid gap-4 sm:grid-cols-[2fr_1fr_1fr]">
         <div className="grid gap-2">
-          <Label>Municipality</Label>
+          <Label>{text.municipality}</Label>
           <MunicipalityPicker
             municipalities={municipalities}
             value={municipality}
             onChange={setMunicipality}
             disabled={isRunning || municipalities.length === 0}
+            text={text}
           />
         </div>
         <div className="grid gap-2">
-          <Label htmlFor="min-employees">Minimum employees</Label>
+          <Label htmlFor="min-employees">{text.minEmployees}</Label>
           <Input
             id="min-employees"
             type="number"
@@ -81,7 +85,7 @@ export function SearchForm({ onSearch, isRunning }: Props) {
           />
         </div>
         <div className="grid gap-2">
-          <Label htmlFor="max-results">How many companies</Label>
+          <Label htmlFor="max-results">{text.maxResults}</Label>
           <Input
             id="max-results"
             type="number"
@@ -95,24 +99,22 @@ export function SearchForm({ onSearch, isRunning }: Props) {
       </div>
 
       <div className="grid gap-2">
-        <Label htmlFor="product">What are you selling?</Label>
+        <Label htmlFor="product">{text.product}</Label>
         <Textarea
           id="product"
-          placeholder="e.g. project-management software for construction companies with 20–200 employees"
+          placeholder={text.productPlaceholder}
           value={productDescription}
           onChange={(e) => setProductDescription(e.target.value)}
           disabled={isRunning}
           rows={2}
         />
-        <p className="text-xs text-muted-foreground">
-          Used by the AI to rank companies and write the reasons. Leave it empty to skip the AI (free).
-        </p>
+        <p className="text-xs text-muted-foreground">{text.productHelp}</p>
       </div>
 
       <div>
         <Button type="submit" size="lg" disabled={isRunning || !municipality}>
           <SearchIcon />
-          {isRunning ? "Searching…" : "Find prospects"}
+          {isRunning ? text.submitting : text.submit}
         </Button>
       </div>
     </form>

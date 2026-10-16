@@ -12,6 +12,7 @@ import {
   CommandList,
 } from "@/components/ui/command";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import type { SearchTexts } from "@/i18n/dictionaries";
 import type { Municipality } from "@/lib/api";
 import { formatName } from "@/lib/format";
 import { cn } from "@/lib/utils";
@@ -21,10 +22,11 @@ type Props = {
   value: Municipality | null;
   onChange: (municipality: Municipality) => void;
   disabled?: boolean;
+  text: SearchTexts["form"];
 };
 
 /** A searchable dropdown of all municipalities: type "berg" to find Bergen. */
-export function MunicipalityPicker({ municipalities, value, onChange, disabled }: Props) {
+export function MunicipalityPicker({ municipalities, value, onChange, disabled, text }: Props) {
   const [open, setOpen] = useState(false);
 
   return (
@@ -34,14 +36,14 @@ export function MunicipalityPicker({ municipalities, value, onChange, disabled }
         render={<Button variant="outline" className="w-full justify-between font-normal" />}
         disabled={disabled}
       >
-        {value ? `${formatName(value.name)} (${value.number})` : "Choose a municipality…"}
+        {value ? `${formatName(value.name)} (${value.number})` : text.chooseMunicipality}
         <ChevronsUpDownIcon className="opacity-50" />
       </PopoverTrigger>
       <PopoverContent className="w-(--anchor-width) p-0" align="start">
         <Command>
-          <CommandInput placeholder="Search municipality or number…" />
+          <CommandInput placeholder={text.searchMunicipality} />
           <CommandList>
-            <CommandEmpty>No municipality found.</CommandEmpty>
+            <CommandEmpty>{text.noMunicipality}</CommandEmpty>
             <CommandGroup>
               {municipalities.map((municipality) => (
                 <CommandItem
