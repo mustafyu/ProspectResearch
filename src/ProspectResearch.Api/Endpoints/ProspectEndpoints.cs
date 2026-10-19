@@ -1,6 +1,9 @@
+using System.Security.Claims;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.Extensions.Caching.Memory;
 using ProspectResearch.Api.Contracts;
 using ProspectResearch.Api.Searches;
+using ProspectResearch.Core.Accounts;
 using ProspectResearch.Core.Export;
 using ProspectResearch.Core.Search;
 
@@ -13,6 +16,8 @@ namespace ProspectResearch.Api.Endpoints;
 ///   GET  /api/searches/{id}           progress, and the results once it's done
 ///   GET  /api/searches/{id}/excel     the results as an Excel file
 ///   GET  /api/searches/{id}/csv       the results as a CSV file
+/// The /api/searches endpoints need a logged-in user (401 otherwise), and each user only sees their own
+/// searches: someone else's search answers 404, exactly like one that doesn't exist.
 /// </summary>
 public static class ProspectEndpoints
 {
@@ -23,12 +28,16 @@ public static class ProspectEndpoints
         // All addresses below start with "/api".
         var api = app.MapGroup("/api");
 
+        // Open to everyone: it's public register data.
         api.MapGet("/municipalities", GetMunicipalitiesAsync);
-        api.MapPost("/searches", StartSearch);
+
+        // RequireAuthorization: only logged-in users. Without a valid login cookie the answer is 401.
+        var searches = api.MapGroup("/searches").RequireAuthorization();
+        searches.MapPost("/", StartSearch);
         // "{id:guid}" means this part of the address is the search ID, and it must look like a Guid.
-        api.MapGet("/searches/{id:guid}", GetSearch);
-        api.MapGet("/searches/{id:guid}/excel", DownloadExcel);
-        api.MapGet("/searches/{id:guid}/csv", DownloadCsv);
+        searches.MapGet("/{id:guid}", GetSearch);
+        searches.MapGet("/{id:guid}/excel", DownloadExcel);
+        searches.MapGet("/{id:guid}/csv", DownloadCsv);
     }
 
     // ASP.NET Core fills in the parameters itself: services it knows (like ProspectSearchService),
@@ -59,7 +68,10 @@ public static class ProspectEndpoints
         }
     }
 
-    private static IResult StartSearch(StartSearchRequest request, SearchJobStore store, SearchQueue queue)
+    // ClaimsPrincipal "caller" is whoever is calling, built from the login cookie.
+    // UserManager.GetUserId reads their user ID from it. (RequireAuthorization above guarantees someone is logged in.)
+    private static IResult StartSearch(
+        StartSearchRequest request, ClaimsPrincipal caller, UserManager<AppUser> users, SearchJobStore store, SearchQueue queue)
     {
         var options = new SearchOptions
         {
@@ -87,7 +99,8 @@ public static class ProspectEndpoints
             return Results.Problem(detail: ex.Message, statusCode: StatusCodes.Status400BadRequest);
         }
 
-        var job = new SearchJob(options);
+        // The search belongs to whoever started it.
+        var job = new SearchJob(options, users.GetUserId(caller)!);
         store.Add(job);
         queue.Enqueue(job);
 
@@ -95,9 +108,10 @@ public static class ProspectEndpoints
         return Results.Accepted($"/api/searches/{job.Id}", new StartSearchResponse(job.Id));
     }
 
-    private static IResult GetSearch(Guid id, SearchJobStore store)
+    private static IResult GetSearch(Guid id, ClaimsPrincipal caller, UserManager<AppUser> users, SearchJobStore store)
     {
-        var job = store.Get(id);
+        // Only the caller's own search: someone else's gives 404, like a search that doesn't exist.
+        var job = store.GetOwnedBy(id, users.GetUserId(caller));
         if (job == null)
         {
             return Results.NotFound();
@@ -111,9 +125,9 @@ public static class ProspectEndpoints
         return Results.Ok(response);
     }
 
-    private static IResult DownloadExcel(Guid id, SearchJobStore store)
+    private static IResult DownloadExcel(Guid id, ClaimsPrincipal caller, UserManager<AppUser> users, SearchJobStore store)
     {
-        var job = store.Get(id);
+        var job = store.GetOwnedBy(id, users.GetUserId(caller));
         if (job?.Result == null)
         {
             return Results.NotFound();
@@ -129,9 +143,9 @@ public static class ProspectEndpoints
         return Results.File(stream, excelType, FileName(job, "xlsx"));
     }
 
-    private static IResult DownloadCsv(Guid id, SearchJobStore store)
+    private static IResult DownloadCsv(Guid id, ClaimsPrincipal caller, UserManager<AppUser> users, SearchJobStore store)
     {
-        var job = store.Get(id);
+        var job = store.GetOwnedBy(id, users.GetUserId(caller));
         if (job?.Result == null)
         {
             return Results.NotFound();

@@ -5,7 +5,7 @@ namespace ProspectResearch.Api.Searches;
 /// <summary>
 /// Keeps track of all searches by their ID, in memory, so the website can ask about them.
 /// Searches are forgotten after a while (and when the API restarts). Saving them for good
-/// comes later, together with user accounts.
+/// in the database comes later (W4, "My searches").
 /// </summary>
 public class SearchJobStore
 {
@@ -25,6 +25,17 @@ public class SearchJobStore
     public SearchJob? Get(Guid id)
     {
         return _jobs.TryGetValue(id, out var job) ? job : null;
+    }
+
+    /// <summary>
+    /// Returns the search with this ID only if it belongs to the given user, otherwise null.
+    /// Someone else's search is treated exactly like a search that doesn't exist, so nobody can
+    /// find out which search IDs exist.
+    /// </summary>
+    public SearchJob? GetOwnedBy(Guid id, string? userId)
+    {
+        var job = Get(id);
+        return job != null && job.IsOwnedBy(userId) ? job : null;
     }
 
     // Removes searches started more than KeepFor ago, so memory doesn't keep growing.

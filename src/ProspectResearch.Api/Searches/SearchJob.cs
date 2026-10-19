@@ -23,6 +23,9 @@ public class SearchJob
 
     public SearchOptions Options { get; }
 
+    // The ID of the user who started the search. Only they may see it or download its results.
+    public string OwnerUserId { get; }
+
     public DateTime CreatedAt { get; } = DateTime.UtcNow;
 
     public SearchStatus Status { get; set; } = SearchStatus.Queued;
@@ -33,8 +36,15 @@ public class SearchJob
 
     public string? Error { get; set; }
 
-    public SearchJob(SearchOptions options)
+    public SearchJob(SearchOptions options, string ownerUserId)
     {
         Options = options;
+        OwnerUserId = ownerUserId;
+    }
+
+    /// <summary>True if this search belongs to the given user.</summary>
+    public bool IsOwnedBy(string? userId)
+    {
+        return userId != null && userId == OwnerUserId;
     }
 }
