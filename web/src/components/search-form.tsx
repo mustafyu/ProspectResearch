@@ -16,8 +16,12 @@ import { errorMessage, getMunicipalities, type Municipality, type StartSearchReq
 const MAX_RESULTS_LIMIT = 100;
 const OSLO = "0301";
 
+// What the form collects: everything in a search request except the language, which the page adds.
+// Omit<Type, "key"> means "Type without that key".
+export type SearchFormValues = Omit<StartSearchRequest, "language">;
+
 type Props = {
-  onSearch: (request: StartSearchRequest) => void;
+  onSearch: (values: SearchFormValues) => void;
   isRunning: boolean;
   text: SearchTexts["form"];
 };

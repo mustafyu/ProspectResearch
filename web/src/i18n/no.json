@@ -25,6 +25,14 @@
     "progress": {
       "queued": "Venter på at et annet søk blir ferdig",
       "starting": "Starter",
+      "steps": {
+        "fetchingCompanies": "Henter firmaer fra Brønnøysund",
+        "contactInfo": "Finner kontaktinfo",
+        "accounts": "Henter regnskap",
+        "saving": "Lagrer",
+        "aiRanking": "AI rangerer de beste kandidatene",
+        "done": "Ferdig"
+      },
       "note": "Første søk i et område tar et minutt eller to: vi besøker firmaenes nettsider for å finne kontaktinfo. Senere søk går mye raskere."
     },
     "results": {

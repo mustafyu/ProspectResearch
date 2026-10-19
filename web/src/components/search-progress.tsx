@@ -7,8 +7,15 @@ type Props = { status: SearchStatusResponse | null; text: SearchTexts["progress"
 /** Shows what the running search is doing, e.g. "Looking up contact info 12/30", with a progress bar. */
 export function SearchProgress({ status, text }: Props) {
   const progress = status?.progress;
-  // The stage text itself comes from the C# API (English for now; milestone L1 translates it).
-  const stage = status?.status === "queued" ? text.queued : progress?.stage ?? text.starting;
+
+  // The API sends a step code like "contactInfo"; we show our own text for it, in the page's language.
+  // "Record<string, string>" lets us look a text up by any code. An unknown code falls back to the
+  // API's English text, so a new step on the backend never shows up blank.
+  const steps: Record<string, string> = text.steps;
+  const stage =
+    status?.status === "queued"
+      ? text.queued
+      : (progress && (steps[progress.step] ?? progress.stage)) || text.starting;
 
   // A percentage when the stage has a count; null makes the bar "indeterminate" (it just shows activity).
   const hasCount = progress !== undefined && progress.total > 0;

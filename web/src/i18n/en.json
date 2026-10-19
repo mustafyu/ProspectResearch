@@ -25,6 +25,14 @@
     "progress": {
       "queued": "Waiting for another search to finish",
       "starting": "Starting",
+      "steps": {
+        "fetchingCompanies": "Fetching companies from Brønnøysund",
+        "contactInfo": "Looking up contact info",
+        "accounts": "Looking up accounts",
+        "saving": "Saving",
+        "aiRanking": "AI is ranking the best prospects",
+        "done": "Done"
+      },
       "note": "The first search in an area takes a minute or two: we visit company websites to find contact details. Repeat searches are much faster."
     },
     "results": {

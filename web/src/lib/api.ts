@@ -15,11 +15,13 @@ export type StartSearchRequest = {
   maxResults: number;
   productDescription: string;
   industryCodes?: string[];
+  language: "no" | "en"; // the language the AI writes its reasons in: the page's language
 };
 
 export type SearchStatus = "queued" | "running" | "completed" | "failed";
 
-export type SearchProgress = { stage: string; done: number; total: number };
+// "step" is a code like "contactInfo" that the website translates; "stage" is the same in English.
+export type SearchProgress = { step: string; stage: string; done: number; total: number };
 
 export type SearchStatusResponse = {
   searchId: string;

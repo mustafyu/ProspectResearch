@@ -61,7 +61,7 @@ export function ResultsSummary({ result, searchId, lang, text }: Props) {
           <TriangleAlertIcon />
           <AlertTitle>{text.warningsTitle}</AlertTitle>
           <AlertDescription>
-            {/* The warnings themselves come from the C# API (English for now; milestone L1 translates them). */}
+            {/* The warnings themselves come from the C# API and are English for now (see "Polish later"). */}
             <ul className="list-disc pl-4">
               {warnings.map((warning) => (
                 <li key={warning}>{warning}</li>

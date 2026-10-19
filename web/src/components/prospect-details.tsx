@@ -130,7 +130,7 @@ function DetailsBody({ prospect: p, lang, text, confidenceText }: BodyProps) {
         </Section>
 
         <Section title={text.signalsTitle}>
-          {/* The signal texts come from the C# API (English for now; milestone L1 looks at translating them). */}
+          {/* The signal texts come from the C# API and are English for now (see "Polish later"). */}
           <ul className="grid gap-2">
             {p.signals.map((signal) => (
               <li key={signal.text} className="flex gap-3">
