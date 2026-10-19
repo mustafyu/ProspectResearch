@@ -10,7 +10,7 @@ type Props = { lang: Locale; dict: Dictionary };
 
 /**
  * The menu at the top of every page. A server component: it gets its texts as props from the layout.
- * The login part on the right (log in / sign up / log out) is UserMenu (user-menu.tsx).
+ * The login part on the right (log in / sign up, or search / log out) is UserMenu (user-menu.tsx).
  * Privacy is in the footer (site-footer.tsx) instead, to keep the menu short.
  */
 export function SiteHeader({ lang, dict }: Props) {
@@ -23,11 +23,8 @@ export function SiteHeader({ lang, dict }: Props) {
           {dict.site.name}
         </Link>
 
+        {/* Pages for everyone. The logged-in links (like Search) are in UserMenu, on the right. */}
         <nav className="flex gap-4 text-sm">
-          {/* Open to everyone until login exists (W3). Then it moves to the logged-in menu. */}
-          <Link href={`/${lang}/app/search`} className={linkClass}>
-            {dict.nav.search}
-          </Link>
           <Link href={`/${lang}/about`} className={linkClass}>
             {dict.nav.about}
           </Link>

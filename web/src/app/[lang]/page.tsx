@@ -1,9 +1,9 @@
-import Link from "next/link";
-import { buttonVariants } from "@/components/ui/button";
+import { LandingActions } from "@/components/landing-actions";
 import { getPageTexts } from "@/i18n/dictionaries";
 
 // The landing page (/no or /en): what the tool does and how it works, with a way in.
 // A server component: no "use client", it just shows text, so it's built ahead of time.
+// Only the buttons depend on who is logged in, so they're a small client component (LandingActions).
 export default async function LandingPage({ params }: PageProps<"/[lang]">) {
   const { lang, dict } = await getPageTexts(params);
   const text = dict.landing;
@@ -13,14 +13,7 @@ export default async function LandingPage({ params }: PageProps<"/[lang]">) {
       <section className="grid max-w-2xl gap-5">
         <h1 className="text-4xl font-semibold tracking-tight">{text.title}</h1>
         <p className="text-lg text-muted-foreground">{text.subtitle}</p>
-        <div className="flex flex-wrap gap-3">
-          <Link href={`/${lang}/app/search`} className={buttonVariants({ size: "lg" })}>
-            {text.cta}
-          </Link>
-          <Link href={`/${lang}/contact`} className={buttonVariants({ size: "lg", variant: "outline" })}>
-            {text.requestAccess}
-          </Link>
-        </div>
+        <LandingActions lang={lang} text={text} />
       </section>
 
       <section className="grid gap-6">
