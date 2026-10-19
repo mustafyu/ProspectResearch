@@ -1,0 +1,61 @@
+"use client";
+
+import { useState } from "react";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useSession } from "@/components/session-provider";
+import { Button, buttonVariants } from "@/components/ui/button";
+import type { Dictionary } from "@/i18n/dictionaries";
+import type { Locale } from "@/i18n/locales";
+import { logout } from "@/lib/api";
+
+type Props = { lang: Locale; text: Dictionary["nav"] };
+
+/**
+ * The right side of the menu: "Log in" + "Sign up" when nobody is logged in,
+ * or the user's name + "Log out" when someone is.
+ */
+export function UserMenu({ lang, text }: Props) {
+  const { me, isLoading, setMe } = useSession();
+  const router = useRouter();
+  const [isLoggingOut, setIsLoggingOut] = useState(false);
+
+  // While we don't know yet, show nothing, so the menu doesn't flash "Log in" for a logged-in user.
+  if (isLoading) {
+    return null;
+  }
+
+  if (me === null) {
+    return (
+      <>
+        <Link href={`/${lang}/login`} className={buttonVariants({ variant: "ghost" })}>
+          {text.login}
+        </Link>
+        <Link href={`/${lang}/signup`} className={buttonVariants()}>
+          {text.signup}
+        </Link>
+      </>
+    );
+  }
+
+  async function handleLogout() {
+    setIsLoggingOut(true);
+    try {
+      await logout();
+    } finally {
+      // Even if the API couldn't be reached, forget the user on this page and go to the front page.
+      setMe(null);
+      setIsLoggingOut(false);
+      router.push(`/${lang}`);
+    }
+  }
+
+  return (
+    <>
+      <span className="text-sm">{me.name}</span>
+      <Button variant="ghost" onClick={handleLogout} disabled={isLoggingOut}>
+        {text.logout}
+      </Button>
+    </>
+  );
+}

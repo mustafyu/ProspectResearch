@@ -103,6 +103,7 @@
     "contact": "Kontakt",
     "login": "Logg inn",
     "signup": "Registrer deg",
+    "logout": "Logg ut",
     "language": "Språk"
   },
   "auth": {
