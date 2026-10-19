@@ -175,6 +175,19 @@ export function login(email: string, password: string): Promise<Me> {
   });
 }
 
+/**
+ * Creates an account with an invite code, and logs the new user in (the API sets the login cookie).
+ * On failure it throws an ApiError with codes, e.g. "invalidInvite", "inviteUsed", "inviteExpired",
+ * "nameRequired", or Identity's "PasswordTooShort", "InvalidEmail", "DuplicateEmail"; or status 429.
+ */
+export function register(inviteCode: string, email: string, name: string, password: string): Promise<Me> {
+  return request<Me>("/api/auth/register", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ inviteCode, email, name, password }),
+  });
+}
+
 /** Logs out: the API tells the browser to delete the login cookie. */
 export function logout(): Promise<void> {
   return request<void>("/api/auth/logout", { method: "POST" });
