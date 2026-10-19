@@ -13,15 +13,20 @@ using ProspectResearch.Core.Data;
 ///   dotnet run --project src/ProspectResearch.Console -- create-invite
 ///   dotnet run --project src/ProspectResearch.Console -- list-invites
 /// (The "--" tells dotnet that what follows is for our program, not for dotnet itself.)
+/// Add "--database &lt;path&gt;" to use another database file than the default, e.g. a test database:
+///   dotnet run --project src/ProspectResearch.Console -- create-invite --database C:\temp\test.db
 /// </summary>
 public static class AdminCommands
 {
     public static async Task RunAsync(string[] args)
     {
+        // null = no --database given: use the default database location.
+        var databasePath = OptionValue(args, "--database");
+
         // Set up the same services the web API uses for accounts: database + Identity + our rules.
         var services = new ServiceCollection();
         services.AddLogging(); // Identity writes log messages, so it needs logging to exist
-        services.AddAccounts(databasePath: null);
+        services.AddAccounts(databasePath);
 
         // "using" cleans the services up when the command is done.
         // A "scope" is one unit of work: here, one command. It gets its own database connection.
@@ -53,9 +58,9 @@ public static class AdminCommands
     private static async Task CreateAdminAsync(AccountAdminService admin)
     {
         Console.Write("Email: ");
-        var email = (Console.ReadLine() ?? "").Trim();
+        var email = ReadAnswer();
         Console.Write("Name: ");
-        var name = (Console.ReadLine() ?? "").Trim();
+        var name = ReadAnswer();
         Console.Write("Password (at least 10 characters): ");
         var password = ReadPassword();
         Console.Write("Same password again: ");
@@ -84,9 +89,9 @@ public static class AdminCommands
     private static async Task CreateInviteAsync(AccountAdminService admin)
     {
         Console.Write("Who is it for? (a note for yourself, Enter = none): ");
-        var note = (Console.ReadLine() ?? "").Trim();
+        var note = ReadAnswer();
         Console.Write("Valid for how many days? (Enter = 14): ");
-        var daysText = (Console.ReadLine() ?? "").Trim();
+        var daysText = ReadAnswer();
         var days = int.TryParse(daysText, out var parsed) && parsed > 0 ? parsed : 14;
 
         var invite = await admin.CreateInviteAsync(note, days);
@@ -123,15 +128,32 @@ public static class AdminCommands
         Console.WriteLine("  create-invite   create an invite code for a new user");
         Console.WriteLine("  list-invites    show all invite codes and whether they're used");
         Console.WriteLine("Example: dotnet run --project src/ProspectResearch.Console -- create-invite");
+        Console.WriteLine("Add --database <path> to use another database file (e.g. for testing).");
+    }
+
+    // The value after an option, e.g. OptionValue(["create-invite", "--database", "test.db"], "--database")
+    // gives "test.db". Null if the option isn't there, or has no value after it.
+    private static string? OptionValue(string[] args, string option)
+    {
+        var index = Array.IndexOf(args, option);
+        return index >= 0 && index + 1 < args.Length ? args[index + 1] : null;
+    }
+
+    // Reads one line of input and cleans it up. "﻿" is an invisible marker (a "BOM") that PowerShell
+    // can put in front of piped input; Trim removes spaces at the start and end.
+    private static string ReadAnswer()
+    {
+        return (Console.ReadLine() ?? "").Replace("﻿", "").Trim();
     }
 
     // Reads a password without showing it on screen: each key shows as "*".
     private static string ReadPassword()
     {
         // When input comes from a file or another program (not a person typing), just read the line.
+        // (Only the invisible BOM is removed: spaces may be part of a password.)
         if (Console.IsInputRedirected)
         {
-            return Console.ReadLine() ?? "";
+            return (Console.ReadLine() ?? "").Replace("﻿", "");
         }
 
         var password = new StringBuilder();
