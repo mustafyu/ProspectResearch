@@ -16,6 +16,14 @@ using ProspectResearch.Core.Search;
 // Make the Windows terminal show Norwegian letters (æ, ø, å) correctly.
 Console.OutputEncoding = Encoding.UTF8;
 
+// Admin commands, e.g. "dotnet run --project src/ProspectResearch.Console -- create-admin".
+// "args" holds whatever was typed after "--". No args = the normal search below.
+if (args.Length > 0)
+{
+    await AdminCommands.RunAsync(args);
+    return;
+}
+
 // Read the Claude API key from the Windows environment variable.
 // Check it first, so we stop early instead of failing after fetching all the companies.
 // Never print the key itself.
