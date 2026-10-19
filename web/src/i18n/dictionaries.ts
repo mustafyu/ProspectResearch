@@ -14,6 +14,9 @@ export type Dictionary = Awaited<ReturnType<(typeof dictionaries)["no"]>>;
 // The texts for the search screens. Client components import this type to describe their "text" prop.
 export type SearchTexts = Dictionary["search"];
 
+// The texts for the login page.
+export type LoginTexts = Dictionary["auth"]["login"];
+
 /** All texts for one language. Use it in server components (pages and layouts), and pass texts down as props. */
 export function getDictionary(locale: Locale): Promise<Dictionary> {
   return dictionaries[locale]();

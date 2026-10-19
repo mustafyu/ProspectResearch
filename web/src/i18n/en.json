@@ -105,6 +105,22 @@
     "signup": "Sign up",
     "language": "Language"
   },
+  "auth": {
+    "login": {
+      "title": "Log in",
+      "email": "Email",
+      "password": "Password",
+      "submit": "Log in",
+      "submitting": "Logging in…",
+      "noAccount": "No account yet? Access is invite-only for now.",
+      "requestAccess": "Request access",
+      "errors": {
+        "invalidCredentials": "Wrong email or password.",
+        "lockedOut": "Too many failed attempts. The account is locked for 15 minutes.",
+        "tooManyAttempts": "Too many attempts. Wait a minute and try again."
+      }
+    }
+  },
   "footer": {
     "privacy": "Privacy",
     "contact": "Contact"

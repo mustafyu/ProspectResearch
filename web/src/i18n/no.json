@@ -105,6 +105,22 @@
     "signup": "Registrer deg",
     "language": "Språk"
   },
+  "auth": {
+    "login": {
+      "title": "Logg inn",
+      "email": "E-post",
+      "password": "Passord",
+      "submit": "Logg inn",
+      "submitting": "Logger inn…",
+      "noAccount": "Har du ikke konto? Tilgang er foreløpig kun på invitasjon.",
+      "requestAccess": "Be om tilgang",
+      "errors": {
+        "invalidCredentials": "Feil e-post eller passord.",
+        "lockedOut": "For mange feil forsøk. Kontoen er låst i 15 minutter.",
+        "tooManyAttempts": "For mange forsøk. Vent et minutt og prøv igjen."
+      }
+    }
+  },
   "footer": {
     "privacy": "Personvern",
     "contact": "Kontakt"
