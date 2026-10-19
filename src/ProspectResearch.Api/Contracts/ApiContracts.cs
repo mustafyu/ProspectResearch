@@ -9,13 +9,15 @@ namespace ProspectResearch.Api.Contracts;
 // gives a class with two read-only properties, Number and Name, and a constructor that sets them.
 // In JSON, the names become camelCase automatically: { "number": "0301", "name": "OSLO" }.
 
-/// <summary>What the website sends to start a search. Only the municipality is required.</summary>
+/// <summary>What the website sends to start a search. Only the municipality is required.
+/// Language ("no" or "en") is the language the AI writes its reasons in.</summary>
 public record StartSearchRequest(
     string MunicipalityNumber,
     int MinEmployees = 10,
     int MaxResults = 20,
     string ProductDescription = "",
-    List<string>? IndustryCodes = null);
+    List<string>? IndustryCodes = null,
+    string Language = "en");
 
 /// <summary>The answer to "start a search": the ID to ask about its progress with.</summary>
 public record StartSearchResponse(Guid SearchId);
@@ -30,7 +32,8 @@ public record SearchStatusResponse(
     string? Error,          // a message for the user when Status is "failed"
     SearchResultDto? Result);
 
-public record ProgressDto(string Stage, int Done, int Total);
+// Step is a code the website translates (e.g. "contactInfo"); Stage is the same step in English.
+public record ProgressDto(string Step, string Stage, int Done, int Total);
 
 public record SearchResultDto(
     List<ProspectDto> Prospects,

@@ -1,3 +1,5 @@
+using ProspectResearch.Core.Models;
+
 namespace ProspectResearch.Core.Search;
 
 /// <summary>
@@ -23,4 +25,8 @@ public class SearchOptions
     // How many companies to fetch at most. Each one can need an extra request for its CEO,
     // so the service limits this (see ProspectSearchService.MaxResultsLimit).
     public int MaxResults { get; set; } = 20;
+
+    // The language the AI writes its reasons in: "no" (Norwegian) or "en" (English).
+    // The website sends the page's language; the console app uses the default.
+    public string Language { get; set; } = Languages.English;
 }

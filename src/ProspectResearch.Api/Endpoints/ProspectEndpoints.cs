@@ -67,6 +67,7 @@ public static class ProspectEndpoints
             MinEmployees = request.MinEmployees,
             MaxResults = request.MaxResults,
             ProductDescription = request.ProductDescription ?? "",
+            Language = request.Language ?? "en",
         };
 
         // "is { Count: > 0 }" checks "is not null and has at least one item". Otherwise keep the default codes.
@@ -102,7 +103,7 @@ public static class ProspectEndpoints
             return Results.NotFound();
         }
 
-        var progress = new ProgressDto(job.Progress.Stage, job.Progress.Done, job.Progress.Total);
+        var progress = new ProgressDto(job.Progress.Step, job.Progress.Stage, job.Progress.Done, job.Progress.Total);
         var result = job.Result == null ? null : ContractMapper.ToDto(job.Result);
 
         // ToString() gives "Completed"; ToLowerInvariant() makes it "completed" for the JSON.

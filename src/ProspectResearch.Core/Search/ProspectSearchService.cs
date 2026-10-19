@@ -90,7 +90,7 @@ public class ProspectSearchService
 
         // 1. Fetch the matching companies from Brønnøysund. Without them there's nothing to do,
         //    so a failure here stops the search with a clear message.
-        Report(progress, "Fetching companies from Brønnøysund");
+        Report(progress, SearchSteps.FetchingCompanies, "Fetching companies from Brønnøysund");
         List<Company> companies;
         try
         {
@@ -109,7 +109,7 @@ public class ProspectSearchService
         await FillInAccountsAsync(companies, savedCompanies, result, progress);
 
         // 3. Save to the database: new companies are added, ones we already had are updated.
-        Report(progress, "Saving");
+        Report(progress, SearchSteps.Saving, "Saving");
         var (added, updated) = await _repository.SaveAsync(companies);
         result.CompaniesAdded = added;
         result.CompaniesUpdated = updated;
@@ -121,29 +121,31 @@ public class ProspectSearchService
             .ToList();
 
         // 5. Optional: let the AI rank the best prospects for what the user sells, and write reasons.
-        await RankWithAiAsync(options.ProductDescription.Trim(), result, progress);
+        await RankWithAiAsync(options.ProductDescription.Trim(), options.Language, result, progress);
 
-        Report(progress, "Done");
+        Report(progress, SearchSteps.Done, "Done");
         return result;
     }
 
     // Sends a progress update, if anyone asked for them. "?." skips the call when progress is null.
-    private static void Report(IProgress<SearchProgress>? progress, string stage, int done = 0, int total = 0)
+    // "step" is the code apps translate (see SearchSteps); "stage" is the same in English.
+    private static void Report(
+        IProgress<SearchProgress>? progress, string step, string stage, int done = 0, int total = 0)
     {
-        progress?.Report(new SearchProgress { Stage = stage, Done = done, Total = total });
+        progress?.Report(new SearchProgress { Step = step, Stage = stage, Done = done, Total = total });
     }
 
     // Sends the top prospects (by signal score) to the AI. If the AI step fails, the search
     // still succeeds with the signal ranking, and the user gets a warning explaining why.
     private async Task RankWithAiAsync(
-        string productDescription, SearchResult result, IProgress<SearchProgress>? progress)
+        string productDescription, string language, SearchResult result, IProgress<SearchProgress>? progress)
     {
         if (_ranker == null || productDescription == "" || result.Prospects.Count == 0)
         {
             return;
         }
 
-        Report(progress, "AI is ranking the best prospects");
+        Report(progress, SearchSteps.AiRanking, "AI is ranking the best prospects");
 
         // Take the first N for the AI, and keep the rest (if any) in signal order after them.
         var top = result.Prospects.Take(ProspectRanker.MaxProspects).ToList();
@@ -151,7 +153,7 @@ public class ProspectSearchService
 
         try
         {
-            var aiRanking = await _ranker.RankAsync(productDescription, top);
+            var aiRanking = await _ranker.RankAsync(productDescription, top, language);
             result.Prospects = aiRanking.RankedProspects.Concat(rest).ToList();
             result.AiRanking = aiRanking;
         }
@@ -171,7 +173,7 @@ public class ProspectSearchService
         for (var i = 0; i < companies.Count; i++)
         {
             var company = companies[i];
-            Report(progress, "Looking up contact info", i, companies.Count);
+            Report(progress, SearchSteps.ContactInfo, "Looking up contact info", i, companies.Count);
 
             if (savedCompanies.TryGetValue(company.OrgNumber, out var saved) && IsRecent(saved.ContactInfoCheckedAt))
             {
@@ -262,7 +264,7 @@ public class ProspectSearchService
         for (var i = 0; i < companies.Count; i++)
         {
             var company = companies[i];
-            Report(progress, "Looking up accounts", i, companies.Count);
+            Report(progress, SearchSteps.Accounts, "Looking up accounts", i, companies.Count);
 
             if (savedCompanies.TryGetValue(company.OrgNumber, out var saved) && IsRecent(saved.AccountsCheckedAt))
             {
@@ -340,6 +342,11 @@ public class ProspectSearchService
         if (options.MaxResults < 1 || options.MaxResults > MaxResultsLimit)
         {
             throw new ArgumentException($"Max results must be between 1 and {MaxResultsLimit}.");
+        }
+
+        if (!Languages.IsSupported(options.Language))
+        {
+            throw new ArgumentException($"Language must be \"{Languages.Norwegian}\" or \"{Languages.English}\".");
         }
     }
 }

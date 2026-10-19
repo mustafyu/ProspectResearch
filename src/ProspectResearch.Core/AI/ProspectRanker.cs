@@ -54,7 +54,9 @@ public class ProspectRanker
         - Use ONLY the facts and signals given. Never invent numbers, projects, customers, news or sources.
         - Every reason must list the IDs of the signals it is based on (for example ["S1", "S3"]),
           and only signals of that same company.
-        - Write the reasons in plain English for a salesperson, without jargon.
+        - Write the reasons in the language the request asks for, in plain words for a salesperson, without jargon.
+          The facts and signals are given in English; translate what you use, but keep company names,
+          numbers and sources exactly as they are.
         """;
 
     // The exact JSON shape Claude must answer in ("structured output"). The API guarantees the answer
@@ -104,11 +106,12 @@ public class ProspectRanker
 
     /// <summary>
     /// Ranks the prospects for what the user sells and fills in their reasons, confidence and fit.
+    /// The reasons are written in the given language: "no" (Norwegian) or "en" (English).
     /// Throws an AiRankingFailedException (with a message for the user) if it doesn't work.
     /// </summary>
-    public async Task<AiRankingResult> RankAsync(string productDescription, List<Prospect> prospects)
+    public async Task<AiRankingResult> RankAsync(string productDescription, List<Prospect> prospects, string language)
     {
-        var response = await SendAsync(BuildUserMessage(productDescription, prospects));
+        var response = await SendAsync(BuildUserMessage(productDescription, prospects, language));
 
         // Check why Claude stopped before using the answer. "max_tokens" means the answer was cut off,
         // and "refusal" means Claude declined. In both cases the JSON can't be trusted.
@@ -194,11 +197,15 @@ public class ProspectRanker
     }
 
     // Writes what the user sells and every company's facts and signals as plain text for Claude.
-    private static string BuildUserMessage(string productDescription, List<Prospect> prospects)
+    private static string BuildUserMessage(string productDescription, List<Prospect> prospects, string language)
     {
+        // "no" → Norwegian Bokmål (the written Norwegian most businesses use), anything else → English.
+        var reasonLanguage = language == Languages.Norwegian ? "Norwegian (Bokmål)" : "English";
+
         var lines = new List<string>
         {
             $"What I sell: {productDescription}",
+            $"Write the reasons in: {reasonLanguage}",
             "",
             $"Companies ({prospects.Count}):",
             "",
