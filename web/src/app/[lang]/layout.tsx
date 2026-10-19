@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Geist, Geist_Mono } from "next/font/google";
+import { SessionProvider } from "@/components/session-provider";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import { getDictionary } from "@/i18n/dictionaries";
@@ -44,9 +45,12 @@ export default async function RootLayout({ children, params }: LayoutProps<"/[la
   return (
     <html lang={lang} className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}>
       <body className="min-h-full flex flex-col">
-        <SiteHeader lang={lang} dict={dict} />
-        {children}
-        <SiteFooter lang={lang} dict={dict} />
+        {/* Shares "who is logged in" with every page and the menu (see session-provider.tsx). */}
+        <SessionProvider>
+          <SiteHeader lang={lang} dict={dict} />
+          {children}
+          <SiteFooter lang={lang} dict={dict} />
+        </SessionProvider>
       </body>
     </html>
   );
