@@ -33,7 +33,7 @@ function preferredLocale(request: NextRequest): Locale {
 }
 
 export const config = {
-  // Run for page addresses only: skip Next.js's own files (/_next/...) and anything with a dot,
-  // like favicon.ico or images, so they're never redirected.
-  matcher: ["/((?!_next|.*\\..*).*)"],
+  // Run for page addresses only: skip Next.js's own files (/_next/...), the API (/api/..., forwarded to
+  // the C# API, see next.config.ts) and anything with a dot, like favicon.ico or images.
+  matcher: ["/((?!_next|api/|.*\\..*).*)"],
 };

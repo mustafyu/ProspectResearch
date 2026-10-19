@@ -2,8 +2,10 @@
 // The types below mirror the API's JSON shapes in src/ProspectResearch.Api/Contracts/ApiContracts.cs.
 // If you change one side, change the other too.
 
-// Where the API runs. NEXT_PUBLIC_ variables are built into the browser code by Next.js.
-const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:5080";
+// All requests go to this website's own /api/... addresses, which Next.js forwards to the C# API
+// (see "rewrites" in next.config.ts). So the address is empty: "/api/searches" means "on this same site".
+// That keeps the login cookie working without any extra setup.
+const API_URL = "";
 
 // ---- JSON shapes ----
 
@@ -116,17 +118,26 @@ export class ApiError extends Error {
 // Our API sends errors as "problem details" JSON: { "title": ..., "detail": "the message", "status": 400 }.
 type ProblemDetails = { detail?: string; title?: string };
 
+const UNREACHABLE = "Couldn't reach the server. Is the API running?";
+
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
   let response: Response;
   try {
     response = await fetch(`${API_URL}${path}`, init);
   } catch {
-    // fetch only throws when it can't reach the server at all.
-    throw new ApiError("Couldn't reach the server. Is the API running?");
+    // fetch only throws when it can't reach the website's server at all.
+    throw new ApiError(UNREACHABLE);
   }
 
   if (!response.ok) {
     const problem = (await response.json().catch(() => null)) as ProblemDetails | null;
+
+    // A server error without our JSON usually means the website couldn't forward the request,
+    // because the C# API isn't running.
+    if (problem === null && response.status >= 500) {
+      throw new ApiError(UNREACHABLE, response.status);
+    }
+
     throw new ApiError(
       problem?.detail ?? problem?.title ?? `The server answered with an error (${response.status}).`,
       response.status,
