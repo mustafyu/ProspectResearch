@@ -245,3 +245,9 @@ export function csvDownloadUrl(searchId: string): string {
 export function errorMessage(error: unknown): string {
   return error instanceof Error ? error.message : "Something went wrong.";
 }
+
+// True if the API said "401: you're not logged in". The searches need a login, so this happens when the
+// login cookie has run out, or the user logged out in another tab. Pages show their own translated text then.
+export function isNotLoggedIn(error: unknown): boolean {
+  return error instanceof ApiError && error.status === 401;
+}

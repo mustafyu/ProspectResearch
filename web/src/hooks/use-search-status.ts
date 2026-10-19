@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { errorMessage, getSearch, type SearchStatusResponse } from "@/lib/api";
+import { errorMessage, getSearch, isNotLoggedIn, type SearchStatusResponse } from "@/lib/api";
 
 // How often to ask the API how the search is going.
 const POLL_INTERVAL_MS = 1000;
@@ -14,6 +14,8 @@ const POLL_INTERVAL_MS = 1000;
 export function useSearchStatus(searchId: string) {
   const [status, setStatus] = useState<SearchStatusResponse | null>(null);
   const [error, setError] = useState<string | null>(null);
+  // True if the API answered 401 (not logged in), so the page can say that instead of the English error.
+  const [isLoggedOut, setIsLoggedOut] = useState(false);
 
   // Poll while this component is on screen. The cleanup stops polling when the page closes.
   useEffect(() => {
@@ -29,7 +31,8 @@ export function useSearchStatus(searchId: string) {
       } catch (e) {
         if (cancelled) return;
         setError(errorMessage(e));
-        return; // e.g. the API is down, or the search is unknown: stop polling, show the error
+        setIsLoggedOut(isNotLoggedIn(e));
+        return; // e.g. the API is down, the search is unknown, or the login ran out: stop polling
       }
       timer = setTimeout(poll, POLL_INTERVAL_MS);
     }
@@ -44,5 +47,5 @@ export function useSearchStatus(searchId: string) {
 
   const isRunning = error === null && (status === null || status.status === "queued" || status.status === "running");
 
-  return { status, error, isRunning };
+  return { status, error, isLoggedOut, isRunning };
 }

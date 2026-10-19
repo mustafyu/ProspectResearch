@@ -3,8 +3,9 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { SearchForm, type SearchFormValues } from "@/components/search-form";
+import { useSession } from "@/components/session-provider";
 import { Alert, AlertDescription } from "@/components/ui/alert";
-import { errorMessage, startSearch } from "@/lib/api";
+import { errorMessage, isNotLoggedIn, startSearch } from "@/lib/api";
 import type { SearchTexts } from "@/i18n/dictionaries";
 import type { Locale } from "@/i18n/locales";
 
@@ -16,6 +17,7 @@ type Props = { lang: Locale; text: SearchTexts["form"] };
  */
 export function NewSearch({ lang, text }: Props) {
   const router = useRouter();
+  const { setMe } = useSession();
   const [isStarting, setIsStarting] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -28,7 +30,14 @@ export function NewSearch({ lang, text }: Props) {
       // router.push changes the page without a full reload, like clicking a link.
       router.push(`/${lang}/app/searches/${searchId}`);
     } catch (e) {
-      setError(errorMessage(e));
+      if (isNotLoggedIn(e)) {
+        // The login ran out (or they logged out in another tab). Say so, and forget the user,
+        // so the menu shows "Log in" again.
+        setError(text.loggedOut);
+        setMe(null);
+      } else {
+        setError(errorMessage(e));
+      }
       setIsStarting(false);
     }
   }

@@ -1,12 +1,13 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { PlusIcon } from "lucide-react";
 import { ProspectDetails } from "@/components/prospect-details";
 import { ResultsSummary } from "@/components/results-summary";
 import { ResultsTable } from "@/components/results-table";
 import { SearchProgress } from "@/components/search-progress";
+import { useSession } from "@/components/session-provider";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { buttonVariants } from "@/components/ui/button";
 import { useSearchStatus } from "@/hooks/use-search-status";
@@ -18,11 +19,21 @@ type Props = { lang: Locale; searchId: string; text: SearchTexts };
 
 /** Everything on the results page: progress while the search runs, then the results, table and details. */
 export function SearchResultsView({ lang, searchId, text }: Props) {
-  const { status, error, isRunning } = useSearchStatus(searchId);
+  const { status, error, isLoggedOut, isRunning } = useSearchStatus(searchId);
+  const { setMe } = useSession();
   const [selected, setSelected] = useState<Prospect | null>(null);
+
+  // The login ran out (or they logged out in another tab): forget the user, so the menu shows "Log in" again.
+  useEffect(() => {
+    if (isLoggedOut) setMe(null);
+  }, [isLoggedOut, setMe]);
 
   const result = status?.status === "completed" ? status.result : null;
   const failedMessage = status?.status === "failed" ? status.error : null;
+
+  // What the red box says, if anything: "not logged in" gets its own translated text.
+  const errorTitle = isLoggedOut ? text.results.loggedOutTitle : text.results.failedTitle;
+  const errorText = isLoggedOut ? text.results.loggedOut : (error ?? failedMessage);
 
   return (
     <div className="grid gap-8">
@@ -35,10 +46,10 @@ export function SearchResultsView({ lang, searchId, text }: Props) {
 
       {isRunning && <SearchProgress status={status} text={text.progress} />}
 
-      {(error || failedMessage) && (
+      {errorText && (
         <Alert variant="destructive">
-          <AlertTitle>{text.results.failedTitle}</AlertTitle>
-          <AlertDescription>{error ?? failedMessage}</AlertDescription>
+          <AlertTitle>{errorTitle}</AlertTitle>
+          <AlertDescription>{errorText}</AlertDescription>
         </Alert>
       )}
 
