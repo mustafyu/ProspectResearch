@@ -20,7 +20,8 @@
       "productHelp": "Used by the AI to rank companies and write the reasons. Leave it empty to skip the AI (free).",
       "submit": "Find prospects",
       "submitting": "Starting the search…",
-      "loadError": "Couldn't load municipalities: {error}"
+      "loadError": "Couldn't load municipalities: {error}",
+      "loggedOut": "You're no longer logged in. Log in again to start a search."
     },
     "progress": {
       "queued": "Waiting for another search to finish",
@@ -39,6 +40,8 @@
       "title": "Search results",
       "newSearch": "New search",
       "failedTitle": "The search didn't work",
+      "loggedOutTitle": "You're not logged in",
+      "loggedOut": "Log in again to see this search.",
       "noMatches": "No companies matched. Try another municipality or a lower minimum number of employees.",
       "companies": "Companies",
       "contactPerson": "Contact person",
@@ -158,6 +161,7 @@
     "title": "Find the construction companies worth calling",
     "subtitle": "Not a list of thousands of companies, but the best 20–50 for what you sell. With three specific reasons for each one, and the sources behind them.",
     "cta": "Start a search",
+    "login": "Log in",
     "requestAccess": "Request access",
     "stepsTitle": "How it works",
     "steps": [

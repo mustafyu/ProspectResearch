@@ -20,7 +20,8 @@
       "productHelp": "Brukes av AI-en til å rangere firmaene og skrive begrunnelsene. La feltet stå tomt for å hoppe over AI (gratis).",
       "submit": "Finn kandidater",
       "submitting": "Starter søket…",
-      "loadError": "Klarte ikke å hente kommunene: {error}"
+      "loadError": "Klarte ikke å hente kommunene: {error}",
+      "loggedOut": "Du er ikke logget inn lenger. Logg inn igjen for å starte et søk."
     },
     "progress": {
       "queued": "Venter på at et annet søk blir ferdig",
@@ -39,6 +40,8 @@
       "title": "Søkeresultat",
       "newSearch": "Nytt søk",
       "failedTitle": "Søket fungerte ikke",
+      "loggedOutTitle": "Du er ikke logget inn",
+      "loggedOut": "Logg inn igjen for å se dette søket.",
       "noMatches": "Ingen firmaer passet. Prøv en annen kommune eller et lavere minimum antall ansatte.",
       "companies": "Firmaer",
       "contactPerson": "Kontaktperson",
@@ -158,6 +161,7 @@
     "title": "Finn byggefirmaene det er verdt å ringe",
     "subtitle": "Ikke en liste med tusenvis av firmaer, men de 20–50 beste for det du selger. Med tre konkrete grunner for hvert firma, og kildene bak.",
     "cta": "Start et søk",
+    "login": "Logg inn",
     "requestAccess": "Be om tilgang",
     "stepsTitle": "Slik fungerer det",
     "steps": [
