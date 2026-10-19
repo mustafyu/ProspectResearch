@@ -106,17 +106,21 @@ export type Links = { brreg: string; linkedIn: string; website: string | null };
 
 // Thrown by every function below, with a message that can be shown to the user as it is.
 // "status" is the HTTP status code (e.g. 404), or undefined if the server couldn't be reached at all.
+// "codes" are the API's error codes (e.g. ["invalidCredentials"]), so a page can show its own translated text.
 export class ApiError extends Error {
   readonly status?: number;
+  readonly codes: string[];
 
-  constructor(message: string, status?: number) {
+  constructor(message: string, status?: number, codes: string[] = []) {
     super(message);
     this.status = status;
+    this.codes = codes;
   }
 }
 
-// Our API sends errors as "problem details" JSON: { "title": ..., "detail": "the message", "status": 400 }.
-type ProblemDetails = { detail?: string; title?: string };
+// Our API sends errors as "problem details" JSON: { "title": ..., "detail": "the message", "status": 400 },
+// and the login endpoints add a list of codes: { ..., "codes": ["invalidCredentials"] }.
+type ProblemDetails = { detail?: string; title?: string; codes?: string[] };
 
 const UNREACHABLE = "Couldn't reach the server. Is the API running?";
 
@@ -141,10 +145,29 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
     throw new ApiError(
       problem?.detail ?? problem?.title ?? `The server answered with an error (${response.status}).`,
       response.status,
+      problem?.codes ?? [],
     );
   }
 
   return (await response.json()) as T;
+}
+
+// ---- Logging in ----
+
+// Who is logged in. Mirrors MeResponse in src/ProspectResearch.Api/Contracts/AuthContracts.cs.
+export type Me = { email: string; name: string; isAdmin: boolean };
+
+/**
+ * Logs in. On success the API sets the login cookie, and the browser sends it with every later
+ * request by itself. On failure it throws an ApiError with codes such as "invalidCredentials"
+ * or "lockedOut", or status 429 after too many attempts.
+ */
+export function login(email: string, password: string): Promise<Me> {
+  return request<Me>("/api/auth/login", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ email, password }),
+  });
 }
 
 // ---- The API's endpoints ----
