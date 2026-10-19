@@ -12,7 +12,7 @@ namespace ProspectResearch.Core.Accounts;
 public static class AccountsSetup
 {
     /// <summary>
-    /// Registers the database, Identity's user handling (UserManager) and our AccountAdminService.
+    /// Registers the database, Identity's user handling (UserManager), AccountService and AccountAdminService.
     /// "this IServiceCollection services" makes it an extension method: call it as services.AddAccounts(...).
     /// </summary>
     public static IdentityBuilder AddAccounts(this IServiceCollection services, string? databasePath)
@@ -21,6 +21,8 @@ public static class AccountsSetup
         services.AddDbContext<ProspectDbContext>(options =>
             options.UseSqlite(ProspectDbContext.ConnectionStringFor(databasePath)));
 
+        // "Scoped" = one per request (web) or per scope (console), like the database context they use.
+        services.AddScoped<AccountService>();
         services.AddScoped<AccountAdminService>();
 
         // AddIdentityCore: user accounts without the extras we don't need yet (like roles).
