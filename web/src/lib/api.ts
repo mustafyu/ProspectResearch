@@ -149,6 +149,11 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
     );
   }
 
+  // 204 = "done, nothing to send back" (e.g. logging out): there's no JSON to read.
+  if (response.status === 204) {
+    return undefined as T;
+  }
+
   return (await response.json()) as T;
 }
 
@@ -168,6 +173,23 @@ export function login(email: string, password: string): Promise<Me> {
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ email, password }),
   });
+}
+
+/** Logs out: the API tells the browser to delete the login cookie. */
+export function logout(): Promise<void> {
+  return request<void>("/api/auth/logout", { method: "POST" });
+}
+
+/** Who is logged in, or null if nobody is (the API answers 401 then). */
+export async function getMe(): Promise<Me | null> {
+  try {
+    return await request<Me>("/api/auth/me", { cache: "no-store" });
+  } catch (e) {
+    if (e instanceof ApiError && e.status === 401) {
+      return null;
+    }
+    throw e;
+  }
 }
 
 // ---- The API's endpoints ----
