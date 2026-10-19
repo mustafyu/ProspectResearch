@@ -113,9 +113,23 @@ dotnet run --project src/ProspectResearch.Console
 | `ANTHROPIC_API_KEY` | Environment variable | Not set → AI ranking is skipped |
 | `Database:Path` | `src/ProspectResearch.Api/appsettings.json` | Empty → `%LOCALAPPDATA%\ProspectResearch\prospects.db` |
 | `Cors:AllowedOrigins` | `src/ProspectResearch.Api/appsettings.json` | `http://localhost:3000` |
-| `NEXT_PUBLIC_API_URL` | `web/.env.local` (see `web/.env.example`) | `http://localhost:5080` |
+| `API_URL` | `web/.env.local` (see `web/.env.example`) | `http://localhost:5080` |
 
 Never commit API keys. The key is read from the environment and stays on the server; the website never sees it.
+
+The website forwards every `/api/...` request to the C# API (Next.js rewrites), so the browser only talks to one site. That keeps the login cookie simple and secure.
+
+### Accounts
+
+Sign-up is invite-only. Create the first admin account and invite codes with the console app:
+
+```bash
+dotnet run --project src/ProspectResearch.Console -- create-admin
+dotnet run --project src/ProspectResearch.Console -- create-invite
+dotnet run --project src/ProspectResearch.Console -- list-invites
+```
+
+Add `--database <path>` to any of them to use another database file, for example a test database.
 
 ## API
 
@@ -126,6 +140,12 @@ Never commit API keys. The key is read from the environment and stays on the ser
 | `GET` | `/api/searches/{id}` | Progress, and the results when done |
 | `GET` | `/api/searches/{id}/excel` | Results as Excel |
 | `GET` | `/api/searches/{id}/csv` | Results as CSV |
+| `POST` | `/api/auth/register` | Create an account with an invite code, and log in |
+| `POST` | `/api/auth/login` | Log in (sets a secure HttpOnly cookie) |
+| `POST` | `/api/auth/logout` | Log out |
+| `GET` | `/api/auth/me` | Who is logged in (401 if nobody) |
+
+Login is protected by an account lockout (15 minutes after 5 wrong passwords) and a rate limit (10 attempts per minute). Errors come back as problem-details JSON with a `codes` list, for example `["inviteUsed"]`.
 
 Try them at http://localhost:5080/scalar while the API runs.
 
