@@ -115,10 +115,38 @@
       "submitting": "Logging in…",
       "noAccount": "No account yet? Access is invite-only for now.",
       "requestAccess": "Request access",
+      "haveInvite": "Have an invite code?",
+      "signupLink": "Sign up",
       "errors": {
         "invalidCredentials": "Wrong email or password.",
         "lockedOut": "Too many failed attempts. The account is locked for 15 minutes.",
         "tooManyAttempts": "Too many attempts. Wait a minute and try again."
+      }
+    },
+    "signup": {
+      "title": "Sign up",
+      "intro": "Access is invite-only for now. You need an invite code to create an account.",
+      "inviteCode": "Invite code",
+      "name": "Name",
+      "email": "Email",
+      "password": "Password",
+      "passwordHint": "At least 10 characters. Long passwords are the safest.",
+      "confirmPassword": "Password again",
+      "submit": "Create account",
+      "submitting": "Creating account…",
+      "haveAccount": "Already have an account?",
+      "loginLink": "Log in",
+      "errors": {
+        "invalidInvite": "No invite found with that code.",
+        "inviteUsed": "This invite code has already been used.",
+        "inviteExpired": "This invite code has expired. Ask for a new one.",
+        "nameRequired": "Enter your name.",
+        "passwordTooShort": "The password must be at least 10 characters.",
+        "passwordsDontMatch": "The passwords don't match.",
+        "invalidEmail": "The email address isn't valid.",
+        "emailTaken": "There's already an account with this email address.",
+        "tooManyAttempts": "Too many attempts. Wait a minute and try again.",
+        "generic": "The account couldn't be created. Check the fields and try again."
       }
     }
   },

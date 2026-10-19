@@ -115,10 +115,38 @@
       "submitting": "Logger inn…",
       "noAccount": "Har du ikke konto? Tilgang er foreløpig kun på invitasjon.",
       "requestAccess": "Be om tilgang",
+      "haveInvite": "Har du en invitasjonskode?",
+      "signupLink": "Registrer deg",
       "errors": {
         "invalidCredentials": "Feil e-post eller passord.",
         "lockedOut": "For mange feil forsøk. Kontoen er låst i 15 minutter.",
         "tooManyAttempts": "For mange forsøk. Vent et minutt og prøv igjen."
+      }
+    },
+    "signup": {
+      "title": "Registrer deg",
+      "intro": "Tilgang er foreløpig kun på invitasjon. Du trenger en invitasjonskode for å lage en konto.",
+      "inviteCode": "Invitasjonskode",
+      "name": "Navn",
+      "email": "E-post",
+      "password": "Passord",
+      "passwordHint": "Minst 10 tegn. Lange passord er sikrest.",
+      "confirmPassword": "Passord igjen",
+      "submit": "Lag konto",
+      "submitting": "Lager konto…",
+      "haveAccount": "Har du allerede en konto?",
+      "loginLink": "Logg inn",
+      "errors": {
+        "invalidInvite": "Fant ingen invitasjon med den koden.",
+        "inviteUsed": "Denne invitasjonskoden er allerede brukt.",
+        "inviteExpired": "Denne invitasjonskoden har gått ut. Be om en ny.",
+        "nameRequired": "Skriv inn navnet ditt.",
+        "passwordTooShort": "Passordet må ha minst 10 tegn.",
+        "passwordsDontMatch": "Passordene er ikke like.",
+        "invalidEmail": "E-postadressen er ikke gyldig.",
+        "emailTaken": "Det finnes allerede en konto med denne e-postadressen.",
+        "tooManyAttempts": "For mange forsøk. Vent et minutt og prøv igjen.",
+        "generic": "Kontoen kunne ikke lages. Sjekk feltene og prøv igjen."
       }
     }
   },
