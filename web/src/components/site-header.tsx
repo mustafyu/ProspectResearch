@@ -10,7 +10,7 @@ type Props = { lang: Locale; dict: Dictionary };
 
 /**
  * The menu at the top of every page. A server component: it gets its texts as props from the layout.
- * The login part on the right is UserMenu (user-menu.tsx). Sign up comes with W3c.
+ * The login part on the right (log in / sign up / log out) is UserMenu (user-menu.tsx).
  * Privacy is in the footer (site-footer.tsx) instead, to keep the menu short.
  */
 export function SiteHeader({ lang, dict }: Props) {
