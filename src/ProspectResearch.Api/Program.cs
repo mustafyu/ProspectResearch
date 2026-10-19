@@ -1,3 +1,4 @@
+using ProspectResearch.Api.Auth;
 using ProspectResearch.Api.Endpoints;
 using ProspectResearch.Api.Searches;
 using ProspectResearch.Core.AI;
@@ -18,7 +19,12 @@ var builder = WebApplication.CreateBuilder(args);
 // "Singleton" means one shared instance for the whole time the API runs.
 
 // The database location comes from appsettings.json ("Database:Path"). Empty means the default AppData folder.
-builder.Services.AddSingleton(new CompanyRepository(builder.Configuration["Database:Path"]));
+var databasePath = builder.Configuration["Database:Path"];
+builder.Services.AddSingleton(new CompanyRepository(databasePath));
+
+// User accounts and logging in with a secure cookie (see Auth/AuthSetup.cs).
+builder.AddCookieLogin(databasePath);
+
 builder.Services.AddSingleton<BrregClient>();
 builder.Services.AddSingleton<BrregAccountsClient>();
 builder.Services.AddSingleton<PoliteWebClient>();
@@ -88,7 +94,13 @@ else
     app.UseHttpsRedirection();
 }
 
+// The order matters: each step runs before the next, for every request.
 app.UseCors();
+app.UseRateLimiter();    // turn away too many login attempts
+app.UseAuthentication(); // read the login cookie: who is calling?
+app.UseAuthorization();  // check what they're allowed to do
+
 app.MapProspectEndpoints();
+app.MapAuthEndpoints();
 
 app.Run();
