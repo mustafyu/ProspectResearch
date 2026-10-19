@@ -1,14 +1,17 @@
+using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
+using ProspectResearch.Core.Accounts;
 using ProspectResearch.Core.Models;
 
 namespace ProspectResearch.Core.Data;
 
 /// <summary>
 /// Describes our database for Entity Framework (EF) Core: which tables exist and where the file is.
-/// Only code in the Data folder should use this class directly.
+/// Only code in the Data and Accounts folders should use this class directly.
 /// </summary>
-// ": DbContext" means our class is built on top of EF's DbContext and gets all its features.
-public class ProspectDbContext : DbContext
+// ": IdentityUserContext<AppUser>" builds on EF's DbContext and adds the tables ASP.NET Core Identity
+// needs for user accounts (AspNetUsers and a few small helper tables). We add our own tables below.
+public class ProspectDbContext : IdentityUserContext<AppUser>
 {
     // By default the database file lives in your user's AppData folder, e.g.
     // C:\Users\<you>\AppData\Local\ProspectResearch\prospects.db
@@ -19,42 +22,58 @@ public class ProspectDbContext : DbContext
         "ProspectResearch",
         "prospects.db");
 
-    // Where this particular context reads and writes. A server can choose its own location.
-    private readonly string _databasePath;
-
-    // Without a path: use the default. (The "dotnet ef" migration tool also uses this one.)
-    // ": this(...)" means "run the other constructor below with this value".
-    public ProspectDbContext() : this(DefaultDatabasePath)
+    // The settings come from outside (which database, where). That's the standard EF Core way:
+    // ASP.NET Core can then create the context itself, which Identity needs.
+    public ProspectDbContext(DbContextOptions<ProspectDbContext> options) : base(options)
     {
-    }
-
-    // With a path: use that file instead, e.g. one set in the web API's settings.
-    public ProspectDbContext(string databasePath)
-    {
-        _databasePath = databasePath;
     }
 
     // The "Companies" table. Each Company object is one row.
     // "=>" is a shortcut for a property that just returns something.
     public DbSet<Company> Companies => Set<Company>();
 
-    // EF calls this to ask "which database should I use?"
-    protected override void OnConfiguring(DbContextOptionsBuilder options)
-    {
-        // Make sure the folder exists before SQLite tries to create the file.
-        Directory.CreateDirectory(Path.GetDirectoryName(Path.GetFullPath(_databasePath))!);
+    // The "InviteCodes" table: one row per invite code.
+    public DbSet<InviteCode> InviteCodes => Set<InviteCode>();
 
-        options.UseSqlite($"Data Source={_databasePath}");
+    /// <summary>
+    /// The settings for our SQLite file. An empty path means the default location above.
+    /// Used by everything that creates the context: the API, the console app and the repository.
+    /// </summary>
+    public static DbContextOptions<ProspectDbContext> CreateOptions(string? databasePath)
+    {
+        return new DbContextOptionsBuilder<ProspectDbContext>()
+            .UseSqlite(ConnectionStringFor(databasePath))
+            .Options;
+    }
+
+    /// <summary>
+    /// The SQLite "connection string" (where the database file is) for a path. An empty path means the
+    /// default location. Also makes sure the folder exists, before SQLite tries to create the file.
+    /// </summary>
+    public static string ConnectionStringFor(string? databasePath)
+    {
+        var path = string.IsNullOrWhiteSpace(databasePath) ? DefaultDatabasePath : databasePath;
+        Directory.CreateDirectory(Path.GetDirectoryName(Path.GetFullPath(path))!);
+        return $"Data Source={path}";
     }
 
     // EF calls this to ask "what do the tables look like?"
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
+        // Let Identity describe its user tables first. Without this line they'd be missing their keys.
+        base.OnModelCreating(modelBuilder);
+
         modelBuilder.Entity<Company>(company =>
         {
             // The org number is unique for every company, so we use it as the key.
             // "c => c.OrgNumber" means "given a company c, use its OrgNumber".
             company.HasKey(c => c.OrgNumber);
+        });
+
+        modelBuilder.Entity<InviteCode>(invite =>
+        {
+            // An index makes looking codes up fast; IsUnique makes the database refuse duplicates.
+            invite.HasIndex(i => i.Code).IsUnique();
         });
     }
 }

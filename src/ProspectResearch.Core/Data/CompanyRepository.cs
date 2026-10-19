@@ -10,21 +10,19 @@ namespace ProspectResearch.Core.Data;
 /// </summary>
 public class CompanyRepository
 {
-    // Which database file to use. The console uses the default; the web API can pass its own.
-    private readonly string _databasePath;
+    // The database settings (which file). The console uses the default; the web API can pass its own path.
+    private readonly DbContextOptions<ProspectDbContext> _options;
 
     // "string? databasePath = null" is optional: leave it out to use the default location.
     public CompanyRepository(string? databasePath = null)
     {
-        _databasePath = string.IsNullOrWhiteSpace(databasePath)
-            ? ProspectDbContext.DefaultDatabasePath
-            : databasePath;
+        _options = ProspectDbContext.CreateOptions(databasePath);
     }
 
     // Every method opens its own short-lived connection to the database through this.
     private ProspectDbContext CreateDb()
     {
-        return new ProspectDbContext(_databasePath);
+        return new ProspectDbContext(_options);
     }
 
     /// <summary>
