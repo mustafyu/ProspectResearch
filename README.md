@@ -145,6 +145,8 @@ Add `--database <path>` to any of them to use another database file, for example
 | `POST` | `/api/auth/logout` | Log out |
 | `GET` | `/api/auth/me` | Who is logged in (401 if nobody) |
 
+The `/api/searches` endpoints need a login (401 otherwise), and each user only sees their own searches: someone else's search answers 404, like one that doesn't exist. `/api/municipalities` is public.
+
 Login is protected by an account lockout (15 minutes after 5 wrong passwords) and a rate limit (10 attempts per minute). Errors come back as problem-details JSON with a `codes` list, for example `["inviteUsed"]`.
 
 Try them at http://localhost:5080/scalar while the API runs.
@@ -162,7 +164,8 @@ Try them at http://localhost:5080/scalar while the API runs.
 - [x] Web API with background searches
 - [x] Website: search, live progress, results table, details, Excel/CSV download
 - [x] Norwegian and English
-- [ ] AI reasons and API texts in the user's language
-- [ ] Login with invite codes, searches saved per user
+- [x] AI reasons and progress texts in the user's language
+- [x] Login with invite codes; searching needs a login, and each user only sees their own searches
+- [ ] Searches saved per user ("My searches")
 - [ ] Settings, admin panel and usage limits
 - [ ] PostgreSQL, hosting, payments
