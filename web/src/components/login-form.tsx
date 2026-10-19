@@ -1,0 +1,98 @@
+"use client";
+
+import { useState, type FormEvent } from "react";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { Alert, AlertDescription } from "@/components/ui/alert";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import type { LoginTexts } from "@/i18n/dictionaries";
+import type { Locale } from "@/i18n/locales";
+import { ApiError, errorMessage, login } from "@/lib/api";
+
+type Props = { lang: Locale; text: LoginTexts };
+
+/**
+ * The login form: email + password. On success the API sets the login cookie and we go to the
+ * search page. On failure it shows why, in the page's language.
+ */
+export function LoginForm({ lang, text }: Props) {
+  const router = useRouter();
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [error, setError] = useState<string | null>(null);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+
+  async function handleSubmit(event: FormEvent) {
+    event.preventDefault(); // stop the browser from reloading the page
+    setError(null);
+    setIsSubmitting(true);
+
+    try {
+      await login(email.trim(), password);
+      router.push(`/${lang}/app/search`);
+    } catch (e) {
+      setError(loginErrorText(e, text));
+      setIsSubmitting(false);
+    }
+  }
+
+  return (
+    <form onSubmit={handleSubmit} className="grid gap-5">
+      {error && (
+        <Alert variant="destructive">
+          <AlertDescription>{error}</AlertDescription>
+        </Alert>
+      )}
+
+      <div className="grid gap-2">
+        <Label htmlFor="email">{text.email}</Label>
+        {/* autoComplete lets the browser's password manager fill in and save the login. */}
+        <Input
+          id="email"
+          type="email"
+          autoComplete="email"
+          required
+          value={email}
+          onChange={(e) => setEmail(e.target.value)}
+          disabled={isSubmitting}
+        />
+      </div>
+
+      <div className="grid gap-2">
+        <Label htmlFor="password">{text.password}</Label>
+        <Input
+          id="password"
+          type="password"
+          autoComplete="current-password"
+          required
+          value={password}
+          onChange={(e) => setPassword(e.target.value)}
+          disabled={isSubmitting}
+        />
+      </div>
+
+      <Button type="submit" size="lg" disabled={isSubmitting}>
+        {isSubmitting ? text.submitting : text.submit}
+      </Button>
+
+      <p className="text-sm text-muted-foreground">
+        {text.noAccount}{" "}
+        <Link href={`/${lang}/contact`} className="underline">
+          {text.requestAccess}
+        </Link>
+      </p>
+    </form>
+  );
+}
+
+// Turns a failed login into a message for the user, based on the API's status and error codes.
+function loginErrorText(error: unknown, text: LoginTexts): string {
+  if (error instanceof ApiError) {
+    if (error.status === 429) return text.errors.tooManyAttempts; // the rate limit (10 tries a minute)
+    if (error.codes.includes("lockedOut")) return text.errors.lockedOut;
+    if (error.codes.includes("invalidCredentials")) return text.errors.invalidCredentials;
+  }
+  return errorMessage(error); // anything else, e.g. "Couldn't reach the server"
+}
