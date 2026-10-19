@@ -3,6 +3,7 @@
 import { useState, type FormEvent } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { useSession } from "@/components/session-provider";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -19,6 +20,7 @@ type Props = { lang: Locale; text: LoginTexts };
  */
 export function LoginForm({ lang, text }: Props) {
   const router = useRouter();
+  const { setMe } = useSession();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
@@ -30,7 +32,8 @@ export function LoginForm({ lang, text }: Props) {
     setIsSubmitting(true);
 
     try {
-      await login(email.trim(), password);
+      const me = await login(email.trim(), password);
+      setMe(me); // tell the rest of the page (e.g. the menu) who is logged in now
       router.push(`/${lang}/app/search`);
     } catch (e) {
       setError(loginErrorText(e, text));
