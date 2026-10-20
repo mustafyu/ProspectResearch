@@ -47,12 +47,14 @@ Browser ──▶ Next.js website (web/) ──HTTP──▶ ASP.NET Core API (s
 | Frontend | Next.js 16 (App Router), React 19, TypeScript, Tailwind CSS 4, shadcn/ui |
 | AI | Claude API via the official `Anthropic` .NET SDK (Claude Haiku 4.5, structured JSON output) |
 | Exports | ClosedXML (Excel), CSV |
+| Tests | xUnit v3 |
 | Data | Brønnøysund Register Centre (Enhetsregisteret, Regnskapsregisteret), company websites |
 
 ## Project structure
 
 ```
 ProspectResearch.slnx            .NET solution
+global.json                      Makes `dotnet test` use Microsoft.Testing.Platform (needed by xUnit v3)
 src/
   ProspectResearch.Core/         All logic, one folder per job:
     Brreg/                         Brønnøysund API clients (companies, roles, accounts)
@@ -65,6 +67,8 @@ src/
     Models/, Regions/, Outreach/   Data classes, municipality search, LinkedIn links
   ProspectResearch.Api/          Web API: endpoints, background search jobs, JSON contracts
   ProspectResearch.Console/      Console app (the original V1)
+tests/
+  ProspectResearch.Tests/        Automatic tests for Core (folders mirror Core's)
 web/                             Next.js website
   src/app/[lang]/                Pages, under /no and /en
   src/components/                Search form, results table, details panel, menu...
@@ -105,6 +109,14 @@ The console app still works on its own:
 ```bash
 dotnet run --project src/ProspectResearch.Console
 ```
+
+### Run the tests
+
+```bash
+dotnet test
+```
+
+While the API is running, use `dotnet test --project tests/ProspectResearch.Tests` instead: a plain `dotnet test` also builds the API, whose files are locked while it runs. The tests make no AI or internet calls and never touch your database.
 
 ### Configuration
 
