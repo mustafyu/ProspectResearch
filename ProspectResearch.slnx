@@ -4,4 +4,7 @@
     <Project Path="src/ProspectResearch.Console/ProspectResearch.Console.csproj" />
     <Project Path="src/ProspectResearch.Core/ProspectResearch.Core.csproj" />
   </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/ProspectResearch.Tests/ProspectResearch.Tests.csproj" />
+  </Folder>
 </Solution>

@@ -1,0 +1,30 @@
+﻿<!--
+  The automatic tests for ProspectResearch.Core. Run them with "dotnet test" (see global.json in the repo root).
+  This project is never part of the app: it only references Core, calls its code and checks the answers.
+-->
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <!-- xUnit v3 test projects are small programs of their own: "dotnet test" starts them and collects the results. -->
+    <OutputType>Exe</OutputType>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- xUnit: the test framework ([Fact], [Theory], Assert...). It brings Microsoft's test platform with it. -->
+    <PackageReference Include="xunit.v3" Version="4.0.1" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Every test file can use xUnit without writing "using Xunit;" at the top. -->
+    <Using Include="Xunit" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\ProspectResearch.Core\ProspectResearch.Core.csproj" />
+  </ItemGroup>
+
+</Project>
