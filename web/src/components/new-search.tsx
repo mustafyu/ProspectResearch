@@ -2,10 +2,11 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { AiUsageNote } from "@/components/ai-usage-note";
 import { SearchForm, type SearchFormValues } from "@/components/search-form";
 import { useSession } from "@/components/session-provider";
 import { Alert, AlertDescription } from "@/components/ui/alert";
-import { errorMessage, isNotLoggedIn, startSearch } from "@/lib/api";
+import { errorMessage, isAiLimitReached, isNotLoggedIn, startSearch } from "@/lib/api";
 import type { SearchTexts } from "@/i18n/dictionaries";
 import type { Locale } from "@/i18n/locales";
 
@@ -35,6 +36,9 @@ export function NewSearch({ lang, text }: Props) {
         // so the menu shows "Log in" again.
         setError(text.loggedOut);
         setMe(null);
+      } else if (isAiLimitReached(e)) {
+        // This month's AI searches are used up. A search without AI still works, so say how.
+        setError(text.aiLimitReached);
       } else {
         setError(errorMessage(e));
       }
@@ -44,6 +48,7 @@ export function NewSearch({ lang, text }: Props) {
 
   return (
     <div className="grid gap-6">
+      <AiUsageNote lang={lang} text={text} />
       <SearchForm onSearch={handleSearch} isRunning={isStarting} text={text} />
       {error && (
         <Alert variant="destructive">
