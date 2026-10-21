@@ -17,6 +17,9 @@ export type SearchTexts = Dictionary["search"];
 // The texts for the "My searches" page.
 export type SearchListTexts = Dictionary["searches"];
 
+// The texts for the settings page (change password, delete account).
+export type SettingsTexts = Dictionary["settings"];
+
 // The texts for the login and sign-up pages.
 export type LoginTexts = Dictionary["auth"]["login"];
 export type SignupTexts = Dictionary["auth"]["signup"];

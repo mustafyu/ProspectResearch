@@ -113,6 +113,7 @@
     "signup": "Sign up",
     "logout": "Log out",
     "mySearches": "My searches",
+    "settings": "Settings",
     "language": "Language"
   },
   "auth": {
@@ -179,6 +180,41 @@
       "running": "Running",
       "completed": "Done",
       "failed": "Failed"
+    }
+  },
+  "settings": {
+    "title": "Settings",
+    "subtitle": "Your password and your account.",
+    "password": {
+      "title": "Change password",
+      "current": "Current password",
+      "new": "New password",
+      "newHint": "At least 10 characters. Long passwords are the safest.",
+      "repeat": "New password again",
+      "submit": "Change password",
+      "submitting": "Changing password…",
+      "done": "Your password has been changed. You're still logged in here, but you'll be logged out everywhere else.",
+      "errors": {
+        "wrongPassword": "Wrong current password.",
+        "tooShort": "The new password must have at least 10 characters.",
+        "dontMatch": "The new passwords don't match.",
+        "tooManyAttempts": "Too many attempts. Wait a minute and try again.",
+        "loggedOut": "You're no longer logged in. Log in again.",
+        "generic": "The password wasn't changed. Try again."
+      }
+    },
+    "delete": {
+      "title": "Delete account",
+      "text": "Deletes your account and all your searches for good. This can't be undone.",
+      "password": "Your password, to confirm",
+      "submit": "Delete my account",
+      "submitting": "Deleting…",
+      "errors": {
+        "wrongPassword": "Wrong password.",
+        "tooManyAttempts": "Too many attempts. Wait a minute and try again.",
+        "loggedOut": "You're no longer logged in. Log in again.",
+        "generic": "The account wasn't deleted. Try again."
+      }
     }
   },
   "footer": {

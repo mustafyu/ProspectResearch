@@ -113,6 +113,7 @@
     "signup": "Registrer deg",
     "logout": "Logg ut",
     "mySearches": "Mine søk",
+    "settings": "Innstillinger",
     "language": "Språk"
   },
   "auth": {
@@ -179,6 +180,41 @@
       "running": "Pågår",
       "completed": "Ferdig",
       "failed": "Feilet"
+    }
+  },
+  "settings": {
+    "title": "Innstillinger",
+    "subtitle": "Passordet og kontoen din.",
+    "password": {
+      "title": "Bytt passord",
+      "current": "Nåværende passord",
+      "new": "Nytt passord",
+      "newHint": "Minst 10 tegn. Lange passord er sikrest.",
+      "repeat": "Nytt passord igjen",
+      "submit": "Bytt passord",
+      "submitting": "Bytter passord…",
+      "done": "Passordet er byttet. Du er fortsatt logget inn her, men blir logget ut andre steder.",
+      "errors": {
+        "wrongPassword": "Feil nåværende passord.",
+        "tooShort": "Det nye passordet må ha minst 10 tegn.",
+        "dontMatch": "De nye passordene er ikke like.",
+        "tooManyAttempts": "For mange forsøk. Vent et minutt og prøv igjen.",
+        "loggedOut": "Du er ikke logget inn lenger. Logg inn igjen.",
+        "generic": "Passordet ble ikke byttet. Prøv igjen."
+      }
+    },
+    "delete": {
+      "title": "Slett konto",
+      "text": "Sletter kontoen din og alle søkene dine for godt. Det kan ikke angres.",
+      "password": "Passordet ditt, for å bekrefte",
+      "submit": "Slett kontoen min",
+      "submitting": "Sletter…",
+      "errors": {
+        "wrongPassword": "Feil passord.",
+        "tooManyAttempts": "For mange forsøk. Vent et minutt og prøv igjen.",
+        "loggedOut": "Du er ikke logget inn lenger. Logg inn igjen.",
+        "generic": "Kontoen ble ikke slettet. Prøv igjen."
+      }
     }
   },
   "footer": {
