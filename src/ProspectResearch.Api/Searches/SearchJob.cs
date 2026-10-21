@@ -1,24 +1,17 @@
+using ProspectResearch.Core.History;
 using ProspectResearch.Core.Search;
 
 namespace ProspectResearch.Api.Searches;
 
-// An "enum" is a fixed list of named values. A search is always in exactly one of these states.
-public enum SearchStatus
-{
-    Queued,     // waiting for its turn
-    Running,    // being worked on now
-    Completed,  // finished, Result is filled in
-    Failed,     // stopped with an error, Error has a message for the user
-}
-
 /// <summary>
-/// One search that the website asked for: what to search for, how far it has come, and the result.
-/// The background worker updates it while it runs; the website reads it to show progress.
+/// One search while it waits or runs: what to search for, how far it has come, and the result.
+/// The background worker updates it while it runs; the website reads it to show live progress.
+/// The search is also saved in the database (SearchHistory); once it's done, it's read from there.
 /// </summary>
 public class SearchJob
 {
     // A Guid is a random, practically unique ID, e.g. "3f2b8c1e-...". Hard to guess, so one user
-    // can't easily look at another user's search.
+    // can't easily look at another user's search. The saved search in the database has the same ID.
     public Guid Id { get; } = Guid.NewGuid();
 
     public SearchOptions Options { get; }
@@ -28,6 +21,7 @@ public class SearchJob
 
     public DateTime CreatedAt { get; } = DateTime.UtcNow;
 
+    // The same states as a saved search (Core's SearchStatus): Queued, Running, Completed, Failed.
     public SearchStatus Status { get; set; } = SearchStatus.Queued;
 
     public SearchProgress Progress { get; set; } = new() { Stage = "Waiting to start" };
