@@ -42,7 +42,7 @@ public static class AuthEndpoints
 
         if (!result.Succeeded)
         {
-            return Problem(StatusCodes.Status400BadRequest, "Registration failed.", result.ErrorCodes);
+            return ProblemResults.WithCodes(StatusCodes.Status400BadRequest, "Registration failed.", result.ErrorCodes);
         }
 
         // Log the new user straight in. isPersistent: true keeps the cookie after the browser closes.
@@ -61,13 +61,13 @@ public static class AuthEndpoints
 
         if (result.IsLockedOut)
         {
-            return Problem(StatusCodes.Status403Forbidden, "Too many failed attempts. Try again later.", [LockedOut]);
+            return ProblemResults.WithCodes(StatusCodes.Status403Forbidden, "Too many failed attempts. Try again later.", [LockedOut]);
         }
         if (!result.Succeeded)
         {
             // The same answer whether the email or the password was wrong, so nobody can use the login form
             // to find out which email addresses have an account.
-            return Problem(StatusCodes.Status401Unauthorized, "Wrong email or password.", [InvalidCredentials]);
+            return ProblemResults.WithCodes(StatusCodes.Status401Unauthorized, "Wrong email or password.", [InvalidCredentials]);
         }
 
         var user = await users.FindByNameAsync(email);
@@ -91,14 +91,5 @@ public static class AuthEndpoints
     private static MeResponse ToMe(AppUser user)
     {
         return new MeResponse(user.Email ?? "", user.Name, user.IsAdmin);
-    }
-
-    // An error answer in the standard "problem details" format, plus our "codes" list for the website.
-    private static IResult Problem(int status, string title, IEnumerable<string> codes)
-    {
-        return Results.Problem(
-            statusCode: status,
-            title: title,
-            extensions: new Dictionary<string, object?> { ["codes"] = codes.ToList() });
     }
 }
