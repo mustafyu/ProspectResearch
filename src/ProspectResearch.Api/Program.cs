@@ -5,6 +5,7 @@ using ProspectResearch.Core.AI;
 using ProspectResearch.Core.Brreg;
 using ProspectResearch.Core.Data;
 using ProspectResearch.Core.Enrichment;
+using ProspectResearch.Core.History;
 using ProspectResearch.Core.Search;
 using Scalar.AspNetCore;
 
@@ -43,7 +44,10 @@ if (!string.IsNullOrEmpty(apiKey))
 // ProspectSearchService's ranker parameter is optional, so without a registered ProspectRanker it gets null.
 builder.Services.AddSingleton<ProspectSearchService>();
 
-// Background searches: where they're kept, the queue, and the worker that runs them.
+// Saved searches ("My searches"): every search and its result, kept in the database.
+builder.Services.AddSingleton(new SearchHistory(databasePath));
+
+// Background searches: where running ones are kept, the queue, and the worker that runs them.
 builder.Services.AddSingleton<SearchJobStore>();
 builder.Services.AddSingleton<SearchQueue>();
 builder.Services.AddHostedService<SearchWorker>();
@@ -70,6 +74,14 @@ var app = builder.Build();
 
 // Make sure the database exists and has the latest layout before the first request comes in.
 await app.Services.GetRequiredService<CompanyRepository>().MigrateDatabaseAsync();
+
+// Searches only run while the API runs, so any search the database still calls "waiting" or "running"
+// was cut off by the last restart (or a crash). Mark them as failed, so they don't look stuck forever.
+var interrupted = await app.Services.GetRequiredService<SearchHistory>().MarkInterruptedAsync();
+if (interrupted > 0)
+{
+    app.Logger.LogWarning("{Count} searches were cut off by a restart and marked as failed.", interrupted);
+}
 
 if (string.IsNullOrEmpty(apiKey))
 {
