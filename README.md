@@ -126,6 +126,7 @@ While the API is running, use `dotnet test --project tests/ProspectResearch.Test
 | `ANTHROPIC_API_KEY` | Environment variable | Not set → AI ranking is skipped |
 | `Database:Path` | `src/ProspectResearch.Api/appsettings.json` | Empty → `%LOCALAPPDATA%\ProspectResearch\prospects.db` |
 | `Cors:AllowedOrigins` | `src/ProspectResearch.Api/appsettings.json` | `http://localhost:3000` |
+| `Limits:MonthlyAiSearches` | `src/ProspectResearch.Api/appsettings.json` | `100` AI searches per user per month (admins: no limit) |
 | `API_URL` | `web/.env.local` (see `web/.env.example`) | `http://localhost:5080` |
 
 Never commit API keys. The key is read from the environment and stays on the server; the website never sees it.
@@ -150,6 +151,7 @@ Add `--database <path>` to any of them to use another database file, for example
 |---|---|---|
 | `GET` | `/api/municipalities` | All Norwegian municipalities |
 | `GET` | `/api/searches` | My searches, newest first |
+| `GET` | `/api/searches/usage` | My AI searches this month, and my limit |
 | `POST` | `/api/searches` | Start a search (runs in the background); returns its ID |
 | `GET` | `/api/searches/{id}` | Progress, and the results when done |
 | `GET` | `/api/searches/{id}/excel` | Results as Excel |
@@ -162,6 +164,8 @@ Add `--database <path>` to any of them to use another database file, for example
 The `/api/searches` endpoints need a login (401 otherwise), and each user only sees their own searches: someone else's search answers 404, like one that doesn't exist. `/api/municipalities` is public.
 
 Every search is saved in the database with a snapshot of its result, so reopening it (or downloading its Excel/CSV) is free and survives restarts. While a search runs, its live progress comes from memory. Searches cut off by a restart are marked as failed when the API starts.
+
+Searches with AI ranking (the ones that cost money) count against a monthly limit per user, `Limits:MonthlyAiSearches` (100 during the free test period). It resets at midnight on the 1st, Norwegian time. Searches without AI are unlimited, failed searches don't count, and admins have no limit. At the limit, starting an AI search answers 429 with the code `monthlyLimitReached`.
 
 Login is protected by an account lockout (15 minutes after 5 wrong passwords) and a rate limit (10 attempts per minute). Errors come back as problem-details JSON with a `codes` list, for example `["inviteUsed"]`.
 
