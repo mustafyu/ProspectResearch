@@ -1,13 +1,14 @@
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
 using ProspectResearch.Core.Accounts;
+using ProspectResearch.Core.History;
 using ProspectResearch.Core.Models;
 
 namespace ProspectResearch.Core.Data;
 
 /// <summary>
 /// Describes our database for Entity Framework (EF) Core: which tables exist and where the file is.
-/// Only code in the Data and Accounts folders should use this class directly.
+/// Only code in the Data, Accounts and History folders should use this class directly.
 /// </summary>
 // ": IdentityUserContext<AppUser>" builds on EF's DbContext and adds the tables ASP.NET Core Identity
 // needs for user accounts (AspNetUsers and a few small helper tables). We add our own tables below.
@@ -34,6 +35,9 @@ public class ProspectDbContext : IdentityUserContext<AppUser>
 
     // The "InviteCodes" table: one row per invite code.
     public DbSet<InviteCode> InviteCodes => Set<InviteCode>();
+
+    // The "SavedSearches" table: every search a user ran, with a snapshot of its result.
+    public DbSet<SavedSearch> SavedSearches => Set<SavedSearch>();
 
     /// <summary>
     /// The settings for our SQLite file. An empty path means the default location above.
@@ -74,6 +78,29 @@ public class ProspectDbContext : IdentityUserContext<AppUser>
         {
             // An index makes looking codes up fast; IsUnique makes the database refuse duplicates.
             invite.HasIndex(i => i.Code).IsUnique();
+        });
+
+        modelBuilder.Entity<SavedSearch>(search =>
+        {
+            // Each search belongs to one user (a "foreign key" to AspNetUsers). The database refuses
+            // searches for users that don't exist, and deleting a user deletes their searches too (GDPR).
+            search.HasOne<AppUser>()
+                .WithMany()
+                .HasForeignKey(s => s.OwnerUserId)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            // "My searches" looks up a user's searches, newest first: this index makes that fast.
+            search.HasIndex(s => new { s.OwnerUserId, s.CreatedAt });
+
+            // Save the status as text ("Completed") instead of a number (2).
+            search.Property(s => s.Status).HasConversion<string>();
+
+            // SQLite doesn't remember that our times are UTC, so mark them as UTC again when they're read.
+            // Without this, the website would show them hours off.
+            search.Property(s => s.CreatedAt)
+                .HasConversion(time => time, time => DateTime.SpecifyKind(time, DateTimeKind.Utc));
+            search.Property(s => s.FinishedAt)
+                .HasConversion(time => time, time => time == null ? null : DateTime.SpecifyKind(time.Value, DateTimeKind.Utc));
         });
     }
 }
