@@ -204,6 +204,32 @@ export function logout(): Promise<void> {
   return request<void>("/api/auth/logout", { method: "POST" });
 }
 
+// ---- The settings page ----
+
+/**
+ * Changes the logged-in user's password. On failure it throws an ApiError with codes such as
+ * "PasswordMismatch" (wrong current password) or "PasswordTooShort"; or status 429 after too many attempts.
+ */
+export function changePassword(currentPassword: string, newPassword: string): Promise<void> {
+  return request<void>("/api/account/password", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ currentPassword, newPassword }),
+  });
+}
+
+/**
+ * Deletes the logged-in user's account and all their searches, then logs them out (the API deletes the cookie).
+ * The password confirms it. On failure: ApiError with code "PasswordMismatch", or status 429.
+ */
+export function deleteAccount(password: string): Promise<void> {
+  return request<void>("/api/account/delete", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ password }),
+  });
+}
+
 /** Who is logged in, or null if nobody is (the API answers 401 then). */
 export async function getMe(): Promise<Me | null> {
   try {
