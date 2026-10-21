@@ -19,7 +19,7 @@ type Props = { lang: Locale; searchId: string; text: SearchTexts };
 
 /** Everything on the results page: progress while the search runs, then the results, table and details. */
 export function SearchResultsView({ lang, searchId, text }: Props) {
-  const { status, error, isLoggedOut, isRunning } = useSearchStatus(searchId);
+  const { status, error, isLoggedOut, notFound, isRunning } = useSearchStatus(searchId);
   const { setMe } = useSession();
   const [selected, setSelected] = useState<Prospect | null>(null);
 
@@ -31,9 +31,15 @@ export function SearchResultsView({ lang, searchId, text }: Props) {
   const result = status?.status === "completed" ? status.result : null;
   const failedMessage = status?.status === "failed" ? status.error : null;
 
-  // What the red box says, if anything: "not logged in" gets its own translated text.
-  const errorTitle = isLoggedOut ? text.results.loggedOutTitle : text.results.failedTitle;
-  const errorText = isLoggedOut ? text.results.loggedOut : (error ?? failedMessage);
+  // What the red box says, if anything. "Not logged in" and "not found" get their own translated texts;
+  // other errors (and why a search failed) come from the API.
+  function describeError(): { title: string; message: string } | null {
+    if (isLoggedOut) return { title: text.results.loggedOutTitle, message: text.results.loggedOut };
+    if (notFound) return { title: text.results.notFoundTitle, message: text.results.notFound };
+    const message = error ?? failedMessage;
+    return message ? { title: text.results.failedTitle, message } : null;
+  }
+  const errorBox = describeError();
 
   return (
     <div className="grid gap-8">
@@ -46,10 +52,10 @@ export function SearchResultsView({ lang, searchId, text }: Props) {
 
       {isRunning && <SearchProgress status={status} text={text.progress} />}
 
-      {errorText && (
+      {errorBox && (
         <Alert variant="destructive">
-          <AlertTitle>{errorTitle}</AlertTitle>
-          <AlertDescription>{errorText}</AlertDescription>
+          <AlertTitle>{errorBox.title}</AlertTitle>
+          <AlertDescription>{errorBox.message}</AlertDescription>
         </Alert>
       )}
 
