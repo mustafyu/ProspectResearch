@@ -13,7 +13,8 @@ type Props = { lang: Locale; text: Dictionary["nav"] };
 
 /**
  * The right side of the menu: "Log in" + "Sign up" when nobody is logged in,
- * or the logged-in links ("Search", "My searches"), the user's name and "Log out" when someone is.
+ * or the logged-in links ("Search", "My searches"), the user's name (a link to the settings page)
+ * and "Log out" when someone is.
  */
 export function UserMenu({ lang, text }: Props) {
   const { me, isLoading, setMe } = useSession();
@@ -59,7 +60,10 @@ export function UserMenu({ lang, text }: Props) {
       <Link href={`/${lang}/app/searches`} className={buttonVariants({ variant: "ghost" })}>
         {text.mySearches}
       </Link>
-      <span className="text-sm">{me.name}</span>
+      {/* The user's name is the link to their settings (change password, delete account). */}
+      <Link href={`/${lang}/app/settings`} title={text.settings} className="text-sm underline-offset-4 hover:underline">
+        {me.name}
+      </Link>
       <Button variant="ghost" onClick={handleLogout} disabled={isLoggingOut}>
         {text.logout}
       </Button>
