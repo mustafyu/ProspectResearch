@@ -121,5 +121,6 @@ app.UseAuthorization();  // check what they're allowed to do
 
 app.MapProspectEndpoints();
 app.MapAuthEndpoints();
+app.MapAccountEndpoints();
 
 app.Run();
