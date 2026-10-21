@@ -62,6 +62,7 @@ src/
     Signals/                       Scoring rules
     AI/                            Claude ranking
     Search/                        The whole search flow (ProspectSearchService)
+    History/                       Saved searches and their result snapshots ("My searches")
     Data/                          EF Core database, repository, migrations
     Export/                        Excel and CSV
     Models/, Regions/, Outreach/   Data classes, municipality search, LinkedIn links
