@@ -21,7 +21,10 @@
       "submit": "Find prospects",
       "submitting": "Starting the search…",
       "loadError": "Couldn't load municipalities: {error}",
-      "loggedOut": "You're no longer logged in. Log in again to start a search."
+      "loggedOut": "You're no longer logged in. Log in again to start a search.",
+      "aiRemaining": "{left} of {limit} AI searches left this month.",
+      "aiNoneLeft": "You've used all {limit} AI searches this month. You can still search without AI: leave \"What are you selling?\" empty. New AI searches from {date}.",
+      "aiLimitReached": "You've used all your AI searches this month. Leave \"What are you selling?\" empty to search without AI."
     },
     "progress": {
       "queued": "Waiting for another search to finish",

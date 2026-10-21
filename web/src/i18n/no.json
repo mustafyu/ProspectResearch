@@ -21,7 +21,10 @@
       "submit": "Finn kandidater",
       "submitting": "Starter søket…",
       "loadError": "Klarte ikke å hente kommunene: {error}",
-      "loggedOut": "Du er ikke logget inn lenger. Logg inn igjen for å starte et søk."
+      "loggedOut": "Du er ikke logget inn lenger. Logg inn igjen for å starte et søk.",
+      "aiRemaining": "{left} av {limit} AI-søk igjen denne måneden.",
+      "aiNoneLeft": "Du har brukt alle {limit} AI-søkene denne måneden. Du kan fortsatt søke uten AI: la «Hva selger du?» stå tomt. Nye AI-søk fra {date}.",
+      "aiLimitReached": "Du har brukt alle AI-søkene denne måneden. La «Hva selger du?» stå tomt for å søke uten AI."
     },
     "progress": {
       "queued": "Venter på at et annet søk blir ferdig",
