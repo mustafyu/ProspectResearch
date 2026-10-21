@@ -12,6 +12,7 @@ using ProspectResearch.Core.Data;
 ///   dotnet run --project src/ProspectResearch.Console -- create-admin
 ///   dotnet run --project src/ProspectResearch.Console -- create-invite
 ///   dotnet run --project src/ProspectResearch.Console -- list-invites
+///   dotnet run --project src/ProspectResearch.Console -- reset-password
 /// (The "--" tells dotnet that what follows is for our program, not for dotnet itself.)
 /// Add "--database &lt;path&gt;" to use another database file than the default, e.g. a test database:
 ///   dotnet run --project src/ProspectResearch.Console -- create-invite --database C:\temp\test.db
@@ -48,6 +49,9 @@ public static class AdminCommands
                 break;
             case "list-invites":
                 await ListInvitesAsync(admin);
+                break;
+            case "reset-password":
+                await ResetPasswordAsync(admin);
                 break;
             default:
                 PrintHelp();
@@ -121,12 +125,44 @@ public static class AdminCommands
         }
     }
 
+    // For a user who forgot their password: you set a new one and tell them, and they can change it
+    // themselves on the settings page afterwards.
+    private static async Task ResetPasswordAsync(AccountAdminService admin)
+    {
+        Console.Write("Email of the account: ");
+        var email = ReadAnswer();
+        Console.Write("New password (at least 10 characters): ");
+        var password = ReadPassword();
+        Console.Write("Same password again: ");
+        var repeated = ReadPassword();
+
+        if (password != repeated)
+        {
+            Console.WriteLine("The passwords don't match. Nothing was changed.");
+            return;
+        }
+
+        var problems = await admin.ResetPasswordAsync(email, password);
+        if (problems.Count == 0)
+        {
+            Console.WriteLine($"New password set for {email}. They're logged out everywhere and can log in with it now.");
+            return;
+        }
+
+        Console.WriteLine("The password wasn't changed:");
+        foreach (var problem in problems)
+        {
+            Console.WriteLine($"  - {problem}");
+        }
+    }
+
     private static void PrintHelp()
     {
         Console.WriteLine("Admin commands:");
         Console.WriteLine("  create-admin    create an admin account");
         Console.WriteLine("  create-invite   create an invite code for a new user");
         Console.WriteLine("  list-invites    show all invite codes and whether they're used");
+        Console.WriteLine("  reset-password  give a user a new password (when they forgot theirs)");
         Console.WriteLine("Example: dotnet run --project src/ProspectResearch.Console -- create-invite");
         Console.WriteLine("Add --database <path> to use another database file (e.g. for testing).");
     }
