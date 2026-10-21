@@ -101,6 +101,24 @@ public class SearchHistory
     }
 
     /// <summary>
+    /// How many searches with AI this user started since a moment (UTC), for the monthly AI limit.
+    /// Counted: AI searches that are waiting, running, or completed with the AI step done.
+    /// Not counted: searches without a product description (they skip the AI and are free), failed
+    /// searches, and completed ones where the AI didn't run (e.g. it failed and the signal ranking was used).
+    /// </summary>
+    public async Task<int> CountAiSearchesSinceAsync(string userId, DateTime sinceUtc)
+    {
+        using var db = CreateDb();
+        return await db.SavedSearches.CountAsync(s =>
+            s.OwnerUserId == userId
+            && s.CreatedAt >= sinceUtc
+            && s.ProductDescription != ""
+            && (s.Status == SearchStatus.Queued
+                || s.Status == SearchStatus.Running
+                || (s.Status == SearchStatus.Completed && s.AiCostUsd != null)));
+    }
+
+    /// <summary>
     /// Marks every search that was still waiting or running as failed. Call it when the app starts:
     /// searches only run while the app runs, so any unfinished ones were cut off by a restart.
     /// Returns how many searches it marked.
