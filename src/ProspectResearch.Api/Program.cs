@@ -7,6 +7,7 @@ using ProspectResearch.Core.Data;
 using ProspectResearch.Core.Enrichment;
 using ProspectResearch.Core.History;
 using ProspectResearch.Core.Search;
+using ProspectResearch.Core.Usage;
 using Scalar.AspNetCore;
 
 // The web API for the website. Like the console app, this is only a "screen": it receives requests,
@@ -45,7 +46,13 @@ if (!string.IsNullOrEmpty(apiKey))
 builder.Services.AddSingleton<ProspectSearchService>();
 
 // Saved searches ("My searches"): every search and its result, kept in the database.
-builder.Services.AddSingleton(new SearchHistory(databasePath));
+var searchHistory = new SearchHistory(databasePath);
+builder.Services.AddSingleton(searchHistory);
+
+// The AI limit for the free test period: how many searches with AI each user may start per month
+// ("Limits:MonthlyAiSearches" in appsettings.json, 100 if it's missing). Admins have no limit.
+var monthlyAiSearches = builder.Configuration.GetValue("Limits:MonthlyAiSearches", 100);
+builder.Services.AddSingleton(new AiUsageService(searchHistory, monthlyAiSearches));
 
 // Background searches: where running ones are kept, the queue, and the worker that runs them.
 builder.Services.AddSingleton<SearchJobStore>();
