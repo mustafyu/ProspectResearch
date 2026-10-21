@@ -35,6 +35,16 @@ public record SearchStatusResponse(
 // Step is a code the website translates (e.g. "contactInfo"); Stage is the same step in English.
 public record ProgressDto(string Step, string Stage, int Done, int Total);
 
+/// <summary>One row in "My searches" (GET /api/searches), newest first.</summary>
+public record SearchSummaryDto(
+    Guid SearchId,
+    DateTime CreatedAt,         // UTC (ends with "Z" in JSON); the website shows it in the user's own time
+    string Status,              // "queued", "running", "completed" or "failed"
+    string MunicipalityNumber,
+    string MunicipalityName,    // e.g. "OSLO"; empty if the municipality list couldn't be loaded
+    string ProductDescription,  // empty = searched without AI
+    int ProspectCount);
+
 public record SearchResultDto(
     List<ProspectDto> Prospects,
     List<string> Warnings,

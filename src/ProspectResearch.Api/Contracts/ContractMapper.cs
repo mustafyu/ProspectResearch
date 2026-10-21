@@ -1,4 +1,6 @@
+using ProspectResearch.Api.Searches;
 using ProspectResearch.Core.Brreg;
+using ProspectResearch.Core.History;
 using ProspectResearch.Core.Models;
 using ProspectResearch.Core.Outreach;
 using ProspectResearch.Core.Search;
@@ -11,6 +13,45 @@ namespace ProspectResearch.Api.Contracts;
 /// </summary>
 public static class ContractMapper
 {
+    /// <summary>Where a search is at, from the live job in memory (while it's waiting or running).</summary>
+    public static SearchStatusResponse ToStatusResponse(SearchJob job)
+    {
+        var progress = new ProgressDto(job.Progress.Step, job.Progress.Stage, job.Progress.Done, job.Progress.Total);
+        var result = job.Result == null ? null : ToDto(job.Result);
+
+        // ToString() gives "Completed"; ToLowerInvariant() makes it "completed" for the JSON.
+        return new SearchStatusResponse(job.Id, job.Status.ToString().ToLowerInvariant(), progress, job.Error, result);
+    }
+
+    /// <summary>Where a search is at, from the database (once it has completed or failed).</summary>
+    public static SearchStatusResponse ToStatusResponse(SavedSearch saved)
+    {
+        // Reads the result snapshot: exactly what the user saw when the search finished.
+        var result = saved.ReadResult();
+        var count = result?.Prospects.Count ?? 0; // "??" uses 0 when there's no result
+        var progress = new ProgressDto(SearchSteps.Done, "Done", count, count);
+
+        return new SearchStatusResponse(
+            saved.Id,
+            saved.Status.ToString().ToLowerInvariant(),
+            progress,
+            saved.Error,
+            result == null ? null : ToDto(result));
+    }
+
+    /// <summary>One row in "My searches". The municipality name comes from the municipality list.</summary>
+    public static SearchSummaryDto ToDto(SearchSummary search, string municipalityName)
+    {
+        return new SearchSummaryDto(
+            search.Id,
+            search.CreatedAt,
+            search.Status.ToString().ToLowerInvariant(),
+            search.MunicipalityNumber,
+            municipalityName,
+            search.ProductDescription,
+            search.ProspectCount);
+    }
+
     public static SearchResultDto ToDto(SearchResult result)
     {
         // Select((prospect, index) => ...) also gives each item's position, which becomes its rank.
