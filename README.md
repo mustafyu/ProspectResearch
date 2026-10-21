@@ -141,6 +141,7 @@ Sign-up is invite-only. Create the first admin account and invite codes with the
 dotnet run --project src/ProspectResearch.Console -- create-admin
 dotnet run --project src/ProspectResearch.Console -- create-invite
 dotnet run --project src/ProspectResearch.Console -- list-invites
+dotnet run --project src/ProspectResearch.Console -- reset-password   # a user forgot their password
 ```
 
 Add `--database <path>` to any of them to use another database file, for example a test database.
@@ -160,6 +161,8 @@ Add `--database <path>` to any of them to use another database file, for example
 | `POST` | `/api/auth/login` | Log in (sets a secure HttpOnly cookie) |
 | `POST` | `/api/auth/logout` | Log out |
 | `GET` | `/api/auth/me` | Who is logged in (401 if nobody) |
+| `POST` | `/api/account/password` | Change my password (current + new) |
+| `POST` | `/api/account/delete` | Delete my account and all my searches (confirmed with the password) |
 
 The `/api/searches` endpoints need a login (401 otherwise), and each user only sees their own searches: someone else's search answers 404, like one that doesn't exist. `/api/municipalities` is public.
 
