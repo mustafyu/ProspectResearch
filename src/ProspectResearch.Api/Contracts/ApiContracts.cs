@@ -35,6 +35,12 @@ public record SearchStatusResponse(
 // Step is a code the website translates (e.g. "contactInfo"); Stage is the same step in English.
 public record ProgressDto(string Step, string Stage, int Done, int Total);
 
+/// <summary>The user's AI searches this month (GET /api/searches/usage).</summary>
+public record UsageDto(
+    int AiSearchesUsed,
+    int? AiSearchLimit,         // null = no limit (admins)
+    DateTime ResetsAt);         // UTC: when the count starts again (midnight on the 1st, Norwegian time)
+
 /// <summary>One row in "My searches" (GET /api/searches), newest first.</summary>
 public record SearchSummaryDto(
     Guid SearchId,

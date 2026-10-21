@@ -8,6 +8,7 @@ using ProspectResearch.Core.Export;
 using ProspectResearch.Core.History;
 using ProspectResearch.Core.Models;
 using ProspectResearch.Core.Search;
+using ProspectResearch.Core.Usage;
 
 namespace ProspectResearch.Api.Endpoints;
 
@@ -15,12 +16,14 @@ namespace ProspectResearch.Api.Endpoints;
 /// All the API's addresses ("endpoints") and what each one does:
 ///   GET  /api/municipalities          all municipalities, for the search form
 ///   GET  /api/searches                my searches, newest first ("My searches")
+///   GET  /api/searches/usage          my AI searches this month, and my limit
 ///   POST /api/searches                start a search (it runs in the background), returns its ID
 ///   GET  /api/searches/{id}           progress, and the results once it's done
 ///   GET  /api/searches/{id}/excel     the results as an Excel file
 ///   GET  /api/searches/{id}/csv       the results as a CSV file
 /// The /api/searches endpoints need a logged-in user (401 otherwise), and each user only sees their own
 /// searches: someone else's search answers 404, exactly like one that doesn't exist.
+/// Searches with AI count against a monthly limit (AiUsageService); at the limit, starting one answers 429.
 /// Every search is saved in the database (SearchHistory). While it runs, its live progress is in memory
 /// (SearchJobStore); once it's done, it's read from the database, also after the API restarts.
 /// </summary>
@@ -39,6 +42,7 @@ public static class ProspectEndpoints
         // RequireAuthorization: only logged-in users. Without a valid login cookie the answer is 401.
         var searches = api.MapGroup("/searches").RequireAuthorization();
         searches.MapGet("/", ListSearchesAsync);
+        searches.MapGet("/usage", GetUsageAsync);
         searches.MapPost("/", StartSearchAsync);
         // "{id:guid}" means this part of the address is the search ID, and it must look like a Guid.
         searches.MapGet("/{id:guid}", GetSearchAsync);
@@ -89,10 +93,24 @@ public static class ProspectEndpoints
         return Results.Ok(searches.Select(s => ContractMapper.ToDto(s, names.GetValueOrDefault(s.MunicipalityNumber, ""))));
     }
 
+    private static async Task<IResult> GetUsageAsync(ClaimsPrincipal caller, UserManager<AppUser> users, AiUsageService aiUsage)
+    {
+        // GetUserAsync loads the logged-in user from the database (null if the account no longer exists).
+        var user = await users.GetUserAsync(caller);
+        if (user == null)
+        {
+            return Results.Unauthorized();
+        }
+
+        var usage = await aiUsage.GetUsageAsync(user);
+        return Results.Ok(new UsageDto(usage.Used, usage.Limit, usage.ResetsAtUtc));
+    }
+
     private static async Task<IResult> StartSearchAsync(
         StartSearchRequest request,
         ClaimsPrincipal caller,
         UserManager<AppUser> users,
+        AiUsageService aiUsage,
         SearchHistory history,
         SearchJobStore store,
         SearchQueue queue)
@@ -102,7 +120,8 @@ public static class ProspectEndpoints
             MunicipalityNumber = request.MunicipalityNumber ?? "",
             MinEmployees = request.MinEmployees,
             MaxResults = request.MaxResults,
-            ProductDescription = request.ProductDescription ?? "",
+            // Trimmed, so only spaces counts as empty: that's a free search without AI, like the search itself treats it.
+            ProductDescription = (request.ProductDescription ?? "").Trim(),
             Language = request.Language ?? "en",
         };
 
@@ -123,8 +142,29 @@ public static class ProspectEndpoints
             return Results.Problem(detail: ex.Message, statusCode: StatusCodes.Status400BadRequest);
         }
 
-        // The search belongs to whoever started it. (RequireAuthorization above guarantees someone is logged in.)
-        var job = new SearchJob(options, users.GetUserId(caller)!);
+        // The logged-in user, from the database (null if the account was deleted while the cookie still works).
+        var user = await users.GetUserAsync(caller);
+        if (user == null)
+        {
+            return Results.Unauthorized();
+        }
+
+        // Searches with AI cost money, so they count against the monthly limit. Without AI they're free.
+        if (options.ProductDescription != "")
+        {
+            var usage = await aiUsage.GetUsageAsync(user);
+            if (!usage.CanStartAiSearch)
+            {
+                // 429 = "too many requests". Nothing is started, so nothing is charged.
+                return ProblemResults.WithCodes(
+                    StatusCodes.Status429TooManyRequests,
+                    "You've used all your AI searches this month.",
+                    [UsageErrors.MonthlyLimitReached]);
+            }
+        }
+
+        // The search belongs to whoever started it.
+        var job = new SearchJob(options, user.Id);
 
         // Save it first, so it's in "My searches" (and survives a restart) from the very start.
         await history.AddAsync(job.Id, job.OwnerUserId, options);
