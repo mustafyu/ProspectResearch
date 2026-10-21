@@ -149,6 +149,7 @@ Add `--database <path>` to any of them to use another database file, for example
 | Method | Endpoint | Description |
 |---|---|---|
 | `GET` | `/api/municipalities` | All Norwegian municipalities |
+| `GET` | `/api/searches` | My searches, newest first |
 | `POST` | `/api/searches` | Start a search (runs in the background); returns its ID |
 | `GET` | `/api/searches/{id}` | Progress, and the results when done |
 | `GET` | `/api/searches/{id}/excel` | Results as Excel |
@@ -159,6 +160,8 @@ Add `--database <path>` to any of them to use another database file, for example
 | `GET` | `/api/auth/me` | Who is logged in (401 if nobody) |
 
 The `/api/searches` endpoints need a login (401 otherwise), and each user only sees their own searches: someone else's search answers 404, like one that doesn't exist. `/api/municipalities` is public.
+
+Every search is saved in the database with a snapshot of its result, so reopening it (or downloading its Excel/CSV) is free and survives restarts. While a search runs, its live progress comes from memory. Searches cut off by a restart are marked as failed when the API starts.
 
 Login is protected by an account lockout (15 minutes after 5 wrong passwords) and a rate limit (10 attempts per minute). Errors come back as problem-details JSON with a `codes` list, for example `["inviteUsed"]`.
 
@@ -179,6 +182,6 @@ Try them at http://localhost:5080/scalar while the API runs.
 - [x] Norwegian and English
 - [x] AI reasons and progress texts in the user's language
 - [x] Login with invite codes; searching needs a login, and each user only sees their own searches
-- [ ] Searches saved per user ("My searches")
+- [x] Searches saved per user ("My searches")
 - [ ] Settings, admin panel and usage limits
 - [ ] PostgreSQL, hosting, payments
