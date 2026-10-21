@@ -18,6 +18,12 @@ export function formatNumber(value: number, lang: Locale): string {
   return value.toLocaleString(intlLocales[lang]);
 }
 
+// "2026-10-21T09:30:00Z" → "21. okt. 2026, 11:30" (Norwegian) or "21 Oct 2026, 11:30" (English),
+// in the user's own time zone: the API sends UTC (world time), and the browser knows where the user is.
+export function formatDateTime(isoTime: string, lang: Locale): string {
+  return new Intl.DateTimeFormat(intlLocales[lang], { dateStyle: "medium", timeStyle: "short" }).format(new Date(isoTime));
+}
+
 // 23.4 → "+23%", -12.6 → "-13%".
 export function formatPercent(percent: number): string {
   const rounded = Math.round(percent);

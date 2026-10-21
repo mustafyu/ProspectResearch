@@ -33,6 +33,17 @@ export type SearchStatusResponse = {
   result: SearchResult | null; // only when status is "completed"
 };
 
+// One row in "My searches", newest first. Mirrors SearchSummaryDto in ApiContracts.cs.
+export type SearchSummary = {
+  searchId: string;
+  createdAt: string; // UTC time as text, e.g. "2026-10-21T09:30:00.123Z"
+  status: SearchStatus;
+  municipalityNumber: string;
+  municipalityName: string; // e.g. "OSLO"; "" if the API couldn't load the municipality list
+  productDescription: string; // "" = searched without AI
+  prospectCount: number;
+};
+
 export type SearchResult = {
   prospects: Prospect[]; // best first
   warnings: string[];
@@ -219,14 +230,19 @@ export function startSearch(body: StartSearchRequest): Promise<{ searchId: strin
   });
 }
 
+/** The user's own searches, newest first (the API sends at most 100). */
+export function listSearches(): Promise<SearchSummary[]> {
+  return request<SearchSummary[]>("/api/searches", { cache: "no-store" });
+}
+
 export async function getSearch(searchId: string): Promise<SearchStatusResponse> {
   try {
     // "no-store": always ask the server, never reuse an old answer (we poll this every second).
     return await request<SearchStatusResponse>(`/api/searches/${searchId}`, { cache: "no-store" });
   } catch (e) {
-    // The API only keeps searches in memory for now: they're gone after 2 hours or an API restart.
+    // 404: no such search, or it's someone else's (the API answers the same for both, on purpose).
     if (e instanceof ApiError && e.status === 404) {
-      throw new ApiError("This search wasn't found. Searches are kept for 2 hours, and are lost if the API restarts.", 404);
+      throw new ApiError("This search wasn't found.", 404);
     }
     throw e;
   }
@@ -250,4 +266,9 @@ export function errorMessage(error: unknown): string {
 // login cookie has run out, or the user logged out in another tab. Pages show their own translated text then.
 export function isNotLoggedIn(error: unknown): boolean {
   return error instanceof ApiError && error.status === 401;
+}
+
+// True if the API said "404: not found", e.g. a search that doesn't exist or belongs to someone else.
+export function isNotFound(error: unknown): boolean {
+  return error instanceof ApiError && error.status === 404;
 }
