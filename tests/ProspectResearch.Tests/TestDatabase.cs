@@ -4,14 +4,16 @@ using Microsoft.Extensions.DependencyInjection;
 using ProspectResearch.Core.Accounts;
 using ProspectResearch.Core.Data;
 
-namespace ProspectResearch.Tests.Accounts;
+// The tests in sub-folders (like ProspectResearch.Tests.Accounts) can use this class without a "using".
+namespace ProspectResearch.Tests;
 
 /// <summary>
 /// A throwaway database for tests that need one: a new SQLite file in Windows' temp folder, with the
 /// same tables (migrations) and the same account rules (AddAccounts) as the real app.
 /// It's deleted again when the test is done, and it never touches the real database.
 /// Usage in a test class: create it in InitializeAsync, dispose it in DisposeAsync, and use NewScope()
-/// to get services like AccountService, UserManager or ProspectDbContext.
+/// to get services like AccountService, UserManager or ProspectDbContext. Classes that take a database
+/// path (like SearchHistory) get DatabasePath.
 /// </summary>
 public sealed class TestDatabase : IAsyncDisposable
 {
@@ -23,6 +25,9 @@ public sealed class TestDatabase : IAsyncDisposable
         _path = path;
         _services = services;
     }
+
+    /// <summary>The test database file, for classes that take a database path, e.g. new SearchHistory(path).</summary>
+    public string DatabasePath => _path;
 
     /// <summary>Creates a new, empty database file with all the app's tables.</summary>
     public static async Task<TestDatabase> CreateAsync()
