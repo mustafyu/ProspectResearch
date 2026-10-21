@@ -5,6 +5,8 @@ using ProspectResearch.Api.Contracts;
 using ProspectResearch.Api.Searches;
 using ProspectResearch.Core.Accounts;
 using ProspectResearch.Core.Export;
+using ProspectResearch.Core.History;
+using ProspectResearch.Core.Models;
 using ProspectResearch.Core.Search;
 
 namespace ProspectResearch.Api.Endpoints;
@@ -12,12 +14,15 @@ namespace ProspectResearch.Api.Endpoints;
 /// <summary>
 /// All the API's addresses ("endpoints") and what each one does:
 ///   GET  /api/municipalities          all municipalities, for the search form
+///   GET  /api/searches                my searches, newest first ("My searches")
 ///   POST /api/searches                start a search (it runs in the background), returns its ID
 ///   GET  /api/searches/{id}           progress, and the results once it's done
 ///   GET  /api/searches/{id}/excel     the results as an Excel file
 ///   GET  /api/searches/{id}/csv       the results as a CSV file
 /// The /api/searches endpoints need a logged-in user (401 otherwise), and each user only sees their own
 /// searches: someone else's search answers 404, exactly like one that doesn't exist.
+/// Every search is saved in the database (SearchHistory). While it runs, its live progress is in memory
+/// (SearchJobStore); once it's done, it's read from the database, also after the API restarts.
 /// </summary>
 public static class ProspectEndpoints
 {
@@ -33,29 +38,25 @@ public static class ProspectEndpoints
 
         // RequireAuthorization: only logged-in users. Without a valid login cookie the answer is 401.
         var searches = api.MapGroup("/searches").RequireAuthorization();
-        searches.MapPost("/", StartSearch);
+        searches.MapGet("/", ListSearchesAsync);
+        searches.MapPost("/", StartSearchAsync);
         // "{id:guid}" means this part of the address is the search ID, and it must look like a Guid.
-        searches.MapGet("/{id:guid}", GetSearch);
-        searches.MapGet("/{id:guid}/excel", DownloadExcel);
-        searches.MapGet("/{id:guid}/csv", DownloadCsv);
+        searches.MapGet("/{id:guid}", GetSearchAsync);
+        searches.MapGet("/{id:guid}/excel", DownloadExcelAsync);
+        searches.MapGet("/{id:guid}/csv", DownloadCsvAsync);
     }
 
     // ASP.NET Core fills in the parameters itself: services it knows (like ProspectSearchService),
     // values from the address (like id) and the JSON body (like StartSearchRequest).
     // IResult is "an HTTP answer": Results.Ok(...) = 200 with JSON, Results.NotFound() = 404, and so on.
+    // ClaimsPrincipal "caller" is whoever is calling, built from the login cookie.
+    // UserManager.GetUserId reads their user ID from it.
 
     private static async Task<IResult> GetMunicipalitiesAsync(ProspectSearchService service, IMemoryCache cache)
     {
         try
         {
-            // The list rarely changes, so keep it in memory for a day instead of asking Brønnøysund every time.
-            var municipalities = await cache.GetOrCreateAsync("municipalities", async entry =>
-            {
-                entry.AbsoluteExpirationRelativeToNow = TimeSpan.FromHours(24);
-                return await service.GetMunicipalitiesAsync();
-            });
-
-            var result = (municipalities ?? new())
+            var result = (await LoadMunicipalitiesAsync(service, cache))
                 .OrderBy(m => m.Name)
                 .Select(m => new MunicipalityDto(m.Number, m.Name));
 
@@ -68,10 +69,33 @@ public static class ProspectEndpoints
         }
     }
 
-    // ClaimsPrincipal "caller" is whoever is calling, built from the login cookie.
-    // UserManager.GetUserId reads their user ID from it. (RequireAuthorization above guarantees someone is logged in.)
-    private static IResult StartSearch(
-        StartSearchRequest request, ClaimsPrincipal caller, UserManager<AppUser> users, SearchJobStore store, SearchQueue queue)
+    private static async Task<IResult> ListSearchesAsync(
+        ClaimsPrincipal caller, UserManager<AppUser> users, SearchHistory history, ProspectSearchService service, IMemoryCache cache)
+    {
+        var searches = await history.ListOwnedAsync(users.GetUserId(caller)!);
+
+        // The list shows municipality names, but searches only store the number. If Brønnøysund is down,
+        // the list still works, just without names (the website shows the number instead).
+        Dictionary<string, string> names;
+        try
+        {
+            names = (await LoadMunicipalitiesAsync(service, cache)).ToDictionary(m => m.Number, m => m.Name);
+        }
+        catch (SearchFailedException)
+        {
+            names = new();
+        }
+
+        return Results.Ok(searches.Select(s => ContractMapper.ToDto(s, names.GetValueOrDefault(s.MunicipalityNumber, ""))));
+    }
+
+    private static async Task<IResult> StartSearchAsync(
+        StartSearchRequest request,
+        ClaimsPrincipal caller,
+        UserManager<AppUser> users,
+        SearchHistory history,
+        SearchJobStore store,
+        SearchQueue queue)
     {
         var options = new SearchOptions
         {
@@ -99,8 +123,11 @@ public static class ProspectEndpoints
             return Results.Problem(detail: ex.Message, statusCode: StatusCodes.Status400BadRequest);
         }
 
-        // The search belongs to whoever started it.
+        // The search belongs to whoever started it. (RequireAuthorization above guarantees someone is logged in.)
         var job = new SearchJob(options, users.GetUserId(caller)!);
+
+        // Save it first, so it's in "My searches" (and survives a restart) from the very start.
+        await history.AddAsync(job.Id, job.OwnerUserId, options);
         store.Add(job);
         queue.Enqueue(job);
 
@@ -108,59 +135,78 @@ public static class ProspectEndpoints
         return Results.Accepted($"/api/searches/{job.Id}", new StartSearchResponse(job.Id));
     }
 
-    private static IResult GetSearch(Guid id, ClaimsPrincipal caller, UserManager<AppUser> users, SearchJobStore store)
+    private static async Task<IResult> GetSearchAsync(
+        Guid id, ClaimsPrincipal caller, UserManager<AppUser> users, SearchJobStore store, SearchHistory history)
     {
-        // Only the caller's own search: someone else's gives 404, like a search that doesn't exist.
-        var job = store.GetOwnedBy(id, users.GetUserId(caller));
-        if (job == null)
+        var userId = users.GetUserId(caller);
+
+        // Still waiting or running: the live job in memory has the latest progress.
+        var job = store.GetOwnedBy(id, userId);
+        if (job != null)
         {
-            return Results.NotFound();
+            return Results.Ok(ContractMapper.ToStatusResponse(job));
         }
 
-        var progress = new ProgressDto(job.Progress.Step, job.Progress.Stage, job.Progress.Done, job.Progress.Total);
-        var result = job.Result == null ? null : ContractMapper.ToDto(job.Result);
-
-        // ToString() gives "Completed"; ToLowerInvariant() makes it "completed" for the JSON.
-        var response = new SearchStatusResponse(job.Id, job.Status.ToString().ToLowerInvariant(), progress, job.Error, result);
-        return Results.Ok(response);
+        // Finished (or cut off by a restart): read it from the database. Only the caller's own search,
+        // so someone else's gives 404, like a search that doesn't exist.
+        var saved = await history.GetOwnedAsync(id, userId);
+        return saved == null ? Results.NotFound() : Results.Ok(ContractMapper.ToStatusResponse(saved));
     }
 
-    private static IResult DownloadExcel(Guid id, ClaimsPrincipal caller, UserManager<AppUser> users, SearchJobStore store)
+    private static async Task<IResult> DownloadExcelAsync(
+        Guid id, ClaimsPrincipal caller, UserManager<AppUser> users, SearchHistory history)
     {
-        var job = store.GetOwnedBy(id, users.GetUserId(caller));
-        if (job?.Result == null)
+        // Downloads are made from the saved result, so they work as long as the search is saved.
+        var saved = await history.GetOwnedAsync(id, users.GetUserId(caller));
+        var result = saved?.ReadResult();
+        if (saved == null || result == null)
         {
-            return Results.NotFound();
+            return Results.NotFound(); // not theirs, doesn't exist, or not finished yet
         }
 
         // Build the file in memory, then send it. "Position = 0" rewinds to the start before sending.
         var stream = new MemoryStream();
-        ExcelExporter.Export(job.Result.Prospects, stream);
+        ExcelExporter.Export(result.Prospects, stream);
         stream.Position = 0;
 
         // The content type tells the browser what kind of file it is.
         const string excelType = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
-        return Results.File(stream, excelType, FileName(job, "xlsx"));
+        return Results.File(stream, excelType, FileName(saved, "xlsx"));
     }
 
-    private static IResult DownloadCsv(Guid id, ClaimsPrincipal caller, UserManager<AppUser> users, SearchJobStore store)
+    private static async Task<IResult> DownloadCsvAsync(
+        Guid id, ClaimsPrincipal caller, UserManager<AppUser> users, SearchHistory history)
     {
-        var job = store.GetOwnedBy(id, users.GetUserId(caller));
-        if (job?.Result == null)
+        var saved = await history.GetOwnedAsync(id, users.GetUserId(caller));
+        var result = saved?.ReadResult();
+        if (saved == null || result == null)
         {
             return Results.NotFound();
         }
 
         var stream = new MemoryStream();
-        CsvExporter.Export(job.Result.Prospects, stream);
+        CsvExporter.Export(result.Prospects, stream);
         stream.Position = 0;
 
-        return Results.File(stream, "text/csv; charset=utf-8", FileName(job, "csv"));
+        return Results.File(stream, "text/csv; charset=utf-8", FileName(saved, "csv"));
     }
 
-    // E.g. "prospects-0301-2026-10-08-1430.xlsx": municipality number and when the search was started.
-    private static string FileName(SearchJob job, string extension)
+    // The municipality list rarely changes, so keep it in memory for a day instead of asking
+    // Brønnøysund every time. Throws SearchFailedException if Brønnøysund can't be reached.
+    private static async Task<List<Municipality>> LoadMunicipalitiesAsync(ProspectSearchService service, IMemoryCache cache)
     {
-        return $"prospects-{job.Options.MunicipalityNumber}-{job.CreatedAt:yyyy-MM-dd-HHmm}.{extension}";
+        var municipalities = await cache.GetOrCreateAsync("municipalities", async entry =>
+        {
+            entry.AbsoluteExpirationRelativeToNow = TimeSpan.FromHours(24);
+            return await service.GetMunicipalitiesAsync();
+        });
+
+        return municipalities ?? new();
+    }
+
+    // E.g. "prospects-0301-2026-10-08-1430.xlsx": municipality number and when the search was started (UTC).
+    private static string FileName(SavedSearch search, string extension)
+    {
+        return $"prospects-{search.MunicipalityNumber}-{search.CreatedAt:yyyy-MM-dd-HHmm}.{extension}";
     }
 }
