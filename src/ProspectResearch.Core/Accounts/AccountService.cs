@@ -5,10 +5,9 @@ using ProspectResearch.Core.Data;
 namespace ProspectResearch.Core.Accounts;
 
 /// <summary>
-/// The rules for creating a normal user account: sign-up is invite-only, so every new account
-/// uses up one valid invite code.
-/// Logging in and the login cookie are web-specific, so the web API handles those itself;
-/// this class only decides who may create an account.
+/// The rules for creating and deleting a normal user account: sign-up is invite-only, so every new
+/// account uses up one valid invite code; deleting an account removes everything about the user.
+/// Logging in and the login cookie are web-specific, so the web API handles those itself.
 /// </summary>
 public class AccountService
 {
@@ -67,6 +66,34 @@ public class AccountService
         await transaction.CommitAsync();
 
         return RegisterResult.Success(user);
+    }
+
+    /// <summary>
+    /// Deletes a user's account for good (GDPR). With the user, the database also deletes all their saved
+    /// searches by itself (the "cascade" set up in ProspectDbContext). The invite code they used stays
+    /// "used", so nobody can use it again, but it no longer points to them.
+    /// Returns Identity's error codes if it failed (then nothing was deleted), or an empty list if it worked.
+    /// </summary>
+    public async Task<List<string>> DeleteAccountAsync(AppUser user)
+    {
+        // All or nothing: if deleting the user fails, the invite change is undone too.
+        await using var transaction = await _db.Database.BeginTransactionAsync();
+
+        var invites = await _db.InviteCodes.Where(i => i.UsedByUserId == user.Id).ToListAsync();
+        foreach (var invite in invites)
+        {
+            invite.UsedByUserId = null;
+        }
+        await _db.SaveChangesAsync();
+
+        var deleted = await _users.DeleteAsync(user);
+        if (!deleted.Succeeded)
+        {
+            return deleted.Errors.Select(e => e.Code).ToList(); // returning without CommitAsync undoes it all
+        }
+
+        await transaction.CommitAsync();
+        return new List<string>();
     }
 
     /// <summary>
