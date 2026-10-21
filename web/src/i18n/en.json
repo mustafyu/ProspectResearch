@@ -42,6 +42,8 @@
       "failedTitle": "The search didn't work",
       "loggedOutTitle": "You're not logged in",
       "loggedOut": "Log in again to see this search.",
+      "notFoundTitle": "Search not found",
+      "notFound": "This search doesn't exist, or it belongs to another user.",
       "noMatches": "No companies matched. Try another municipality or a lower minimum number of employees.",
       "companies": "Companies",
       "contactPerson": "Contact person",
@@ -107,6 +109,7 @@
     "login": "Log in",
     "signup": "Sign up",
     "logout": "Log out",
+    "mySearches": "My searches",
     "language": "Language"
   },
   "auth": {
@@ -151,6 +154,28 @@
         "tooManyAttempts": "Too many attempts. Wait a minute and try again.",
         "generic": "The account couldn't be created. Check the fields and try again."
       }
+    }
+  },
+  "searches": {
+    "title": "My searches",
+    "subtitle": "Your searches, newest first. Opening an old search is free: the result is saved.",
+    "newSearch": "New search",
+    "loading": "Loading your searches…",
+    "loadError": "Couldn't load your searches: {error}",
+    "loggedOut": "You're no longer logged in. Log in again to see your searches.",
+    "empty": "You don't have any searches yet.",
+    "startSearch": "Start a search",
+    "date": "Date",
+    "municipality": "Municipality",
+    "product": "What you sell",
+    "withoutAi": "Without AI",
+    "status": "Status",
+    "companies": "Companies",
+    "statuses": {
+      "queued": "Waiting",
+      "running": "Running",
+      "completed": "Done",
+      "failed": "Failed"
     }
   },
   "footer": {
@@ -203,7 +228,7 @@
       },
       {
         "heading": "What we store about you as a user",
-        "text": "Once you have an account: your name, email address and password (stored encrypted), and the searches you run, so you can see them again and we can keep track of usage and costs."
+        "text": "Once you have an account: your name, email address and password (stored encrypted), and the searches you run, so you can see them again and we can keep track of usage and costs. Your searches and their results are kept until you delete your account."
       },
       {
         "heading": "Company data we show",

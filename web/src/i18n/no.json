@@ -42,6 +42,8 @@
       "failedTitle": "Søket fungerte ikke",
       "loggedOutTitle": "Du er ikke logget inn",
       "loggedOut": "Logg inn igjen for å se dette søket.",
+      "notFoundTitle": "Fant ikke søket",
+      "notFound": "Søket finnes ikke, eller det tilhører en annen bruker.",
       "noMatches": "Ingen firmaer passet. Prøv en annen kommune eller et lavere minimum antall ansatte.",
       "companies": "Firmaer",
       "contactPerson": "Kontaktperson",
@@ -107,6 +109,7 @@
     "login": "Logg inn",
     "signup": "Registrer deg",
     "logout": "Logg ut",
+    "mySearches": "Mine søk",
     "language": "Språk"
   },
   "auth": {
@@ -151,6 +154,28 @@
         "tooManyAttempts": "For mange forsøk. Vent et minutt og prøv igjen.",
         "generic": "Kontoen kunne ikke lages. Sjekk feltene og prøv igjen."
       }
+    }
+  },
+  "searches": {
+    "title": "Mine søk",
+    "subtitle": "Søkene dine, nyeste først. Å åpne et gammelt søk er gratis: resultatet er lagret.",
+    "newSearch": "Nytt søk",
+    "loading": "Henter søkene…",
+    "loadError": "Klarte ikke å hente søkene: {error}",
+    "loggedOut": "Du er ikke logget inn lenger. Logg inn igjen for å se søkene dine.",
+    "empty": "Du har ingen søk ennå.",
+    "startSearch": "Start et søk",
+    "date": "Dato",
+    "municipality": "Kommune",
+    "product": "Hva du selger",
+    "withoutAi": "Uten AI",
+    "status": "Status",
+    "companies": "Firmaer",
+    "statuses": {
+      "queued": "Venter",
+      "running": "Pågår",
+      "completed": "Ferdig",
+      "failed": "Feilet"
     }
   },
   "footer": {
@@ -203,7 +228,7 @@
       },
       {
         "heading": "Hva vi lagrer om deg som bruker",
-        "text": "Når du får en konto: navn, e-postadresse og passord (lagret kryptert), og søkene du gjør, slik at du kan se dem igjen og vi kan følge med på bruk og kostnader."
+        "text": "Når du får en konto: navn, e-postadresse og passord (lagret kryptert), og søkene du gjør, slik at du kan se dem igjen og vi kan følge med på bruk og kostnader. Søkene og resultatene deres lagres til du sletter kontoen din."
       },
       {
         "heading": "Firmadata vi viser",
