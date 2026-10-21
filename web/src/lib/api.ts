@@ -230,6 +230,18 @@ export function startSearch(body: StartSearchRequest): Promise<{ searchId: strin
   });
 }
 
+// How many AI searches the user has used this month. Mirrors UsageDto in ApiContracts.cs.
+export type Usage = {
+  aiSearchesUsed: number;
+  aiSearchLimit: number | null; // null = no limit (admins)
+  resetsAt: string; // UTC time when the count starts again (midnight on the 1st, Norwegian time)
+};
+
+/** The user's AI searches this month and their limit. */
+export function getUsage(): Promise<Usage> {
+  return request<Usage>("/api/searches/usage", { cache: "no-store" });
+}
+
 /** The user's own searches, newest first (the API sends at most 100). */
 export function listSearches(): Promise<SearchSummary[]> {
   return request<SearchSummary[]>("/api/searches", { cache: "no-store" });
@@ -266,6 +278,11 @@ export function errorMessage(error: unknown): string {
 // login cookie has run out, or the user logged out in another tab. Pages show their own translated text then.
 export function isNotLoggedIn(error: unknown): boolean {
   return error instanceof ApiError && error.status === 401;
+}
+
+// True if the API refused to start a search with AI because this month's AI searches are used up.
+export function isAiLimitReached(error: unknown): boolean {
+  return error instanceof ApiError && error.codes.includes("monthlyLimitReached");
 }
 
 // True if the API said "404: not found", e.g. a search that doesn't exist or belongs to someone else.
