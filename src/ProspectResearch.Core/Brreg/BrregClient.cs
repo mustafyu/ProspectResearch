@@ -30,10 +30,11 @@ public class BrregClient
     /// <param name="industryCodes">Industry code prefixes, e.g. "41". Brønnøysund matches every code
     /// that starts with them, so "43" also finds "43.320".</param>
     /// <param name="minEmployees">Skip companies smaller than this.</param>
+    /// <param name="maxEmployees">Skip companies bigger than this. Null = no upper limit.</param>
     /// <param name="maxResults">How many companies to return at most (Brønnøysund allows up to 10,000).
     /// They come largest first (most employees), so a limit keeps the biggest ones.</param>
     public async Task<List<Company>> SearchCompaniesAsync(
-        string municipalityNumber, List<string> industryCodes, int minEmployees, int maxResults)
+        string municipalityNumber, List<string> industryCodes, int minEmployees, int? maxEmployees, int maxResults)
     {
         // Brønnøysund wants the codes as one comma-separated text: "41,42,43".
         var codes = string.Join(",", industryCodes.Select(Uri.EscapeDataString));
@@ -42,6 +43,8 @@ public class BrregClient
             + $"?naeringskode={codes}"
             + $"&kommunenummer={Uri.EscapeDataString(municipalityNumber)}"
             + $"&fraAntallAnsatte={minEmployees}"
+            // Only add an upper limit if there is one ("" adds nothing to the address).
+            + (maxEmployees != null ? $"&tilAntallAnsatte={maxEmployees}" : "")
             // Skip companies that are bankrupt (konkurs) or being shut down (avvikling).
             // They can't buy anything, so they should never be on a prospect list.
             + "&konkurs=false"

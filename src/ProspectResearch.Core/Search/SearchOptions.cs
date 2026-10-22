@@ -11,12 +11,17 @@ public class SearchOptions
     // 4-digit municipality number, e.g. "0301" for Oslo. Required: there's no default.
     public string MunicipalityNumber { get; set; } = "";
 
-    // Industry code prefixes to include. The default is all of construction:
-    // 41 = buildings, 42 = civil engineering, 43 = specialised trades.
-    public List<string> IndustryCodes { get; set; } = new() { "41", "42", "43" };
+    // Industry code prefixes to include. The default is contractors ("entreprenører"), the companies that run
+    // building projects: 41 = buildings, 42 = civil engineering (roads, tunnels, bridges).
+    // 43 (specialised trades: electricians, plumbers, painters...) is left out on purpose; pass it to include it.
+    public List<string> IndustryCodes { get; set; } = new() { "41", "42" };
 
     // Skip companies with fewer employees than this.
     public int MinEmployees { get; set; } = 10;
+
+    // Skip companies with more employees than this. Null = no upper limit.
+    // Useful to leave out the giants (thousands of employees), which rarely buy software from a salesperson.
+    public int? MaxEmployees { get; set; }
 
     // What the user sells, in their own words, e.g. "project-management software for contractors".
     // Used by the AI ranking step. If it's empty, that step is skipped (and costs nothing).

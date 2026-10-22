@@ -95,7 +95,11 @@ public class ProspectSearchService
         try
         {
             candidates = await _brreg.SearchCompaniesAsync(
-                options.MunicipalityNumber, options.IndustryCodes, options.MinEmployees, ProspectSelector.MaxCandidates);
+                options.MunicipalityNumber,
+                options.IndustryCodes,
+                options.MinEmployees,
+                options.MaxEmployees,
+                ProspectSelector.MaxCandidates);
         }
         catch (Exception ex) when (IsLookupProblem(ex))
         {
@@ -360,9 +364,21 @@ public class ProspectSearchService
             throw new ArgumentException("Choose at least one industry code.");
         }
 
+        // Codes are digits with an optional dot, e.g. "41" or "43.2". Anything else can't be an industry code.
+        if (options.IndustryCodes.Any(code => code == "" || !code.All(c => char.IsDigit(c) || c == '.')))
+        {
+            throw new ArgumentException("Industry codes must look like \"41\" or \"43.2\".");
+        }
+
         if (options.MinEmployees < 0)
         {
             throw new ArgumentException("Minimum employees can't be negative.");
+        }
+
+        if (options.MaxEmployees < options.MinEmployees)
+        {
+            // Also catches a negative maximum. (A null maximum means "no limit", and compares as false.)
+            throw new ArgumentException("Maximum employees can't be lower than minimum employees.");
         }
 
         if (options.MaxResults < 1 || options.MaxResults > MaxResultsLimit)
