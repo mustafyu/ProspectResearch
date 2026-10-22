@@ -12,8 +12,10 @@ import type { SearchTexts } from "@/i18n/dictionaries";
 import { fill } from "@/i18n/fill";
 import { errorMessage, getMunicipalities, type Municipality, type StartSearchRequest } from "@/lib/api";
 
-// Same limits as the API (ProspectSearchService.MaxResultsLimit), so the form can't send what the API rejects.
+// Same limits as the API (ProspectSearchService.MaxResultsLimit and MaxProductDescriptionLength),
+// so the form can't send what the API rejects.
 const MAX_RESULTS_LIMIT = 100;
+const MAX_PRODUCT_LENGTH = 500;
 const OSLO = "0301";
 
 // What the form collects: everything in a search request except the language, which the page adds.
@@ -130,15 +132,22 @@ export function SearchForm({ onSearch, isRunning, text }: Props) {
 
       <div className="grid gap-2">
         <Label htmlFor="product">{text.product}</Label>
+        {/* maxLength: the browser stops typing (and pasting) at the limit. */}
         <Textarea
           id="product"
           placeholder={text.productPlaceholder}
           value={productDescription}
           onChange={(e) => setProductDescription(e.target.value)}
           disabled={isRunning}
+          maxLength={MAX_PRODUCT_LENGTH}
           rows={2}
         />
-        <p className="text-xs text-muted-foreground">{text.productHelp}</p>
+        <div className="flex justify-between gap-4 text-xs text-muted-foreground">
+          <p>{text.productHelp}</p>
+          <p className="shrink-0 tabular-nums">
+            {fill(text.productCount, { count: productDescription.length, max: MAX_PRODUCT_LENGTH })}
+          </p>
+        </div>
       </div>
 
       {formError && (

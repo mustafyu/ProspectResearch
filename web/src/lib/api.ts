@@ -312,6 +312,11 @@ export function isAiLimitReached(error: unknown): boolean {
   return error instanceof ApiError && error.codes.includes("monthlyLimitReached");
 }
 
+// True if the API refused to start a search because the user already has too many waiting or running.
+export function isTooManyActiveSearches(error: unknown): boolean {
+  return error instanceof ApiError && error.codes.includes("tooManyActiveSearches");
+}
+
 // True if the API said "404: not found", e.g. a search that doesn't exist or belongs to someone else.
 export function isNotFound(error: unknown): boolean {
   return error instanceof ApiError && error.status === 404;
