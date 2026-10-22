@@ -31,6 +31,10 @@ export function SiteHeader({ lang, dict }: Props) {
           <Link href={`/${lang}/contact`} className={linkClass}>
             {dict.nav.contact}
           </Link>
+          {/* What the free test version is (see app/[lang]/beta/page.tsx). */}
+          <Link href={`/${lang}/beta`} className={linkClass}>
+            {dict.beta.badge}
+          </Link>
         </nav>
 
         <div className="ml-auto flex items-center gap-3">
