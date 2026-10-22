@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { useLayoutEffect, useState, type FormEvent } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useSession } from "@/components/session-provider";
@@ -25,6 +25,18 @@ export function LoginForm({ lang, text }: Props) {
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
+
+  // Next.js keeps this page alive (hidden) when you navigate away, and shows it again with all its state
+  // (see web/CLAUDE.md). So empty the form just before it's hidden: otherwise, after logging out, the login
+  // page would still show "Logging in…" with a locked button, and the last email and password filled in.
+  useLayoutEffect(() => {
+    return () => {
+      setEmail("");
+      setPassword("");
+      setError(null);
+      setIsSubmitting(false);
+    };
+  }, []);
 
   async function handleSubmit(event: FormEvent) {
     event.preventDefault(); // stop the browser from reloading the page

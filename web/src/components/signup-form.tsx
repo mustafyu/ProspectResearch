@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type FormEvent, type ReactNode } from "react";
+import { useLayoutEffect, useState, type FormEvent, type ReactNode } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useSession } from "@/components/session-provider";
@@ -12,8 +12,10 @@ import type { SignupTexts } from "@/i18n/dictionaries";
 import type { Locale } from "@/i18n/locales";
 import { ApiError, errorMessage, register } from "@/lib/api";
 
-// Same minimum as the API's password rule (AccountsSetup.cs in Core), so we can warn before sending.
+// Same rules as the API (AccountsSetup.cs and AccountService.cs in Core), so we can warn before sending.
 const MIN_PASSWORD_LENGTH = 10;
+const MAX_NAME_LENGTH = 100;
+const MAX_EMAIL_LENGTH = 256;
 
 type Props = {
   lang: Locale;
@@ -36,6 +38,21 @@ export function SignupForm({ lang, text, initialCode }: Props) {
   const [confirmPassword, setConfirmPassword] = useState("");
   const [errors, setErrors] = useState<string[]>([]);
   const [isSubmitting, setIsSubmitting] = useState(false);
+
+  // Next.js keeps this page alive (hidden) when you navigate away, and shows it again with all its state
+  // (see web/CLAUDE.md). So empty the form just before it's hidden: no locked "Creating account…" button,
+  // and no passwords left behind for the next person on the same computer.
+  useLayoutEffect(() => {
+    return () => {
+      setInviteCode(initialCode);
+      setName("");
+      setEmail("");
+      setPassword("");
+      setConfirmPassword("");
+      setErrors([]);
+      setIsSubmitting(false);
+    };
+  }, [initialCode]);
 
   async function handleSubmit(event: FormEvent) {
     event.preventDefault(); // stop the browser from reloading the page
@@ -89,7 +106,15 @@ export function SignupForm({ lang, text, initialCode }: Props) {
       </Field>
 
       <Field id="name" label={text.name}>
-        <Input id="name" required autoComplete="name" value={name} onChange={(e) => setName(e.target.value)} disabled={isSubmitting} />
+        <Input
+          id="name"
+          required
+          maxLength={MAX_NAME_LENGTH}
+          autoComplete="name"
+          value={name}
+          onChange={(e) => setName(e.target.value)}
+          disabled={isSubmitting}
+        />
       </Field>
 
       <Field id="email" label={text.email}>
@@ -97,6 +122,7 @@ export function SignupForm({ lang, text, initialCode }: Props) {
           id="email"
           type="email"
           required
+          maxLength={MAX_EMAIL_LENGTH}
           autoComplete="email"
           value={email}
           onChange={(e) => setEmail(e.target.value)}
@@ -162,6 +188,8 @@ const messageForCode: Record<string, keyof SignupTexts["errors"]> = {
   inviteUsed: "inviteUsed",
   inviteExpired: "inviteExpired",
   nameRequired: "nameRequired",
+  nameTooLong: "nameTooLong",
+  emailTooLong: "emailTooLong",
   PasswordTooShort: "passwordTooShort",
   InvalidEmail: "invalidEmail",
   InvalidUserName: "invalidEmail",

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { useLayoutEffect, useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import { useSession } from "@/components/session-provider";
 import { Alert, AlertDescription } from "@/components/ui/alert";
@@ -23,6 +23,16 @@ export function DeleteAccountForm({ lang, text }: Props) {
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
+
+  // Next.js keeps this page alive (hidden) when you navigate away, and shows it again with all its state
+  // (see web/CLAUDE.md). So empty the form just before it's hidden: no password or old messages left behind.
+  useLayoutEffect(() => {
+    return () => {
+      setPassword("");
+      setError(null);
+      setIsSubmitting(false);
+    };
+  }, []);
 
   async function handleSubmit(event: FormEvent) {
     event.preventDefault(); // stop the browser from reloading the page

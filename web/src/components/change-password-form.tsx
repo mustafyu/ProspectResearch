@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { useLayoutEffect, useState, type FormEvent } from "react";
 import { useSession } from "@/components/session-provider";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
@@ -26,6 +26,19 @@ export function ChangePasswordForm({ text }: Props) {
   const [error, setError] = useState<string | null>(null);
   const [isDone, setIsDone] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
+
+  // Next.js keeps this page alive (hidden) when you navigate away, and shows it again with all its state
+  // (see web/CLAUDE.md). So empty the form just before it's hidden: no passwords or old messages left behind.
+  useLayoutEffect(() => {
+    return () => {
+      setCurrentPassword("");
+      setNewPassword("");
+      setRepeatPassword("");
+      setError(null);
+      setIsDone(false);
+      setIsSubmitting(false);
+    };
+  }, []);
 
   async function handleSubmit(event: FormEvent) {
     event.preventDefault(); // stop the browser from reloading the page
