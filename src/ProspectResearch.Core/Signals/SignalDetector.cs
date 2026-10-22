@@ -25,6 +25,24 @@ public static class SignalDetector
         return signals;
     }
 
+    /// <summary>
+    /// The signals we can find before looking up contact info: size, industry, age and (if they're filled in)
+    /// the accounts. Used to pick which companies are worth the slow contact lookups (see ProspectSelector).
+    /// The contact rules are left out on purpose: before the lookup, every company would just lose points
+    /// for "no contact person", which says nothing about the company.
+    /// </summary>
+    public static List<Signal> DetectWithoutContactInfo(Company company)
+    {
+        var signals = new List<Signal>();
+
+        AddSizeSignal(company, signals);
+        AddIndustrySignal(company, signals);
+        AddAgeSignal(company, signals);
+        AddAccountsSignals(company, signals);
+
+        return signals;
+    }
+
     // More employees usually means more projects and people to coordinate,
     // so a bigger need for project-management software.
     private static void AddSizeSignal(Company company, List<Signal> signals)

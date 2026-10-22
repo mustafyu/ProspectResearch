@@ -134,6 +134,18 @@ public class SignalDetectorTests
     }
 
     [Fact]
+    public void DetectWithoutContactInfo_LeavesOutTheContactRules()
+    {
+        // An unknown company gets "no contact person" and "no website" from Detect, but nothing here:
+        // before the contact lookup, those would say nothing about the company.
+        Assert.Empty(SignalDetector.DetectWithoutContactInfo(new Company()));
+
+        // The other rules still count: size, industry, age and accounts.
+        var company = new Company { EmployeeCount = 80, IndustryCode = "41.000", AccountsYear = 2025, Revenue = 150_000_000 };
+        Assert.Equal(3 + 2 + 2, SignalDetector.DetectWithoutContactInfo(company).Sum(s => s.Points));
+    }
+
+    [Fact]
     public void Detect_GreatProspect_AddsUpAllThePoints()
     {
         var company = new Company
