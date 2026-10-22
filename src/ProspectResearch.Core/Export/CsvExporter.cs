@@ -82,9 +82,10 @@ public static class CsvExporter
     // Makes one value safe to put in a CSV cell.
     private static string Escape(string value)
     {
-        // A value starting with "=", "+" or "@" could be run as a formula when the file is opened
-        // in Excel ("CSV injection"). An apostrophe in front makes Excel treat it as plain text.
-        if (value.StartsWith('=') || value.StartsWith('+') || value.StartsWith('@'))
+        // A value starting with "=", "+", "-", "@", a tab or a line break could be run as a formula when the
+        // file is opened in Excel ("CSV injection"). An apostrophe in front makes Excel treat it as plain text.
+        // Plain numbers are left alone, so a loss like "-2000000" stays a number.
+        if (value.Length > 0 && "=+-@\t\r".Contains(value[0]) && !IsPlainNumber(value))
         {
             value = "'" + value;
         }
@@ -97,5 +98,11 @@ public static class CsvExporter
         }
 
         return value;
+    }
+
+    // True for numbers like "-2000000" or "-14", the way BuildRow writes them (no spaces, "." as decimal mark).
+    private static bool IsPlainNumber(string value)
+    {
+        return decimal.TryParse(value, NumberStyles.AllowLeadingSign | NumberStyles.AllowDecimalPoint, CultureInfo.InvariantCulture, out _);
     }
 }
