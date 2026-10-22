@@ -60,7 +60,7 @@
       "warningsTitle": "Some things didn't work"
     },
     "table": {
-      "filterPlaceholder": "Filter by company, place, address, industry, contact or website…",
+      "filterPlaceholder": "Search by company name…",
       "hideWeakFits": "Hide weak fits",
       "onlyWithEmail": "Only with email",
       "onlyWithWebsite": "Only with website",

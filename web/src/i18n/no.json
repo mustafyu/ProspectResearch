@@ -60,7 +60,7 @@
       "warningsTitle": "Noe fungerte ikke helt"
     },
     "table": {
-      "filterPlaceholder": "Filtrer på firma, sted, adresse, bransje, kontakt eller nettside…",
+      "filterPlaceholder": "Søk etter firmanavn…",
       "hideWeakFits": "Skjul svake treff",
       "onlyWithEmail": "Bare med e-post",
       "onlyWithWebsite": "Bare med nettside",
