@@ -226,7 +226,34 @@
   },
   "footer": {
     "privacy": "Personvern",
-    "contact": "Kontakt"
+    "contact": "Kontakt",
+    "beta": "Om testversjonen"
+  },
+  "beta": {
+    "badge": "Beta",
+    "title": "Gratis testversjon",
+    "intro": "Prospect Research er i en tidlig versjon. Vi tester den nå sammen med noen få inviterte selgere, og bruker tilbakemeldingene deres til å gjøre den bedre.",
+    "sections": [
+      {
+        "heading": "Hva det koster",
+        "text": "Ingenting i testperioden. Du legger ikke inn betalingskort, og ingenting trekkes automatisk."
+      },
+      {
+        "heading": "Hva som er med",
+        "text": "Søk i alle kommuner, med resultater du kan sortere, filtrere og laste ned som Excel eller CSV. Opptil 100 AI-søk i måneden. Søk uten AI er ubegrenset."
+      },
+      {
+        "heading": "Hva du kan forvente",
+        "text": "Dataene er ekte, fra offentlige registre og firmaenes egne nettsider. Men tjenesten er ny: ting kan endre seg, og det kan være feil. Sjekk viktige opplysninger før du bruker dem."
+      },
+      {
+        "heading": "Etter testperioden",
+        "text": "Vi kommer til å innføre abonnementer. Du får beskjed i god tid før noe endres, og ingenting koster penger uten at du selv velger det."
+      }
+    ],
+    "feedbackTitle": "Gi tilbakemelding",
+    "feedbackText": "Hva er bra, hva mangler, og hva er feil? Alt hjelper. Send en e-post til",
+    "feedbackSubject": "Tilbakemelding på Prospect Research"
   },
   "landing": {
     "title": "Finn byggefirmaene det er verdt å ringe",
@@ -234,6 +261,8 @@
     "cta": "Start et søk",
     "login": "Logg inn",
     "requestAccess": "Be om tilgang",
+    "betaNote": "Gratis testversjon.",
+    "betaLink": "Les mer",
     "stepsTitle": "Slik fungerer det",
     "steps": [
       {

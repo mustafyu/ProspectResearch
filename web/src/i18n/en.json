@@ -226,7 +226,34 @@
   },
   "footer": {
     "privacy": "Privacy",
-    "contact": "Contact"
+    "contact": "Contact",
+    "beta": "About the test version"
+  },
+  "beta": {
+    "badge": "Beta",
+    "title": "Free test version",
+    "intro": "Prospect Research is an early version. We're testing it now with a few invited salespeople, and use their feedback to make it better.",
+    "sections": [
+      {
+        "heading": "What it costs",
+        "text": "Nothing during the test period. You don't enter a payment card, and nothing is charged automatically."
+      },
+      {
+        "heading": "What's included",
+        "text": "Searches in every municipality, with results you can sort, filter and download as Excel or CSV. Up to 100 AI searches a month. Searches without AI are unlimited."
+      },
+      {
+        "heading": "What to expect",
+        "text": "The data is real, from public registers and the companies' own websites. But the service is new: things may change, and there may be mistakes. Check important details before you rely on them."
+      },
+      {
+        "heading": "After the test period",
+        "text": "We'll introduce subscriptions. You'll be told well before anything changes, and nothing costs money unless you choose it yourself."
+      }
+    ],
+    "feedbackTitle": "Give feedback",
+    "feedbackText": "What's good, what's missing, and what's wrong? Everything helps. Send an email to",
+    "feedbackSubject": "Feedback on Prospect Research"
   },
   "landing": {
     "title": "Find the construction companies worth calling",
@@ -234,6 +261,8 @@
     "cta": "Start a search",
     "login": "Log in",
     "requestAccess": "Request access",
+    "betaNote": "Free test version.",
+    "betaLink": "Read more",
     "stepsTitle": "How it works",
     "steps": [
       {
