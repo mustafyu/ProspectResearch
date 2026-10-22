@@ -27,7 +27,9 @@
       "loggedOut": "You're no longer logged in. Log in again to start a search.",
       "aiRemaining": "{left} of {limit} AI searches left this month.",
       "aiNoneLeft": "You've used all {limit} AI searches this month. You can still search without AI: leave \"What are you selling?\" empty. New AI searches from {date}.",
-      "aiLimitReached": "You've used all your AI searches this month. Leave \"What are you selling?\" empty to search without AI."
+      "aiLimitReached": "You've used all your AI searches this month. Leave \"What are you selling?\" empty to search without AI.",
+      "productCount": "{count} / {max} characters",
+      "tooManyActive": "You already have two searches waiting or running. Wait for one of them to finish, and try again."
     },
     "progress": {
       "queued": "Waiting for another search to finish",
@@ -37,10 +39,11 @@
         "contactInfo": "Looking up contact info",
         "accounts": "Looking up accounts",
         "saving": "Saving",
-        "aiRanking": "AI is ranking the best prospects",
+        "aiRanking": "AI is ranking the best prospects (usually takes 10–30 seconds)",
         "done": "Done"
       },
-      "note": "The first search in an area takes a minute or two: we visit company websites to find contact details. Repeat searches are much faster."
+      "note": "The first search in an area takes a minute or two: we visit company websites to find contact details. Repeat searches are much faster.",
+      "elapsed": "{seconds} s"
     },
     "results": {
       "title": "Search results",
@@ -158,6 +161,8 @@
         "inviteUsed": "This invite code has already been used.",
         "inviteExpired": "This invite code has expired. Ask for a new one.",
         "nameRequired": "Enter your name.",
+        "nameTooLong": "The name can have at most 100 characters.",
+        "emailTooLong": "The email address is too long.",
         "passwordTooShort": "The password must be at least 10 characters.",
         "passwordsDontMatch": "The passwords don't match.",
         "invalidEmail": "The email address isn't valid.",

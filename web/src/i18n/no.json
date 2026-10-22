@@ -27,7 +27,9 @@
       "loggedOut": "Du er ikke logget inn lenger. Logg inn igjen for å starte et søk.",
       "aiRemaining": "{left} av {limit} AI-søk igjen denne måneden.",
       "aiNoneLeft": "Du har brukt alle {limit} AI-søkene denne måneden. Du kan fortsatt søke uten AI: la «Hva selger du?» stå tomt. Nye AI-søk fra {date}.",
-      "aiLimitReached": "Du har brukt alle AI-søkene denne måneden. La «Hva selger du?» stå tomt for å søke uten AI."
+      "aiLimitReached": "Du har brukt alle AI-søkene denne måneden. La «Hva selger du?» stå tomt for å søke uten AI.",
+      "productCount": "{count} / {max} tegn",
+      "tooManyActive": "Du har allerede to søk som venter eller pågår. Vent til ett av dem er ferdig, og prøv igjen."
     },
     "progress": {
       "queued": "Venter på at et annet søk blir ferdig",
@@ -37,10 +39,11 @@
         "contactInfo": "Finner kontaktinfo",
         "accounts": "Henter regnskap",
         "saving": "Lagrer",
-        "aiRanking": "AI rangerer de beste kandidatene",
+        "aiRanking": "AI rangerer de beste kandidatene (tar vanligvis 10–30 sekunder)",
         "done": "Ferdig"
       },
-      "note": "Første søk i et område tar et minutt eller to: vi besøker firmaenes nettsider for å finne kontaktinfo. Senere søk går mye raskere."
+      "note": "Første søk i et område tar et minutt eller to: vi besøker firmaenes nettsider for å finne kontaktinfo. Senere søk går mye raskere.",
+      "elapsed": "{seconds} sek"
     },
     "results": {
       "title": "Søkeresultat",
@@ -158,6 +161,8 @@
         "inviteUsed": "Denne invitasjonskoden er allerede brukt.",
         "inviteExpired": "Denne invitasjonskoden har gått ut. Be om en ny.",
         "nameRequired": "Skriv inn navnet ditt.",
+        "nameTooLong": "Navnet kan ha høyst 100 tegn.",
+        "emailTooLong": "E-postadressen er for lang.",
         "passwordTooShort": "Passordet må ha minst 10 tegn.",
         "passwordsDontMatch": "Passordene er ikke like.",
         "invalidEmail": "E-postadressen er ikke gyldig.",
