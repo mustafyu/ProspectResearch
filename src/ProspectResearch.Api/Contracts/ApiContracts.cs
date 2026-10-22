@@ -10,10 +10,13 @@ namespace ProspectResearch.Api.Contracts;
 // In JSON, the names become camelCase automatically: { "number": "0301", "name": "OSLO" }.
 
 /// <summary>What the website sends to start a search. Only the municipality is required.
+/// MaxEmployees null = no upper limit. IndustryCodes null or empty = contractors (41 + 42, see SearchOptions);
+/// the website doesn't send it.
 /// Language ("no" or "en") is the language the AI writes its reasons in.</summary>
 public record StartSearchRequest(
     string MunicipalityNumber,
     int MinEmployees = 10,
+    int? MaxEmployees = null,
     int MaxResults = 20,
     string ProductDescription = "",
     List<string>? IndustryCodes = null,

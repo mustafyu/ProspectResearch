@@ -119,6 +119,7 @@ public static class ProspectEndpoints
         {
             MunicipalityNumber = request.MunicipalityNumber ?? "",
             MinEmployees = request.MinEmployees,
+            MaxEmployees = request.MaxEmployees,
             MaxResults = request.MaxResults,
             // Trimmed, so only spaces counts as empty: that's a free search without AI, like the search itself treats it.
             ProductDescription = (request.ProductDescription ?? "").Trim(),
