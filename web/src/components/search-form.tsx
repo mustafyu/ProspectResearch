@@ -26,13 +26,18 @@ type Props = {
   text: SearchTexts["form"];
 };
 
-/** The search form: where, how big, how many, and what the user sells. */
+/**
+ * The search form: where, how big (employees, from–to), how many, and what the user sells.
+ * The kind of company isn't a choice: we always search contractors (the API's default, 41 + 42).
+ */
 export function SearchForm({ onSearch, isRunning, text }: Props) {
   const [municipalities, setMunicipalities] = useState<Municipality[]>([]);
   const [loadError, setLoadError] = useState<string | null>(null);
+  const [formError, setFormError] = useState<string | null>(null);
 
   const [municipality, setMunicipality] = useState<Municipality | null>(null);
   const [minEmployees, setMinEmployees] = useState(10);
+  const [maxEmployees, setMaxEmployees] = useState<number | null>(null); // null = no upper limit
   const [maxResults, setMaxResults] = useState(20);
   const [productDescription, setProductDescription] = useState("");
 
@@ -50,9 +55,17 @@ export function SearchForm({ onSearch, isRunning, text }: Props) {
     event.preventDefault(); // stop the browser from reloading the page
     if (!municipality) return;
 
+    // The API checks this too; checking here gives a clear message straight away.
+    if (maxEmployees !== null && maxEmployees < minEmployees) {
+      setFormError(text.employeesInvalid);
+      return;
+    }
+    setFormError(null);
+
     onSearch({
       municipalityNumber: municipality.number,
       minEmployees,
+      maxEmployees,
       maxResults,
       productDescription: productDescription.trim(),
     });
@@ -66,7 +79,7 @@ export function SearchForm({ onSearch, isRunning, text }: Props) {
         </Alert>
       )}
 
-      <div className="grid gap-4 sm:grid-cols-[2fr_1fr_1fr]">
+      <div className="grid gap-4 sm:grid-cols-[2fr_1fr_1fr_1fr]">
         <div className="grid gap-2">
           <Label>{text.municipality}</Label>
           <MunicipalityPicker
@@ -85,6 +98,19 @@ export function SearchForm({ onSearch, isRunning, text }: Props) {
             min={0}
             value={minEmployees}
             onChange={(e) => setMinEmployees(Number(e.target.value))}
+            disabled={isRunning}
+          />
+        </div>
+        <div className="grid gap-2">
+          <Label htmlFor="max-employees">{text.maxEmployees}</Label>
+          {/* An empty field means "no limit", so it's kept as null instead of 0. */}
+          <Input
+            id="max-employees"
+            type="number"
+            min={0}
+            placeholder={text.noMax}
+            value={maxEmployees ?? ""}
+            onChange={(e) => setMaxEmployees(e.target.value === "" ? null : Number(e.target.value))}
             disabled={isRunning}
           />
         </div>
@@ -114,6 +140,12 @@ export function SearchForm({ onSearch, isRunning, text }: Props) {
         />
         <p className="text-xs text-muted-foreground">{text.productHelp}</p>
       </div>
+
+      {formError && (
+        <Alert variant="destructive">
+          <AlertDescription>{formError}</AlertDescription>
+        </Alert>
+      )}
 
       <div>
         <Button type="submit" size="lg" disabled={isRunning || !municipality}>

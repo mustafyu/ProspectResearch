@@ -14,9 +14,10 @@ export type Municipality = { number: string; name: string };
 export type StartSearchRequest = {
   municipalityNumber: string;
   minEmployees: number;
+  maxEmployees: number | null; // null = no upper limit
   maxResults: number;
   productDescription: string;
-  industryCodes?: string[];
+  industryCodes?: string[]; // e.g. ["41"]; left out = contractors (41 + 42), which is what the website does
   language: "no" | "en"; // the language the AI writes its reasons in: the page's language
 };
 
