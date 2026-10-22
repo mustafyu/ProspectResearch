@@ -1,8 +1,9 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { ArrowDownIcon, ArrowUpIcon, MailIcon } from "lucide-react";
+import { ArrowDownIcon, ArrowUpIcon, MailIcon, XIcon } from "lucide-react";
 import { ConfidenceBadge } from "@/components/confidence-badge";
+import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
@@ -11,6 +12,7 @@ import type { SearchTexts } from "@/i18n/dictionaries";
 import { fill } from "@/i18n/fill";
 import type { Locale } from "@/i18n/locales";
 import type { Prospect } from "@/lib/api";
+import { filterProspects, hasActiveFilters, noFilters, type ProspectFilters } from "@/lib/prospect-filters";
 import { formatName, formatNok, formatPercent } from "@/lib/format";
 
 type SortKey = "rank" | "name" | "score" | "revenue" | "growth" | "employees";
@@ -56,29 +58,34 @@ function SortableHead({ label, sortKey, sort, onSort, className }: SortableHeadP
   );
 }
 
-/** The results as a table you can filter, sort (click a column header) and click through to details. */
+/**
+ * The results as a table you can filter, sort (click a column header) and click through to details.
+ * The filter rules themselves are in lib/prospect-filters.ts.
+ */
 export function ResultsTable({ prospects, onSelect, lang, text, confidenceText }: Props) {
-  const [filterText, setFilterText] = useState("");
-  const [goodFitOnly, setGoodFitOnly] = useState(false);
-  const [withEmailOnly, setWithEmailOnly] = useState(false);
+  const [filters, setFilters] = useState<ProspectFilters>(noFilters);
   const [sort, setSort] = useState<Sort>({ key: "rank", ascending: true });
 
   // The AI filter only makes sense if the AI ranking ran.
   const hasAi = prospects.some((p) => p.goodFit !== null);
 
+  // Changes one filter and keeps the others. "keyof ProspectFilters" = the name of one of its fields.
+  function setFilter<K extends keyof ProspectFilters>(key: K, value: ProspectFilters[K]) {
+    setFilters((current) => ({ ...current, [key]: value }));
+  }
+
+  // The on/off switches, in the order they're shown.
+  const switches: { key: "goodFitOnly" | "withEmailOnly" | "withWebsiteOnly" | "withContactOnly" | "growingOnly"; label: string }[] = [
+    ...(hasAi ? [{ key: "goodFitOnly" as const, label: text.hideWeakFits }] : []),
+    { key: "withContactOnly", label: text.onlyWithContact },
+    { key: "withEmailOnly", label: text.onlyWithEmail },
+    { key: "withWebsiteOnly", label: text.onlyWithWebsite },
+    { key: "growingOnly", label: text.onlyGrowing },
+  ];
+
   // useMemo: only recalculate when the inputs change, not on every render.
   const visible = useMemo(() => {
-    const search = filterText.trim().toLowerCase();
-
-    const filtered = prospects.filter((p) => {
-      if (goodFitOnly && p.goodFit === false) return false;
-      if (withEmailOnly && p.contact.email === "") return false;
-      if (search === "") return true;
-      const searchable = [p.name, p.municipality, p.industryDescription, p.contact.name, p.orgNumber]
-        .join(" ")
-        .toLowerCase();
-      return searchable.includes(search);
-    });
+    const filtered = filterProspects(prospects, filters);
 
     // Sort a copy ([...filtered]) so the original list isn't changed.
     const read = sortValue[sort.key];
@@ -91,7 +98,7 @@ export function ResultsTable({ prospects, onSelect, lang, text, confidenceText }
       const order = typeof x === "string" ? x.localeCompare(String(y), "nb") : x - (y as number);
       return sort.ascending ? order : -order;
     });
-  }, [prospects, filterText, goodFitOnly, withEmailOnly, sort]);
+  }, [prospects, filters, sort]);
 
   // Clicking the same column again flips the direction. Numbers start high-to-low, names A-to-Z.
   function sortBy(key: SortKey) {
@@ -107,26 +114,30 @@ export function ResultsTable({ prospects, onSelect, lang, text, confidenceText }
 
   return (
     <div className="grid gap-3">
+      {/* Line 1: the free-text filter. */}
+      <Input
+        placeholder={text.filterPlaceholder}
+        value={filters.text}
+        onChange={(e) => setFilter("text", e.target.value)}
+        className="max-w-md"
+      />
+
+      {/* Line 2: the on/off switches, how many are shown, and "Reset filters" when any filter is on. */}
       <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
-        <Input
-          placeholder={text.filterPlaceholder}
-          value={filterText}
-          onChange={(e) => setFilterText(e.target.value)}
-          className="max-w-sm"
-        />
-        {hasAi && (
-          <div className="flex items-center gap-2">
-            <Switch id="good-fit" checked={goodFitOnly} onCheckedChange={setGoodFitOnly} />
-            <Label htmlFor="good-fit">{text.hideWeakFits}</Label>
+        {switches.map((item) => (
+          <div key={item.key} className="flex items-center gap-2">
+            <Switch id={item.key} checked={filters[item.key]} onCheckedChange={(on) => setFilter(item.key, on)} />
+            <Label htmlFor={item.key}>{item.label}</Label>
           </div>
-        )}
-        <div className="flex items-center gap-2">
-          <Switch id="with-email" checked={withEmailOnly} onCheckedChange={setWithEmailOnly} />
-          <Label htmlFor="with-email">{text.onlyWithEmail}</Label>
-        </div>
+        ))}
         <span className="text-sm text-muted-foreground">
           {fill(text.showing, { visible: visible.length, total: prospects.length })}
         </span>
+        {hasActiveFilters(filters) && (
+          <Button type="button" size="sm" variant="ghost" onClick={() => setFilters(noFilters)}>
+            <XIcon /> {text.resetFilters}
+          </Button>
+        )}
       </div>
 
       <div className="rounded-xl border">
