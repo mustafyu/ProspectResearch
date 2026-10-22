@@ -71,6 +71,7 @@ public class SearchHistoryTests : IAsyncLifetime
             MunicipalityNumber = "4601",
             IndustryCodes = ["41", "42"],
             MinEmployees = 20,
+            MaxEmployees = 199,
             MaxResults = 5,
             ProductDescription = "project-management software",
             Language = "no",
@@ -84,6 +85,7 @@ public class SearchHistoryTests : IAsyncLifetime
         Assert.Equal("4601", saved.MunicipalityNumber);
         Assert.Equal(["41", "42"], saved.IndustryCodes);
         Assert.Equal(20, saved.MinEmployees);
+        Assert.Equal(199, saved.MaxEmployees);
         Assert.Equal(5, saved.MaxResults);
         Assert.Equal("project-management software", saved.ProductDescription);
         Assert.Equal("no", saved.Language);

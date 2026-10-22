@@ -29,6 +29,7 @@ public class SavedSearch
     public string MunicipalityNumber { get; set; } = "";
     public List<string> IndustryCodes { get; set; } = new(); // saved as a small JSON list, e.g. ["41","42"]
     public int MinEmployees { get; set; }
+    public int? MaxEmployees { get; set; }                  // null = no upper limit
     public int MaxResults { get; set; }
     public string ProductDescription { get; set; } = "";     // empty = searched without AI
     public string Language { get; set; } = "";
@@ -57,6 +58,7 @@ public class SavedSearch
             MunicipalityNumber = options.MunicipalityNumber,
             IndustryCodes = options.IndustryCodes.ToList(), // ToList makes a copy, not a shared list
             MinEmployees = options.MinEmployees,
+            MaxEmployees = options.MaxEmployees,
             MaxResults = options.MaxResults,
             ProductDescription = options.ProductDescription,
             Language = options.Language,

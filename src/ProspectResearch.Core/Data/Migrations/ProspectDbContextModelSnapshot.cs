@@ -215,6 +215,9 @@ namespace ProspectResearch.Core.Data.Migrations
                         .IsRequired()
                         .HasColumnType("TEXT");
 
+                    b.Property<int?>("MaxEmployees")
+                        .HasColumnType("INTEGER");
+
                     b.Property<int>("MaxResults")
                         .HasColumnType("INTEGER");
 
