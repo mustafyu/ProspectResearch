@@ -8,15 +8,16 @@ It isn't a lead database. Instead of thousands of rows, you get the best 20–50
 
 ## What it does
 
-1. **Finds companies** in a chosen municipality from the Brønnøysund Register Centre (industry codes 41, 42 and 43: construction), skipping bankrupt companies and ones being wound up.
-2. **Enriches them** with:
+1. **Finds companies** in a chosen municipality from the Brønnøysund Register Centre (contractors: industry codes 41 building and 42 civil engineering), within the employee range you choose, skipping bankrupt companies and ones being wound up.
+2. **Picks the best ones**, not the first ones: all matching companies are fetched (up to 1,000, largest first), only those whose *main* industry is one of those are kept, and they're narrowed down by size, industry, age and then their accounts, before the slow lookups below.
+3. **Enriches them** with:
    - the contact person (daglig leder, or the board chair / contact person when there's none),
    - revenue, profit and growth from the Register of Company Accounts,
    - the company website (from the register, or found and verified by the org number on the site),
    - a general company email (like `post@company.no`) from the company's own website.
-3. **Scores them** with transparent rules ("signals"): size, industry, revenue, growth, age, contact info.
-4. **Ranks them with AI** (optional): Claude ranks the top 30 for what you sell and writes up to three reasons each, plus a confidence level. Claude only sees our collected facts, and every reason must point to one of them. Reasons without evidence are discarded.
-5. **Shows the results** on a website (sortable, filterable table with a details panel) and exports **Excel** and **CSV**.
+4. **Scores them** with transparent rules ("signals"): size, industry, revenue, growth, age, contact info.
+5. **Ranks them with AI** (optional): Claude ranks the top 30 for what you sell and writes up to three reasons each, plus a confidence level. Claude only sees our collected facts, and every reason must point to one of them. Reasons without evidence are discarded.
+6. **Shows the results** on a website (sortable, filterable table with a details panel) and exports **Excel** and **CSV**.
 
 The website is available in **Norwegian and English**.
 
