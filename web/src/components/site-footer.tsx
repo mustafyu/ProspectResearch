@@ -19,6 +19,9 @@ export function SiteFooter({ lang, dict }: Props) {
         <Link href={`/${lang}/contact`} className={linkClass}>
           {dict.footer.contact}
         </Link>
+        <Link href={`/${lang}/beta`} className={linkClass}>
+          {dict.footer.beta}
+        </Link>
       </div>
     </footer>
   );

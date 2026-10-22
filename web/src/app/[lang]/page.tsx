@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { LandingActions } from "@/components/landing-actions";
 import { getPageTexts } from "@/i18n/dictionaries";
 
@@ -14,6 +15,13 @@ export default async function LandingPage({ params }: PageProps<"/[lang]">) {
         <h1 className="text-4xl font-semibold tracking-tight">{text.title}</h1>
         <p className="text-lg text-muted-foreground">{text.subtitle}</p>
         <LandingActions lang={lang} text={text} />
+        {/* It's a free test version: say so up front, with a link to what that means. */}
+        <p className="text-sm text-muted-foreground">
+          {text.betaNote}{" "}
+          <Link href={`/${lang}/beta`} className="underline">
+            {text.betaLink}
+          </Link>
+        </p>
       </section>
 
       <section className="grid gap-6">
