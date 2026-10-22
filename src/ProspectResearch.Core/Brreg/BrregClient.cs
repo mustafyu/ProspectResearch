@@ -30,7 +30,8 @@ public class BrregClient
     /// <param name="industryCodes">Industry code prefixes, e.g. "41". Brønnøysund matches every code
     /// that starts with them, so "43" also finds "43.320".</param>
     /// <param name="minEmployees">Skip companies smaller than this.</param>
-    /// <param name="maxResults">How many companies to return at most.</param>
+    /// <param name="maxResults">How many companies to return at most (Brønnøysund allows up to 10,000).
+    /// They come largest first (most employees), so a limit keeps the biggest ones.</param>
     public async Task<List<Company>> SearchCompaniesAsync(
         string municipalityNumber, List<string> industryCodes, int minEmployees, int maxResults)
     {
@@ -46,6 +47,9 @@ public class BrregClient
             + "&konkurs=false"
             + "&underAvvikling=false"
             + "&underTvangsavviklingEllerTvangsopplosning=false"
+            // Largest first. Without a sort order Brønnøysund answers alphabetically, so a limit
+            // would keep the companies whose names start with "A", not the most relevant ones.
+            + "&sort=antallAnsatte,DESC"
             + $"&size={maxResults}";
 
         var response = await GetJsonAsync<BrregSearchResponse>(url);
