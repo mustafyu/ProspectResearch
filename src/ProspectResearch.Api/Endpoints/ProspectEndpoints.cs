@@ -24,11 +24,19 @@ namespace ProspectResearch.Api.Endpoints;
 /// The /api/searches endpoints need a logged-in user (401 otherwise), and each user only sees their own
 /// searches: someone else's search answers 404, exactly like one that doesn't exist.
 /// Searches with AI count against a monthly limit (AiUsageService); at the limit, starting one answers 429.
+/// Each user can have at most MaxActiveSearchesPerUser searches waiting or running (429 otherwise),
+/// because searches run one at a time: one person mustn't make everyone else wait.
 /// Every search is saved in the database (SearchHistory). While it runs, its live progress is in memory
 /// (SearchJobStore); once it's done, it's read from the database, also after the API restarts.
 /// </summary>
 public static class ProspectEndpoints
 {
+    // How many searches one user can have waiting or running at the same time.
+    private const int MaxActiveSearchesPerUser = 2;
+
+    // Error code when a user already has that many (the website shows its own translated text).
+    private const string TooManyActiveSearches = "tooManyActiveSearches";
+
     // "this WebApplication app" makes this an extension method: Program.cs can call it as
     // app.MapProspectEndpoints(), as if it were one of WebApplication's own methods.
     public static void MapProspectEndpoints(this WebApplication app)
@@ -113,7 +121,9 @@ public static class ProspectEndpoints
         AiUsageService aiUsage,
         SearchHistory history,
         SearchJobStore store,
-        SearchQueue queue)
+        SearchQueue queue,
+        ProspectSearchService service,
+        IMemoryCache cache)
     {
         var options = new SearchOptions
         {
@@ -143,11 +153,38 @@ public static class ProspectEndpoints
             return Results.Problem(detail: ex.Message, statusCode: StatusCodes.Status400BadRequest);
         }
 
+        // Validate only checks that the number has 4 digits; check it's a real municipality too
+        // (e.g. "9999" isn't). If Brønnøysund can't be reached right now, skip this check: the search
+        // itself then fails with a clear message.
+        try
+        {
+            var municipalities = await LoadMunicipalitiesAsync(service, cache);
+            if (!municipalities.Any(m => m.Number == options.MunicipalityNumber))
+            {
+                return Results.Problem(
+                    detail: $"There's no municipality with the number {options.MunicipalityNumber}.",
+                    statusCode: StatusCodes.Status400BadRequest);
+            }
+        }
+        catch (SearchFailedException)
+        {
+            // Brønnøysund is down: no list to check against. Carry on (see the comment above).
+        }
+
         // The logged-in user, from the database (null if the account was deleted while the cookie still works).
         var user = await users.GetUserAsync(caller);
         if (user == null)
         {
             return Results.Unauthorized();
+        }
+
+        // Searches run one at a time for everyone, so one user can't queue up a long line of them.
+        if (store.CountActiveFor(user.Id) >= MaxActiveSearchesPerUser)
+        {
+            return ProblemResults.WithCodes(
+                StatusCodes.Status429TooManyRequests,
+                $"You already have {MaxActiveSearchesPerUser} searches waiting or running. Wait for one to finish.",
+                [TooManyActiveSearches]);
         }
 
         // Searches with AI cost money, so they count against the monthly limit. Without AI they're free.

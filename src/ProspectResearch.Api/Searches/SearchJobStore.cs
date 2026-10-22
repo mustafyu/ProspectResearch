@@ -1,4 +1,5 @@
 using System.Collections.Concurrent;
+using ProspectResearch.Core.History;
 
 namespace ProspectResearch.Api.Searches;
 
@@ -42,6 +43,13 @@ public class SearchJobStore
     {
         var job = Get(id);
         return job != null && job.IsOwnedBy(userId) ? job : null;
+    }
+
+    /// <summary>How many of this user's searches are waiting or running right now.</summary>
+    public int CountActiveFor(string userId)
+    {
+        return _jobs.Values.Count(j =>
+            j.IsOwnedBy(userId) && (j.Status == SearchStatus.Queued || j.Status == SearchStatus.Running));
     }
 
     // Removes searches started more than KeepFor ago, so memory doesn't keep growing.
