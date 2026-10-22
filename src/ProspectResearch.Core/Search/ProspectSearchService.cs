@@ -21,6 +21,10 @@ public class ProspectSearchService
     // (Brønnøysund roles, website, email), so this keeps every search reasonably quick and polite.
     public const int MaxResultsLimit = 100;
 
+    // Upper limit for SearchOptions.ProductDescription. The description goes into the AI request, so a very long
+    // text would make every AI search cost much more. One or two sentences is all the AI needs.
+    public const int MaxProductDescriptionLength = 500;
+
     // Saved contact info and accounts are reused for this long, then looked up again so they don't go stale.
     private static readonly TimeSpan MaxAgeOfSavedInfo = TimeSpan.FromDays(30);
 
@@ -384,6 +388,11 @@ public class ProspectSearchService
         if (options.MaxResults < 1 || options.MaxResults > MaxResultsLimit)
         {
             throw new ArgumentException($"Max results must be between 1 and {MaxResultsLimit}.");
+        }
+
+        if (options.ProductDescription.Trim().Length > MaxProductDescriptionLength)
+        {
+            throw new ArgumentException($"The product description can be at most {MaxProductDescriptionLength} characters.");
         }
 
         if (!Languages.IsSupported(options.Language))

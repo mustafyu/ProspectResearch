@@ -5,7 +5,8 @@ namespace ProspectResearch.Tests.Search;
 /// <summary>
 /// Tests for ProspectSearchService.Validate, which turns away search options that can't work, with a clear
 /// message. The API calls it before queueing a search, so a bad form answers "400" straight away.
-/// Here: the employee range (min/max) and the industry codes (and that the default is contractors).
+/// Here: the employee range (min/max), the industry codes (and that the default is contractors),
+/// and the length of the product description.
 /// </summary>
 public class SearchValidationTests
 {
@@ -59,6 +60,25 @@ public class SearchValidationTests
     {
         var options = ValidOptions();
         options.IndustryCodes = [code];
+
+        Assert.Throws<ArgumentException>(() => ProspectSearchService.Validate(options));
+    }
+
+    [Fact]
+    public void ProductDescription_UpToTheLimit_IsAccepted()
+    {
+        var options = ValidOptions();
+        options.ProductDescription = new string('x', ProspectSearchService.MaxProductDescriptionLength);
+
+        ProspectSearchService.Validate(options);
+    }
+
+    [Fact]
+    public void ProductDescription_TooLong_IsRefused()
+    {
+        // It goes into the AI request, so a very long text would make the AI search cost much more.
+        var options = ValidOptions();
+        options.ProductDescription = new string('x', ProspectSearchService.MaxProductDescriptionLength + 1);
 
         Assert.Throws<ArgumentException>(() => ProspectSearchService.Validate(options));
     }
