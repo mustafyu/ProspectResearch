@@ -157,6 +157,27 @@ public class AccountServiceTests : IAsyncLifetime
     }
 
     [Fact]
+    public async Task Register_TooLongName_Fails_AndKeepsTheInvite()
+    {
+        await AddInviteAsync();
+
+        var result = await RegisterAsync(name: new string('N', AccountService.MaxNameLength + 1));
+
+        Assert.Equal([RegisterErrors.NameTooLong], result.ErrorCodes);
+        Assert.False((await FindInviteAsync()).IsUsed);
+    }
+
+    [Fact]
+    public async Task Register_TooLongEmail_Fails()
+    {
+        await AddInviteAsync();
+
+        var result = await RegisterAsync(email: new string('a', AccountService.MaxEmailLength) + "@firma.no");
+
+        Assert.Equal([RegisterErrors.EmailTooLong], result.ErrorCodes);
+    }
+
+    [Fact]
     public async Task Register_ShortPassword_Fails_AndKeepsTheInvite()
     {
         await AddInviteAsync();

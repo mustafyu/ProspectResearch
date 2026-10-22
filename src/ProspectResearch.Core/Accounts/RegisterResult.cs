@@ -40,4 +40,6 @@ public static class RegisterErrors
     public const string InviteUsed = "inviteUsed";         // the code has already been used
     public const string InviteExpired = "inviteExpired";   // the code is too old
     public const string NameRequired = "nameRequired";     // no name given
+    public const string NameTooLong = "nameTooLong";       // longer than AccountService.MaxNameLength
+    public const string EmailTooLong = "emailTooLong";     // longer than AccountService.MaxEmailLength
 }

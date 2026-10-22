@@ -11,6 +11,12 @@ namespace ProspectResearch.Core.Accounts;
 /// </summary>
 public class AccountService
 {
+    /// <summary>The longest name a user can register with. Real names fit easily; it stops junk.</summary>
+    public const int MaxNameLength = 100;
+
+    /// <summary>The longest email address: the size of Identity's email column (SQLite doesn't enforce it itself).</summary>
+    public const int MaxEmailLength = 256;
+
     private readonly UserManager<AppUser> _users;
     private readonly ProspectDbContext _db;
 
@@ -29,6 +35,14 @@ public class AccountService
         if (string.IsNullOrWhiteSpace(name))
         {
             return RegisterResult.Failure(RegisterErrors.NameRequired);
+        }
+        if (name.Trim().Length > MaxNameLength)
+        {
+            return RegisterResult.Failure(RegisterErrors.NameTooLong);
+        }
+        if (email.Trim().Length > MaxEmailLength)
+        {
+            return RegisterResult.Failure(RegisterErrors.EmailTooLong);
         }
 
         // A transaction makes everything below all-or-nothing: if creating the user fails, the invite
