@@ -88,39 +88,51 @@ public class ProspectSearchService
 
         var result = new SearchResult();
 
-        // 1. Fetch the matching companies from Brønnøysund. Without them there's nothing to do,
-        //    so a failure here stops the search with a clear message.
+        // 1. Fetch all matching companies from Brønnøysund (largest first, up to ProspectSelector.MaxCandidates).
+        //    Without them there's nothing to do, so a failure here stops the search with a clear message.
         Report(progress, SearchSteps.FetchingCompanies, "Fetching companies from Brønnøysund");
-        List<Company> companies;
+        List<Company> candidates;
         try
         {
-            companies = await _brreg.SearchCompaniesAsync(
-                options.MunicipalityNumber, options.IndustryCodes, options.MinEmployees, options.MaxResults);
+            candidates = await _brreg.SearchCompaniesAsync(
+                options.MunicipalityNumber, options.IndustryCodes, options.MinEmployees, ProspectSelector.MaxCandidates);
         }
         catch (Exception ex) when (IsLookupProblem(ex))
         {
             throw new SearchFailedException(BrregUnavailableMessage, ex);
         }
 
-        // 2. Fill in contact info (person, website, email) and accounts (revenue, profit),
-        //    reusing what we saved in earlier searches when it's recent enough.
-        var savedCompanies = await _repository.GetSavedCompaniesAsync(companies.Select(c => c.OrgNumber).ToList());
-        await FillInContactInfoAsync(companies, savedCompanies, result, progress);
-        await FillInAccountsAsync(companies, savedCompanies, result, progress);
+        // 2. Narrow them down before the lookups (see ProspectSelector): only real construction companies,
+        //    then the best few times N by the free facts (size, industry, age).
+        candidates = ProspectSelector.OnlyMainIndustry(candidates, options.IndustryCodes);
+        var shortlist = ProspectSelector.PickBest(candidates, options.MaxResults * ProspectSelector.ShortlistFactor);
 
-        // 3. Save to the database: new companies are added, ones we already had are updated.
+        // 3. Accounts (revenue, growth, profit) for the shortlist: a quick lookup, and some of the strongest
+        //    signals. Then the final N, now with the accounts counted. Saved info is reused when recent enough.
+        var savedCompanies = await _repository.GetSavedCompaniesAsync(shortlist.Select(c => c.OrgNumber).ToList());
+        await FillInAccountsAsync(shortlist, savedCompanies, result, progress);
+        var companies = ProspectSelector.PickBest(shortlist, options.MaxResults);
+
+        // 4. Contact info (person, website, email) only for the final N: these lookups are the slow part.
+        //    The rest of the shortlist keeps the contact info saved earlier, because saving (below)
+        //    overwrites every value of a company we already had.
+        KeepSavedContactInfo(shortlist.Except(companies).ToList(), savedCompanies);
+        await FillInContactInfoAsync(companies, savedCompanies, result, progress);
+
+        // 5. Save the whole shortlist: new companies are added, ones we already had are updated.
+        //    The accounts we just looked up are then reused by the next search in this area.
         Report(progress, SearchSteps.Saving, "Saving");
-        var (added, updated) = await _repository.SaveAsync(companies);
+        var (added, updated) = await _repository.SaveAsync(shortlist);
         result.CompaniesAdded = added;
         result.CompaniesUpdated = updated;
 
-        // 4. Score each company with signals, and sort from highest to lowest score.
+        // 6. Score each company with all signals, and sort from highest to lowest score.
         result.Prospects = companies
             .Select(c => new Prospect { Company = c, Signals = SignalDetector.Detect(c) })
             .OrderByDescending(p => p.Score)
             .ToList();
 
-        // 5. Optional: let the AI rank the best prospects for what the user sells, and write reasons.
+        // 7. Optional: let the AI rank the best prospects for what the user sells, and write reasons.
         await RankWithAiAsync(options.ProductDescription.Trim(), options.Language, result, progress);
 
         Report(progress, SearchSteps.Done, "Done");
@@ -233,6 +245,20 @@ public class ProspectSearchService
         }
 
         company.ContactInfoCheckedAt = DateTime.UtcNow;
+    }
+
+    // For companies we don't look up this time: copy whatever contact info we saved earlier (also old info,
+    // with its "checked at" date), so saving doesn't wipe it. A later search that picks them decides
+    // whether it's recent enough to reuse.
+    private static void KeepSavedContactInfo(List<Company> companies, Dictionary<string, Company> savedCompanies)
+    {
+        foreach (var company in companies)
+        {
+            if (savedCompanies.TryGetValue(company.OrgNumber, out var saved))
+            {
+                CopySavedContactInfo(saved, company);
+            }
+        }
     }
 
     // Copies contact info we saved earlier onto the fresh company from Brønnøysund.
