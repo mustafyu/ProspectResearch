@@ -110,7 +110,19 @@ export type Accounts = {
 
 export type Reason = { text: string; sources: string[] };
 
-export type Signal = { text: string; points: number; source: string };
+// One fact about a company. Mirrors SignalDto in ApiContracts.cs. Build the text from code + values
+// (in the page's language); use "text" (English) when code is "" (searches saved before facts had codes).
+export type Signal = {
+  text: string;
+  points: number;
+  source: string;
+  kind: "fit" | "timing" | "reach" | "risk" | "";
+  code: string; // e.g. "growth.fast"
+  values: Record<string, string>; // e.g. { percent: "25", fromYear: "2024", toYear: "2025" }
+  date: string | null; // e.g. "2025-12-31"
+  url: string | null; // a page where the fact can be checked
+  reliability: "confirmed" | "registry" | "outdated" | "";
+};
 
 export type Links = { brreg: string; linkedIn: string; website: string | null };
 

@@ -104,9 +104,7 @@ public static class ContractMapper
             .Select(r => new ReasonDto(r.Text, r.Evidence.Select(s => s.Source).Distinct().ToList()))
             .ToList();
 
-        var signals = prospect.Signals
-            .Select(s => new SignalDto(s.Text, s.Points, s.Source))
-            .ToList();
+        var signals = prospect.Signals.Select(ToDto).ToList();
 
         var links = new LinksDto(
             BrregLinks.CompanyPage(company.OrgNumber),
@@ -131,6 +129,27 @@ public static class ContractMapper
             reasons,
             signals,
             links);
+    }
+
+    private static SignalDto ToDto(Signal signal)
+    {
+        return new SignalDto(
+            signal.Text,
+            signal.Points,
+            signal.Source,
+            EnumText(signal.Kind),
+            signal.Code,
+            signal.Values,
+            signal.Date,
+            signal.Url,
+            EnumText(signal.Reliability));
+    }
+
+    // An enum as a word for the JSON: Timing → "timing". "Unknown" (old saved searches) becomes "".
+    private static string EnumText(Enum value)
+    {
+        var text = value.ToString();
+        return text == "Unknown" ? "" : char.ToLowerInvariant(text[0]) + text[1..];
     }
 
     // Brønnøysund often stores websites without "https://" (e.g. "www.firma.no"),

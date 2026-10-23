@@ -94,7 +94,18 @@ public record AccountsDto(int Year, long? Revenue, long? PreviousRevenue, double
 
 public record ReasonDto(string Text, List<string> Sources);
 
-public record SignalDto(string Text, int Points, string Source);
+/// <summary>One fact about a company. The website writes its own text from Code + Values (in Norwegian or
+/// English) and falls back to Text (English) when Code is empty, e.g. in searches saved before facts had codes.</summary>
+public record SignalDto(
+    string Text,
+    int Points,
+    string Source,
+    string Kind,                        // "fit", "timing", "reach", "risk", or "" (old saved searches)
+    string Code,                        // e.g. "growth.fast"; "" in old saved searches
+    Dictionary<string, string> Values,  // e.g. { "percent": "25", "fromYear": "2024", "toYear": "2025" }
+    DateOnly? Date,                     // e.g. "2025-12-31"; null if the fact has no date
+    string? Url,                        // a page where the fact can be checked
+    string Reliability);                // "confirmed", "registry", "outdated", or "" (old saved searches)
 
 /// <summary>Ready-to-use links for the website to show.</summary>
 public record LinksDto(string Brreg, string LinkedIn, string? Website);
