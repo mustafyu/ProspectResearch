@@ -39,7 +39,11 @@ public class ProspectRanker
 
         You get a description of what the salesperson sells, and a list of companies. For each company
         you get facts and numbered signals (S1, S2, ...) from public registers and the company's website.
-        Each signal has points showing whether our rules see it as positive or negative.
+        Each signal has points showing whether our rules see it as positive or negative, and a kind:
+        Fit (does the company match who the salesperson sells to), Timing (something happening now that makes
+        it a good moment), Reach (can the salesperson get hold of the right person) or Risk (a reason to be careful).
+        Facts marked "may be outdated" come from a register entry that hasn't changed in years: don't present
+        them as certain.
 
         Your task:
         1. Rank ALL the companies from best to worst prospect for what the salesperson sells, best first.
@@ -235,11 +239,13 @@ public class ProspectRanker
             lines.Add($"Contact person: {contact} | Website: {YesNo(company.Website)} | General email: {YesNo(company.Email)}");
 
             // Number the signals S1, S2, ... so Claude can point to them in its reasons.
+            // E.g. "S3 (+2, Timing): Fast-growing: revenue up 25% from 2024 to 2025 [Regnskapsregisteret ...]"
             lines.Add("Signals:");
             for (var i = 0; i < prospect.Signals.Count; i++)
             {
                 var signal = prospect.Signals[i];
-                lines.Add($"S{i + 1} ({signal.Points:+0;-0;0}): {signal.Text} [{signal.Source}]");
+                var outdated = signal.Reliability == Reliability.Outdated ? " (may be outdated)" : "";
+                lines.Add($"S{i + 1} ({signal.Points:+0;-0;0}, {signal.Kind}): {signal.Text}{outdated} [{signal.Source}]");
             }
             lines.Add("");
         }
