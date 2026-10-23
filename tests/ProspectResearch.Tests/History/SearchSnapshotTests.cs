@@ -2,6 +2,7 @@ using ProspectResearch.Core.AI;
 using ProspectResearch.Core.History;
 using ProspectResearch.Core.Models;
 using ProspectResearch.Core.Search;
+using ProspectResearch.Core.Signals;
 
 namespace ProspectResearch.Tests.History;
 
@@ -113,6 +114,40 @@ public class SearchSnapshotTests
 
         // Split by the org number: one occurrence gives two pieces.
         Assert.Equal(2, json.Split("912345678").Length);
+    }
+
+    [Fact]
+    public void SaveAndLoad_KeepsTheStructureOfEveryFact()
+    {
+        // Real facts from the rules, with kind, code, values, date, link and reliability.
+        var company = new Company { OrgNumber = "912345678", Name = "Bygg AS", EmployeeCount = 80, IndustryCode = "41.000",
+            AccountsYear = 2025, Revenue = 125_000_000, PreviousRevenue = 100_000_000 };
+        var result = new SearchResult { Prospects = [new Prospect { Company = company, Signals = SignalDetector.Detect(company) }] };
+
+        var loaded = SaveAndLoad(result);
+
+        Assert.Equivalent(result.Prospects[0].Signals, loaded.Prospects[0].Signals);
+        Assert.Contains(loaded.Prospects[0].Signals, s => s.Kind == SignalKind.Timing && s.Code == "growth.fast");
+    }
+
+    [Fact]
+    public void FromJson_SearchSavedBeforeFactsHadKinds_StillLoads()
+    {
+        // The shape of a snapshot saved before 2026-10-23: signals with only Text, Points and Source.
+        const string oldJson = """
+            {"Prospects":[{"Company":{"OrgNumber":"912345678","Name":"Bygg AS"},
+              "Signals":[{"Text":"Large company: 80 employees","Points":3,"Source":"Brønnøysundregistrene"}],
+              "Reasons":[],"Confidence":"","GoodFit":null}],
+             "Warnings":[],"Ai":null}
+            """;
+
+        var signal = Assert.Single(SearchSnapshot.FromJson(oldJson).Prospects[0].Signals);
+
+        Assert.Equal("Large company: 80 employees", signal.Text);
+        Assert.Equal(SignalKind.Unknown, signal.Kind);       // the website shows the plain text for these
+        Assert.Equal(Reliability.Unknown, signal.Reliability);
+        Assert.Equal("", signal.Code);
+        Assert.Empty(signal.Values);
     }
 
     [Fact]
