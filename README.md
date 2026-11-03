@@ -1,12 +1,19 @@
 # Prospect Research
 
-AI-powered prospect research for software salespeople: finds Norwegian construction companies worth contacting, and explains **why** each one is a good prospect, with the evidence and sources behind every reason.
+Lead research for **suppliers to construction**, starting with small and medium **equipment rental** firms (lifts, site huts, scaffolding, dehumidifiers, toilets, lighting towers): it shows **which contractors just got work or are about to**, so the supplier can make the first contact before competitors.
 
-It isn't a lead database. Instead of thousands of rows, you get the best 20–50 companies for what you sell, each with up to three specific reasons ("Revenue up 23% to NOK 10.1 bn", "General contractor with 85 employees") that link back to public sources.
+It isn't a lead database, and there are no scores. A contractor or project is only shown when **something happened recently**: an open tender, a contract won, an approved project, a job ad or a new leader. Every fact shows its source and date.
 
-> **Status:** early MVP, in active development. Runs locally; not hosted yet. Sign-up will be invite-only.
+> **Status:** changing direction (November 2026). The code below still has the earlier flow (finding and ranking construction companies for software salespeople); it's being rebuilt step by step. **[PRODUCT_DIRECTION.md](PRODUCT_DIRECTION.md) describes where it's going, and wins where this README disagrees.** Runs locally; not hosted yet. Sign-up is invite-only.
 
-## What it does
+## Where it's going
+
+1. **Collects events in the background** from open sources: tenders and awards (TED, Doffin), job ads (NAV), and company changes (Brønnøysund). Later: news and press releases, read by AI, which only states facts with a source and date.
+2. **Fit filter, yes or no** (no points): within the customer's delivery radius from their depot, the kind of work matches what they rent, small or medium contractor, not bankrupt.
+3. **Sorted by timing:** open tenders (earliest deadline) → contracts won → approved projects → job ads and new leaders. Risk (loss, falling revenue) is a separate flag that never changes the order.
+4. **First region: Møre og Romsdal.**
+
+## What the current code does (earlier direction)
 
 1. **Finds companies** in a chosen municipality from the Brønnøysund Register Centre (contractors: industry codes 41 building and 42 civil engineering), within the employee range you choose, skipping bankrupt companies and ones being wound up.
 2. **Picks the best ones**, not the first ones: all matching companies are fetched (up to 1,000, largest first), only those whose *main* industry is one of those are kept, and they're narrowed down by size, industry, age and then their accounts, before the slow lookups below.
@@ -191,5 +198,11 @@ Try them at http://localhost:5080/scalar while the API runs.
 - [x] AI reasons and progress texts in the user's language
 - [x] Login with invite codes; searching needs a login, and each user only sees their own searches
 - [x] Searches saved per user ("My searches")
-- [ ] Settings, admin panel and usage limits
-- [ ] PostgreSQL, hosting, payments
+- [x] Settings (change password, delete account) and a monthly AI search limit
+- [x] Free test version (beta) page
+- [ ] **New direction** (see [PRODUCT_DIRECTION.md](PRODUCT_DIRECTION.md)):
+  - [ ] Check the data sources (TED, Doffin, NAV job feed, Kartverket) with real examples
+  - [ ] Events collected in the background, fit filter, sorting by timing (no points)
+  - [ ] Customer setup (what you rent, depot, radius) and the new results page
+  - [ ] AI as researcher: news and press releases, with source and date
+- [ ] Hosting, then a first rental firm in Møre og Romsdal as tester; payments later
