@@ -6,6 +6,7 @@ using ProspectResearch.Core.AI;
 using ProspectResearch.Core.Brreg;
 using ProspectResearch.Core.Collector;
 using ProspectResearch.Core.Data;
+using ProspectResearch.Core.Doffin;
 using ProspectResearch.Core.Enrichment;
 using ProspectResearch.Core.Events;
 using ProspectResearch.Core.History;
@@ -63,9 +64,19 @@ builder.Services.AddSingleton<SearchJobStore>();
 builder.Services.AddSingleton<SearchQueue>();
 builder.Services.AddHostedService<SearchWorker>();
 
-// The event collector: fetches TED in the background every few hours into the TriggerEvents table
-// ("Collector" in appsettings.json; see Collector/CollectorWorker.cs).
-builder.Services.AddSingleton(new TedCollector(new TedClient(), new EventStore(databasePath)));
+// The event collector: fetches TED and Doffin in the background every few hours into the TriggerEvents
+// table ("Collector" in appsettings.json; see Collector/CollectorWorker.cs). Each source is registered as an
+// IEventCollector; the worker gets all of them and runs them in this order.
+var eventStore = new EventStore(databasePath);
+builder.Services.AddSingleton<IEventCollector>(new TedCollector(new TedClient(), eventStore));
+
+// Doffin needs a key. Configuration also reads environment variables, so this finds DOFFIN_API_KEY.
+// Without it, Doffin is skipped (with a warning below) and TED still runs.
+var doffinKey = builder.Configuration["DOFFIN_API_KEY"];
+if (!string.IsNullOrWhiteSpace(doffinKey))
+{
+    builder.Services.AddSingleton<IEventCollector>(new DoffinCollector(new DoffinClient(doffinKey), eventStore));
+}
 builder.Services.AddHostedService<CollectorWorker>();
 
 // A small in-memory cache (used for the municipality list).
@@ -106,6 +117,11 @@ if (string.IsNullOrEmpty(apiKey))
 else
 {
     app.Logger.LogInformation("AI ranking is on ({Model}).", ProspectRanker.ModelId);
+}
+
+if (string.IsNullOrWhiteSpace(doffinKey))
+{
+    app.Logger.LogWarning("DOFFIN_API_KEY is not set: the collector skips Doffin and only reads TED.");
 }
 
 // ---- 3. How requests are handled ----
