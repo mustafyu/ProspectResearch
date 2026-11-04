@@ -15,7 +15,21 @@ What the sources in [PRODUCT_DIRECTION.md](../PRODUCT_DIRECTION.md) really give,
 | **Municipal postlists / eInnsyn** | Blocked by robots.txt | – | – | not usable |
 | **Municipal + county news** | Open HTML pages (RSS blocked) | 67 articles in 4 weeks (4 sites), ~4 real building events | sometimes names the contractor and the start | keyword filter alone is noisy |
 
-**Both Doffin and TED are needed:** of 27 TED award winners in Møre og Romsdal, 19 are also in Doffin, 8 are only in TED. Nationally (12 months), 272 of the 811 different winner org numbers are only in TED. De-duplicate events (e.g. by winner org number + buyer + date). *Caution (2026-11-04): these TED counts came from the search field `winner-identifier`, which lists every bidder, not only the winners (see "TED winners" below), so they are too high. Recount after E2, when Doffin is collected too.*
+**Both Doffin and TED are needed:** of 27 TED award winners in Møre og Romsdal, 19 are also in Doffin, 8 are only in TED. Nationally (12 months), 272 of the 811 different winner org numbers are only in TED. De-duplicate events (e.g. by winner org number + buyer + date). *Correction (2026-11-05, recounted after collecting 24 months of both into the database): the counts above came from TED's search field `winner-identifier`, which lists every bidder (see "TED winners" below). With the real winners, **TED adds very few winners beyond Doffin**: of TED's 782 different winners, 770 are also Doffin winners and only 12 are only in TED; Doffin has 166 winners that TED doesn't. TED's remaining value is the list of everyone who bid (in its award files), for "likely bidders" on open tenders. Open tenders now: Doffin 262, TED 94.*
+
+**Collected, 24 months, all of Norway (2026-11-05):**
+
+| | Doffin | TED |
+|---|---|---|
+| Open tenders (events) | 6,830 | 2,931 |
+| …with a deadline / a value in NOK | 99.8 % / 45 % | 77 % / 47 % |
+| …no county (anywhere, several counties or none given) | 16 % | 11 % |
+| "Contract won" events | 1,776 | 1,621 |
+| …with name + org number / name only / no winner | 1,710 / 50 / 16 | 1,405 / 39 / 177 |
+| …no county | 24 % | 13 % |
+| First backfill | 3.4 min (one request per 100 notices) | ~30 min (one extra request per award) |
+
+The missing counties are filled from the buyer's address in Brønnøysund (E2b).
 
 ## All of Norway, per county
 
