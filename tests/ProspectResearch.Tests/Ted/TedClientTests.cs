@@ -1,48 +1,21 @@
 using System.Net;
-using System.Text;
 using System.Text.Json;
 using ProspectResearch.Core.Ted;
+using static ProspectResearch.Tests.Ted.FakeTed; // lets the tests write Page(...) instead of FakeTed.Page(...)
 
 namespace ProspectResearch.Tests.Ted;
 
 /// <summary>
 /// Tests for TedClient's paging and error handling, with a pretend TED that answers from memory
-/// (no internet): it must ask for page after page until the last one, and stop at once on a refused query.
+/// (FakeTed, no internet): it must ask for page after page until the last one, and stop at once on a refused query.
 /// </summary>
 public class TedClientTests
 {
     // ---- Helpers ----
 
-    // A pretend TED. ": HttpMessageHandler" builds on the class that HttpClient sends every request through,
-    // so the client under test can't tell the difference. It writes down each request body it gets.
-    private class FakeTed(Func<int, HttpResponseMessage> answerForRequest) : HttpMessageHandler
-    {
-        public List<string> RequestBodies { get; } = [];
-
-        protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
-        {
-            RequestBodies.Add(await request.Content!.ReadAsStringAsync(cancellationToken));
-            return answerForRequest(RequestBodies.Count); // 1 for the first request, 2 for the second, ...
-        }
-    }
-
-    // A page of "count" notices (only an ID each), out of "total" notices in the whole search.
-    private static HttpResponseMessage Page(int count, int total, int firstNumber = 1)
-    {
-        var page = new
-        {
-            notices = Enumerable.Range(firstNumber, count).Select(i => new Dictionary<string, string> { ["publication-number"] = $"{i}-2026" }),
-            totalNoticeCount = total,
-        };
-        return new HttpResponseMessage(HttpStatusCode.OK)
-        {
-            Content = new StringContent(JsonSerializer.Serialize(page), Encoding.UTF8, "application/json"),
-        };
-    }
-
     private static TedClient ClientFor(FakeTed ted)
     {
-        return new TedClient(new HttpClient(ted), pauseBetweenPages: TimeSpan.Zero);
+        return new TedClient(new HttpClient(ted), pauseBetweenRequests: TimeSpan.Zero);
     }
 
     // xUnit's "stop" signal for the running test, so a hanging request can be cancelled.
@@ -71,7 +44,7 @@ public class TedClientTests
         Assert.Equal(101, notices.Count);
         Assert.Equal("101-2026", notices[^1].PublicationNumber); // [^1] = the last one
         Assert.Equal(2, ted.RequestBodies.Count);
-        // Read the bodies as JSON (the JSON writer escapes ">" as ">", so comparing raw text would fail).
+        // Read the bodies as JSON (the JSON writer turns ">" into an escape code, so comparing raw text would fail).
         var first = JsonDocument.Parse(ted.RequestBodies[0]).RootElement;
         var second = JsonDocument.Parse(ted.RequestBodies[1]).RootElement;
         Assert.Equal(TedClient.BuildQuery(From, To), first.GetProperty("query").GetString());
@@ -112,5 +85,27 @@ public class TedClientTests
 
         await Assert.ThrowsAsync<ArgumentException>(() => ClientFor(ted).SearchConstructionNoticesAsync(To, From, Cancel));
         Assert.Empty(ted.RequestBodies);
+    }
+
+    [Fact]
+    public async Task GetNoticeXml_FetchesTheNoticesFullFile()
+    {
+        var ted = new FakeTed(_ => Page(0, 0), FixtureFile);
+
+        var xml = await ClientFor(ted).GetNoticeXmlAsync("725241-2026", Cancel);
+
+        Assert.Equal(["725241-2026"], ted.FilesAskedFor);
+        Assert.Contains("BMO Entreprenør AS", xml);
+    }
+
+    [Fact]
+    public async Task GetNoticeXml_AMissingFile_ThrowsAtOnce()
+    {
+        var ted = new FakeTed(_ => Page(0, 0)); // answers 404 for every file
+
+        var error = await Assert.ThrowsAsync<HttpRequestException>(() => ClientFor(ted).GetNoticeXmlAsync("1-2026", Cancel));
+
+        Assert.Equal(HttpStatusCode.NotFound, error.StatusCode);
+        Assert.Single(ted.FilesAskedFor); // a 404 isn't retried
     }
 }

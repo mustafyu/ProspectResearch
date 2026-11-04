@@ -5,9 +5,10 @@ using System.Net.Http.Json;
 namespace ProspectResearch.Core.Ted;
 
 /// <summary>
-/// Talks to TED's search API (the EU's tender database) and fetches Norwegian construction notices:
-/// tenders, awards and the other notice types; TedNoticeMapper decides which ones become events.
-/// TED's API is open (no key). This is the only class that knows its web address and query language.
+/// Talks to TED (the EU's tender database): searches Norwegian construction notices (tenders, awards and the
+/// other notice types; TedNoticeMapper decides which ones become events), and fetches an award notice's
+/// full file, where the real winners are (see TedAwardXml). Both are open, no key; TED's robots.txt allows them.
+/// This is the only class that knows TED's web addresses and query language.
 /// The collector (E1c) calls it every 6 hours, and once for the 24-month backfill.
 /// </summary>
 public class TedClient
@@ -42,18 +43,25 @@ public class TedClient
     private static readonly TimeSpan MaxRetryAfter = TimeSpan.FromSeconds(60);
 
     private readonly HttpClient _http;
-    private readonly TimeSpan _pauseBetweenPages;
+    private readonly TimeSpan _pauseBetweenRequests;
 
     /// <summary>
     /// Creates a client. Both parameters are for tests: a fake HttpClient that answers without the internet,
-    /// and no pause between pages. Normally leave them out.
+    /// and no pause between requests. Normally leave them out.
     /// </summary>
     /// <param name="http">The HttpClient to send requests with. Default: a new one with a 30-second timeout.</param>
-    /// <param name="pauseBetweenPages">How long to wait between pages, to be polite to TED. Default: 1 second.</param>
-    public TedClient(HttpClient? http = null, TimeSpan? pauseBetweenPages = null)
+    /// <param name="pauseBetweenRequests">How long to wait between pages and before each notice file, to be
+    /// polite to TED. Default: 1 second.</param>
+    public TedClient(HttpClient? http = null, TimeSpan? pauseBetweenRequests = null)
     {
         _http = http ?? new HttpClient { Timeout = Timeout };
-        _pauseBetweenPages = pauseBetweenPages ?? TimeSpan.FromSeconds(1);
+        _pauseBetweenRequests = pauseBetweenRequests ?? TimeSpan.FromSeconds(1);
+    }
+
+    /// <summary>The address of a notice's full file (eForms XML), e.g. for "714650-2026".</summary>
+    public static string NoticeXmlUrl(string publicationNumber)
+    {
+        return $"https://ted.europa.eu/en/notice/{Uri.EscapeDataString(publicationNumber)}/xml";
     }
 
     /// <summary>
@@ -88,7 +96,14 @@ public class TedClient
         for (var page = 1; ; page++)
         {
             var request = new TedSearchRequest { Query = query, Fields = Fields, Limit = PageSize, Page = page };
-            var answer = await PostWithRetryAsync(request, cancellationToken);
+
+            // JsonContent turns our request object into a JSON body. "() =>" makes a new request per attempt:
+            // a request can only be sent once.
+            using var response = await SendWithRetryAsync(
+                () => new HttpRequestMessage(HttpMethod.Post, SearchUrl) { Content = JsonContent.Create(request) },
+                cancellationToken);
+            var answer = await response.Content.ReadFromJsonAsync<TedSearchResponse>(cancellationToken)
+                ?? throw new HttpRequestException("TED sent an empty answer.");
             notices.AddRange(answer.Notices);
 
             // A page that isn't full, or everything collected: that was the last page.
@@ -103,13 +118,27 @@ public class TedClient
                     $"TED has {answer.TotalNoticeCount} notices for {query}: more than {MaxPages} pages. Ask for a shorter period.");
             }
 
-            await Task.Delay(_pauseBetweenPages, cancellationToken);
+            await Task.Delay(_pauseBetweenRequests, cancellationToken);
         }
     }
 
-    // Sends one page request. Retries a network error, a timeout, "too many requests" (429) or a server
-    // error (5xx) twice; any other error answer (like 400 "bad query") is thrown straight away.
-    private async Task<TedSearchResponse> PostWithRetryAsync(TedSearchRequest request, CancellationToken cancellationToken)
+    /// <summary>
+    /// Fetches one notice's full file (eForms XML), after the polite pause. Read it with TedAwardXml.
+    /// Throws HttpRequestException if TED can't be reached or doesn't have it (after retries).
+    /// </summary>
+    public async Task<string> GetNoticeXmlAsync(string publicationNumber, CancellationToken cancellationToken = default)
+    {
+        await Task.Delay(_pauseBetweenRequests, cancellationToken);
+
+        var url = NoticeXmlUrl(publicationNumber);
+        using var response = await SendWithRetryAsync(() => new HttpRequestMessage(HttpMethod.Get, url), cancellationToken);
+        return await response.Content.ReadAsStringAsync(cancellationToken);
+    }
+
+    // Sends a request and returns the successful answer. Retries a network error, a timeout, "too many
+    // requests" (429) or a server error (5xx) twice; any other error answer (like 400 "bad query" or 404
+    // "not found") is thrown straight away, because asking again wouldn't change it.
+    private async Task<HttpResponseMessage> SendWithRetryAsync(Func<HttpRequestMessage> makeRequest, CancellationToken cancellationToken)
     {
         // A "for" loop with no end condition: the "return" or a thrown error is the only way out.
         for (var attempt = 0; ; attempt++)
@@ -119,28 +148,29 @@ public class TedClient
 
             try
             {
-                // JsonContent turns our request object into a JSON body. A new one per attempt: a body can only be sent once.
-                using var response = await _http.PostAsync(SearchUrl, JsonContent.Create(request), cancellationToken);
-
+                using var request = makeRequest();
+                var response = await _http.SendAsync(request, cancellationToken);
                 if (response.IsSuccessStatusCode)
                 {
-                    return await response.Content.ReadFromJsonAsync<TedSearchResponse>(cancellationToken)
-                        ?? throw new HttpRequestException("TED sent an empty answer.");
+                    return response; // the caller reads it, then disposes it with "using"
                 }
 
-                var isTemporary = response.StatusCode == HttpStatusCode.TooManyRequests || (int)response.StatusCode >= 500;
-                if (!isTemporary || isLastAttempt)
+                using (response)
                 {
-                    // Include the start of TED's answer: for a bad query it says what's wrong.
-                    var body = await response.Content.ReadAsStringAsync(cancellationToken);
-                    throw new HttpRequestException(
-                        $"TED answered {(int)response.StatusCode}: {body[..Math.Min(body.Length, 300)]}", null, response.StatusCode);
-                }
+                    var isTemporary = response.StatusCode == HttpStatusCode.TooManyRequests || (int)response.StatusCode >= 500;
+                    if (!isTemporary || isLastAttempt)
+                    {
+                        // Include the start of TED's answer: for a bad query it says what's wrong.
+                        var body = await response.Content.ReadAsStringAsync(cancellationToken);
+                        throw new HttpRequestException(
+                            $"TED answered {(int)response.StatusCode}: {body[..Math.Min(body.Length, 300)]}", null, response.StatusCode);
+                    }
 
-                // "Retry-After: 20" = TED asks us to wait 20 seconds. Respect it (up to MaxRetryAfter).
-                if (response.Headers.RetryAfter?.Delta is { } retryAfter)
-                {
-                    delay = retryAfter < MaxRetryAfter ? retryAfter : MaxRetryAfter;
+                    // "Retry-After: 20" = TED asks us to wait 20 seconds. Respect it (up to MaxRetryAfter).
+                    if (response.Headers.RetryAfter?.Delta is { } retryAfter)
+                    {
+                        delay = retryAfter < MaxRetryAfter ? retryAfter : MaxRetryAfter;
+                    }
                 }
             }
             catch (Exception ex) when ((ex is HttpRequestException { StatusCode: null } or TaskCanceledException)
