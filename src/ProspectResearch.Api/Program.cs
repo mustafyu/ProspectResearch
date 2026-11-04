@@ -1,12 +1,16 @@
 using ProspectResearch.Api.Auth;
+using ProspectResearch.Api.Collector;
 using ProspectResearch.Api.Endpoints;
 using ProspectResearch.Api.Searches;
 using ProspectResearch.Core.AI;
 using ProspectResearch.Core.Brreg;
+using ProspectResearch.Core.Collector;
 using ProspectResearch.Core.Data;
 using ProspectResearch.Core.Enrichment;
+using ProspectResearch.Core.Events;
 using ProspectResearch.Core.History;
 using ProspectResearch.Core.Search;
+using ProspectResearch.Core.Ted;
 using ProspectResearch.Core.Usage;
 using Scalar.AspNetCore;
 
@@ -58,6 +62,11 @@ builder.Services.AddSingleton(new AiUsageService(searchHistory, monthlyAiSearche
 builder.Services.AddSingleton<SearchJobStore>();
 builder.Services.AddSingleton<SearchQueue>();
 builder.Services.AddHostedService<SearchWorker>();
+
+// The event collector: fetches TED in the background every few hours into the TriggerEvents table
+// ("Collector" in appsettings.json; see Collector/CollectorWorker.cs).
+builder.Services.AddSingleton(new TedCollector(new TedClient(), new EventStore(databasePath)));
+builder.Services.AddHostedService<CollectorWorker>();
 
 // A small in-memory cache (used for the municipality list).
 builder.Services.AddMemoryCache();
