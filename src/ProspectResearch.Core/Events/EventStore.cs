@@ -1,0 +1,120 @@
+using Microsoft.EntityFrameworkCore;
+using ProspectResearch.Core.Data;
+using ProspectResearch.Core.Models;
+
+namespace ProspectResearch.Core.Events;
+
+/// <summary>
+/// Saves the events the collector finds, and reads them back for searches.
+/// Each source is read again and again (every 6 hours), so saving must never make duplicates: an event is
+/// identified by its source, the source's ID and (for awards with several winners) the contractor. Seeing a
+/// known event again updates it (e.g. a changed deadline) instead of adding a new row.
+/// Like SearchHistory, every method opens its own short-lived database connection, so one EventStore can be
+/// shared by the whole app.
+/// </summary>
+public class EventStore
+{
+    private readonly DbContextOptions<ProspectDbContext> _options;
+    private readonly TimeProvider _time;
+
+    // "string? databasePath = null" is optional: leave it out to use the default location.
+    // The TimeProvider is the clock; tests pass a pretend one. Leave it out to use the real clock.
+    public EventStore(string? databasePath = null, TimeProvider? time = null)
+    {
+        _options = ProspectDbContext.CreateOptions(databasePath);
+        _time = time ?? TimeProvider.System;
+    }
+
+    private ProspectDbContext CreateDb()
+    {
+        return new ProspectDbContext(_options);
+    }
+
+    /// <summary>
+    /// Saves events from the sources. New ones are added; ones already saved are updated with the latest
+    /// values, keeping when they were first seen. Org numbers are cleaned up (invalid ones become null).
+    /// The same event twice in one call is saved once (the last one wins).
+    /// Returns how many were added and how many were updated.
+    /// </summary>
+    public async Task<(int Added, int Updated)> SaveAsync(IEnumerable<TriggerEvent> events)
+    {
+        var now = _time.GetUtcNow().UtcDateTime;
+
+        // Clean up first, then keep one event per identity: a dictionary with the identity as its key.
+        var unique = new Dictionary<(string Source, string SourceId, string ContractorKey), TriggerEvent>();
+        foreach (var e in events)
+        {
+            // Every source event has an ID: without one we can't tell events apart. That's a bug in the collector.
+            if (string.IsNullOrWhiteSpace(e.Source) || string.IsNullOrWhiteSpace(e.SourceId))
+            {
+                throw new ArgumentException("Every event needs a Source and a SourceId.", nameof(events));
+            }
+
+            e.BuyerOrgNumber = OrgNumber.Normalise(e.BuyerOrgNumber);
+            e.ContractorOrgNumber = OrgNumber.Normalise(e.ContractorOrgNumber);
+            e.ContractorKey = ContractorKeyOf(e);
+            unique[(e.Source, e.SourceId, e.ContractorKey)] = e;
+        }
+
+        using var db = CreateDb();
+        var added = 0;
+        var updated = 0;
+
+        // One database query per source finds the events we already have.
+        foreach (var source in unique.Values.GroupBy(e => e.Source))
+        {
+            var sourceIds = source.Select(e => e.SourceId).Distinct().ToList();
+            var alreadySaved = await db.TriggerEvents
+                .Where(e => e.Source == source.Key && sourceIds.Contains(e.SourceId))
+                .ToDictionaryAsync(e => (e.Source, e.SourceId, e.ContractorKey));
+
+            foreach (var e in source)
+            {
+                e.LastSeenAt = now;
+
+                if (alreadySaved.TryGetValue((e.Source, e.SourceId, e.ContractorKey), out var saved))
+                {
+                    // Keep the saved row's own number and first-seen time; take every other value from the source.
+                    e.Id = saved.Id;
+                    e.FirstSeenAt = saved.FirstSeenAt;
+                    db.Entry(saved).CurrentValues.SetValues(e);
+                    updated++;
+                }
+                else
+                {
+                    e.Id = 0; // 0 = "new row": the database picks the number
+                    e.FirstSeenAt = now;
+                    db.TriggerEvents.Add(e);
+                    added++;
+                }
+            }
+        }
+
+        // Nothing is written until here; then all changes are written together.
+        await db.SaveChangesAsync();
+        return (added, updated);
+    }
+
+    /// <summary>
+    /// Events published on or after this day, newest first. Searches will filter further (region, type).
+    /// </summary>
+    public async Task<List<TriggerEvent>> ListPublishedSinceAsync(DateOnly since)
+    {
+        using var db = CreateDb();
+        return await db.TriggerEvents
+            .AsNoTracking()
+            .Where(e => e.PublishedOn >= since)
+            .OrderByDescending(e => e.PublishedOn)
+            .ThenBy(e => e.Id)
+            .ToListAsync();
+    }
+
+    // Tells the winners of one award apart: the org number if there is one, otherwise the name
+    // (upper case, so "Aursnes Bygg AS" and "AURSNES BYGG AS" are the same). Empty without a contractor.
+    private static string ContractorKeyOf(TriggerEvent e)
+    {
+        return e.ContractorOrgNumber
+            ?? e.ContractorName?.Trim().ToUpperInvariant()
+            ?? "";
+    }
+}

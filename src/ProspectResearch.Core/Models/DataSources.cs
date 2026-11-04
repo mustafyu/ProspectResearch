@@ -16,4 +16,10 @@ public static class DataSources
 
     // Found on the company's own website, e.g. on its contact page.
     public const string CompanyWebsite = "Company website";
+
+    // The EU's tender database (Tenders Electronic Daily): Norwegian tenders and awards above the EU threshold.
+    public const string Ted = "TED";
+
+    // Norway's national tender database, including the smaller jobs that TED doesn't have.
+    public const string Doffin = "Doffin";
 }
