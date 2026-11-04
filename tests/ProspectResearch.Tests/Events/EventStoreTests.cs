@@ -164,4 +164,18 @@ public class EventStoreTests : IAsyncLifetime
 
         Assert.Equal(["2026-102", "2026-101"], saved.Select(e => e.SourceId));
     }
+
+    [Fact]
+    public async Task LatestPublishedOn_IsTheNewestDayForThatSource_OrNull()
+    {
+        Assert.Null(await _store.LatestPublishedOnAsync(DataSources.Doffin)); // nothing saved yet
+
+        var recent = Tender("2026-102");
+        recent.PublishedOn = new DateOnly(2026, 10, 30);
+        var award = Award("723841-2025", "959870373", "Aursnes Bygg AS"); // TED, 25 October
+        await _store.SaveAsync([Tender("2026-101"), recent, award]);
+
+        Assert.Equal(new DateOnly(2026, 10, 30), await _store.LatestPublishedOnAsync(DataSources.Doffin));
+        Assert.Equal(new DateOnly(2026, 10, 25), await _store.LatestPublishedOnAsync(DataSources.Ted));
+    }
 }

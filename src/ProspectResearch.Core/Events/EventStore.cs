@@ -109,6 +109,19 @@ public class EventStore
             .ToListAsync();
     }
 
+    /// <summary>
+    /// The publication day of the newest saved event from one source, or null if none is saved yet.
+    /// The collector uses it to know where to continue (see TedCollector).
+    /// </summary>
+    public async Task<DateOnly?> LatestPublishedOnAsync(string source)
+    {
+        using var db = CreateDb();
+        // "(DateOnly?)" makes Max return null for an empty table, instead of throwing an error.
+        return await db.TriggerEvents
+            .Where(e => e.Source == source)
+            .MaxAsync(e => (DateOnly?)e.PublishedOn);
+    }
+
     // Tells the winners of one award apart: the org number if there is one, otherwise the name
     // (upper case, so "Aursnes Bygg AS" and "AURSNES BYGG AS" are the same). Empty without a contractor.
     private static string ContractorKeyOf(TriggerEvent e)
