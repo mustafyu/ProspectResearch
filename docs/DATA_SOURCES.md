@@ -7,7 +7,7 @@ What the sources in [PRODUCT_DIRECTION.md](../PRODUCT_DIRECTION.md) really give,
 | Source | Access | Møre og Romsdal, 12 months | Strong | Weak |
 |---|---|---|---|---|
 | **Doffin** | Free key (`DOFFIN_API_KEY`), 30 req/min | 171 open tenders, 28 awards | deadline 100 %, description 100 %, buyer org no. 100 %, small jobs (from NOK 0.8 M) | place = county only |
-| **TED** | Open, no key | 62 open tenders, 19 awards | winner + org no. 100 %, bids 100 % | start date 16–27 %, town 11–18 % |
+| **TED** | Open, no key | 62 open tenders, 19 awards | winner + org no. from each award's full file (87 % nationally), bids 100 % | start date 16–27 %, town 11–18 %; the search's winner field lists every bidder |
 | **NAV job feed** | Public test token; own token for production | ~5 % of all ads | employer org no. 78 % | occupation groups don't identify contractors |
 | **Brønnøysund** | Open | – | company data, sub-units, changes feeds | role "last changed" alone isn't reliable |
 | **Kartverket** | Open | – | address, town and municipality → coordinates | straight line ≠ road distance |
@@ -15,7 +15,7 @@ What the sources in [PRODUCT_DIRECTION.md](../PRODUCT_DIRECTION.md) really give,
 | **Municipal postlists / eInnsyn** | Blocked by robots.txt | – | – | not usable |
 | **Municipal + county news** | Open HTML pages (RSS blocked) | 67 articles in 4 weeks (4 sites), ~4 real building events | sometimes names the contractor and the start | keyword filter alone is noisy |
 
-**Both Doffin and TED are needed:** of 27 TED award winners in Møre og Romsdal, 19 are also in Doffin, 8 are only in TED. Nationally (12 months), 272 of the 811 different winner org numbers are only in TED. De-duplicate events (e.g. by winner org number + buyer + date).
+**Both Doffin and TED are needed:** of 27 TED award winners in Møre og Romsdal, 19 are also in Doffin, 8 are only in TED. Nationally (12 months), 272 of the 811 different winner org numbers are only in TED. De-duplicate events (e.g. by winner org number + buyer + date). *Caution (2026-11-04): these TED counts came from the search field `winner-identifier`, which lists every bidder, not only the winners (see "TED winners" below), so they are too high. Recount after E2, when Doffin is collected too.*
 
 ## All of Norway, per county
 
@@ -45,7 +45,7 @@ Measured 2026-11-03 for the last 12 months (construction, CPV 45000000). Doffin 
 - **Volume:** about 65 Doffin construction tenders a week nationally (~300 in the last 4 weeks), plus ~1,300 new permit projects per 4 weeks in Matrikkelen. Vestland, Trøndelag, Rogaland and Akershus are the biggest; Vestfold, Telemark and Finnmark the smallest.
 - **No county:** 6 % of Doffin tenders (`anyw` = "anywhere", e.g. Bane NOR, purchasing groups) and 8 % of TED tenders (only the country code `NOR`) give no county. Fall back to the buyer's business address (Brønnøysund).
 - **NUTS → county (verified by the buyers in each code, e.g. NO084 = Bærum, Lillestrøm, Asker):** the table above. The 2024 NUTS codes match the 15 counties one to one.
-- **Winners nationally:** Doffin awards have a winner on all 628 notices, with an org number for 943 of 962 winners (98 %). TED awards have a winner ID on 500 of 595 (84 %), with an org number for 1,277 of 1,296 winners. In Møre og Romsdal TED was 100 %, so don't count on it everywhere.
+- **Winners nationally:** Doffin awards have a winner on all 628 notices, with an org number for 943 of 962 winners (98 %). TED (corrected 2026-11-04, from the award files, 24 months): 1,137 award notices give 1,621 winners, 1,405 of them (87 %) with name + org number, 39 with a name only, and 177 awards with no winner named; 782 different winners. (The first count, "1,277 of 1,296 winners", counted every bidder.)
 
 ## Doffin (Norwegian tenders and awards, incl. the small ones)
 
@@ -93,6 +93,8 @@ All of Norway, 12 months: 2,360 construction notices (1,525 tenders, 595 awards,
 
 **Winner IDs** are Norwegian org numbers, but in several formats: `959870373`, `914 366 240`, `NO913536770MVA` (VAT format). Keep the 9 digits and check the last (mod-11) digit; anything else (8 digits, a name, a typo) = no org number (`Models/OrgNumber.Normalise`).
 
+**TED winners: the search can't tell winners from bidders (found 2026-11-04).** Despite its name, the search field `winner-identifier` holds the org number of **every company that bid**; `winner-name` only names the real winners. Checked against 5 award files: in 725241-2026 two companies bid and only BMO Entreprenør AS won; in 750446-2026 five bid and one won; when every bidder won (714650-2026, 734131-2026) the two lists are the same length. The exact winners are in each award's full file (eForms XML, `https://ted.europa.eu/en/notice/{id}/xml`, allowed by robots.txt): signed contract (`SettledContract`) → winning tender (`LotTender`) → bidder (`TenderingParty`) → company (`Organization`, name + org number). The collector reads that file for every award (`Ted/TedAwardXml`), one request per award: the 24-month backfill took about 30 minutes, later runs under a minute. Using the search field alone gave 2,664 "contract won" events in 24 months; the files give 1,621, so about 1,040 were bidders that lost. The files also list every bidder, which E2 can use for "likely bidders" on open tenders.
+
 ## "Ny i området": award winners from outside the county
 
 The rule (see PRODUCT_DIRECTION.md): a contractor winner (main industry 41/42/43) whose business address is in another county **and** that has no sub-unit (underenhet) in the project's county.
@@ -107,6 +109,8 @@ The rule (see PRODUCT_DIRECTION.md): a contractor winner (main industry 41/42/43
 | No usable org number | 2 | 1 |
 
 The naive check ("head office outside the county") would have tagged 10 TED winners, 9 of them wrongly. Found: **BMO Elektro AS** (Bergen), **Stenseth Maskin AS** (Orkland), **Minel Land Elektriske AS** (Nordre Land).
+
+*Correction (2026-11-04): the TED column counted every bidder as a winner (see "TED winners" above). From the award files, the same period has 20 real TED winners in Møre og Romsdal, not 28; the breakdown above isn't recounted yet. BMO Elektro AS is confirmed as a real TED winner (418579-2026), so the TED "Ny i området" result stands. The Doffin column is not affected: Doffin names the winner per lot.*
 
 ## NAV job feed (pam-stilling-feed)
 
@@ -156,7 +160,14 @@ Tested 2026-11-03 on the county (`mrfylke.no/nyheiter/`) and Ålesund, Molde and
 - **NTB Kommunikasjon** (press releases): RSS `https://kommunikasjon.ntb.no/rss/releases/latest` has only the newest 25 (about one day), so it must be read several times a day. Nothing about building in Møre og Romsdal on the test day. Mynewsdesk and contractors' own news pages are not measured yet.
 - **Paywalled local papers** (Sunnmørsposten, Romsdals Budstikke, Tidens Krav, ...) are never used.
 
-**AI extraction test (pending):** the script sends each of the 20 matches to Claude Haiku 5.5 (`claude-haiku-5-5`, $0.10 / $0.50 per million tokens on 2026-11-03) with a fixed JSON schema (event type, project, place, buyer, contractor, start, value, exact quote) and checks in code that the quote is really in the article. Estimated cost: well under NOK 1. Not run yet: the API key was refused (401).
+**AI extraction test (run 2026-11-04):** each of the 20 matches was sent to Claude Haiku 5.5 (`claude-haiku-5-5`, $0.10 / $0.50 per million tokens) with a fixed JSON schema (event type, project, place, buyer, contractor, start, value, exact quote), and code checked that the quote is really in the article.
+
+- **Cost:** 47,033 input + 2,850 output tokens = **$0.006 (about NOK 0.07)** for 20 articles.
+- **Found all 4 real events**, with the right type: Ørsta KKS (tender, six bids, building starts early 2027), Fjellgata (work starting, contractor "Blindheim Maskin og Transport AS", 20 October), Brusdalsvatnet (demolition going on, contractor "ikke kjent") and Orta ferjekai (planned project).
+- **One more real one** I had missed by hand: Ålesund plans up to 12 small houses on three municipal plots, start planned 2027 (planned project → "Prosjekter jeg følger").
+- **No guessed contractors:** every unnamed contractor came back as "ikke kjent". All 20 quotes were found word for word in their article.
+- **One false positive:** a budget article ("Vil ha meir pengar til sjukehus og fylkesvegar") came back as an open tender, but **with an empty quote**. Rule for the real version: an event without a non-empty quote that is found in the text is dropped. With that rule the result was 5 of 5 right.
+- The other 14 matches (ferry timetables, grants, budgets, a condolence notice) were correctly "not a building event": the AI step fixes the keyword filter's ~20 % precision.
 
 ## Kartverket (distance)
 
