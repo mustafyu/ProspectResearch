@@ -163,6 +163,8 @@ public static class AdminCommands
         Console.WriteLine("  create-invite   create an invite code for a new user");
         Console.WriteLine("  list-invites    show all invite codes and whether they're used");
         Console.WriteLine("  reset-password  give a user a new password (when they forgot theirs)");
+        Console.WriteLine("Other commands:");
+        Console.WriteLine("  collect         fetch new tenders and awards from TED into the database");
         Console.WriteLine("Example: dotnet run --project src/ProspectResearch.Console -- create-invite");
         Console.WriteLine("Add --database <path> to use another database file (e.g. for testing).");
     }

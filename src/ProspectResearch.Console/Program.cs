@@ -16,8 +16,15 @@ using ProspectResearch.Core.Search;
 // Make the Windows terminal show Norwegian letters (æ, ø, å) correctly.
 Console.OutputEncoding = Encoding.UTF8;
 
-// Admin commands, e.g. "dotnet run --project src/ProspectResearch.Console -- create-admin".
+// Commands, e.g. "dotnet run --project src/ProspectResearch.Console -- create-admin".
 // "args" holds whatever was typed after "--". No args = the normal search below.
+// "collect" fetches events (tenders, awards) into the database; the others are admin commands.
+if (args.Length > 0 && args[0] == "collect")
+{
+    await CollectCommand.RunAsync(args);
+    return;
+}
+
 if (args.Length > 0)
 {
     await AdminCommands.RunAsync(args);
