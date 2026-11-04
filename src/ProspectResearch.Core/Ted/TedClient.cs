@@ -1,6 +1,6 @@
 using System.Globalization;
-using System.Net;
 using System.Net.Http.Json;
+using ProspectResearch.Core.Http;
 
 namespace ProspectResearch.Core.Ted;
 
@@ -35,12 +35,8 @@ public class TedClient
         "winner-identifier", "winner-name",
     ];
 
-    // How long one request may take, and how long to wait before the 1st and 2nd retry.
+    // How long one request may take. (Retries: see Http/RetryingRequests.)
     private static readonly TimeSpan Timeout = TimeSpan.FromSeconds(30);
-    private static readonly TimeSpan[] RetryDelays = [TimeSpan.FromSeconds(1), TimeSpan.FromSeconds(3)];
-
-    // If TED says "too many requests, wait N seconds", we wait, but never longer than this.
-    private static readonly TimeSpan MaxRetryAfter = TimeSpan.FromSeconds(60);
 
     private readonly HttpClient _http;
     private readonly TimeSpan _pauseBetweenRequests;
@@ -99,8 +95,10 @@ public class TedClient
 
             // JsonContent turns our request object into a JSON body. "() =>" makes a new request per attempt:
             // a request can only be sent once.
-            using var response = await SendWithRetryAsync(
+            using var response = await RetryingRequests.SendAsync(
+                _http,
                 () => new HttpRequestMessage(HttpMethod.Post, SearchUrl) { Content = JsonContent.Create(request) },
+                "TED",
                 cancellationToken);
             var answer = await response.Content.ReadFromJsonAsync<TedSearchResponse>(cancellationToken)
                 ?? throw new HttpRequestException("TED sent an empty answer.");
@@ -131,56 +129,7 @@ public class TedClient
         await Task.Delay(_pauseBetweenRequests, cancellationToken);
 
         var url = NoticeXmlUrl(publicationNumber);
-        using var response = await SendWithRetryAsync(() => new HttpRequestMessage(HttpMethod.Get, url), cancellationToken);
+        using var response = await RetryingRequests.SendAsync(_http, () => new HttpRequestMessage(HttpMethod.Get, url), "TED", cancellationToken);
         return await response.Content.ReadAsStringAsync(cancellationToken);
-    }
-
-    // Sends a request and returns the successful answer. Retries a network error, a timeout, "too many
-    // requests" (429) or a server error (5xx) twice; any other error answer (like 400 "bad query" or 404
-    // "not found") is thrown straight away, because asking again wouldn't change it.
-    private async Task<HttpResponseMessage> SendWithRetryAsync(Func<HttpRequestMessage> makeRequest, CancellationToken cancellationToken)
-    {
-        // A "for" loop with no end condition: the "return" or a thrown error is the only way out.
-        for (var attempt = 0; ; attempt++)
-        {
-            var isLastAttempt = attempt == RetryDelays.Length;
-            var delay = RetryDelays[Math.Min(attempt, RetryDelays.Length - 1)];
-
-            try
-            {
-                using var request = makeRequest();
-                var response = await _http.SendAsync(request, cancellationToken);
-                if (response.IsSuccessStatusCode)
-                {
-                    return response; // the caller reads it, then disposes it with "using"
-                }
-
-                using (response)
-                {
-                    var isTemporary = response.StatusCode == HttpStatusCode.TooManyRequests || (int)response.StatusCode >= 500;
-                    if (!isTemporary || isLastAttempt)
-                    {
-                        // Include the start of TED's answer: for a bad query it says what's wrong.
-                        var body = await response.Content.ReadAsStringAsync(cancellationToken);
-                        throw new HttpRequestException(
-                            $"TED answered {(int)response.StatusCode}: {body[..Math.Min(body.Length, 300)]}", null, response.StatusCode);
-                    }
-
-                    // "Retry-After: 20" = TED asks us to wait 20 seconds. Respect it (up to MaxRetryAfter).
-                    if (response.Headers.RetryAfter?.Delta is { } retryAfter)
-                    {
-                        delay = retryAfter < MaxRetryAfter ? retryAfter : MaxRetryAfter;
-                    }
-                }
-            }
-            catch (Exception ex) when ((ex is HttpRequestException { StatusCode: null } or TaskCanceledException)
-                                       && !isLastAttempt && !cancellationToken.IsCancellationRequested)
-            {
-                // A network problem or timeout (not an error answer from TED, which has a StatusCode, and not
-                // the caller cancelling), with attempts left: retry below.
-            }
-
-            await Task.Delay(delay, cancellationToken);
-        }
     }
 }
