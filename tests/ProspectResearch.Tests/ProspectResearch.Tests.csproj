@@ -29,8 +29,10 @@
 
   <ItemGroup>
     <!-- Saved answers from real APIs (e.g. Ted/Fixtures/), so tests never need the internet.
-         They're copied next to the test program, where the tests read them. -->
-    <None Include="**\Fixtures\*.json" CopyToOutputDirectory="PreserveNewest" />
+         They're copied next to the test program, where the tests read them.
+         "Exclude" skips the bin/obj build folders: without it, the copies already in bin match the pattern
+         too, and every build copies them one folder deeper. -->
+    <None Include="**\Fixtures\*.json;**\Fixtures\*.xml" Exclude="$(DefaultItemExcludes)" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
 </Project>
