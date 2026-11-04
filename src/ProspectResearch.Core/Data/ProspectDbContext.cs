@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
 using ProspectResearch.Core.Accounts;
+using ProspectResearch.Core.Events;
 using ProspectResearch.Core.History;
 using ProspectResearch.Core.Models;
 
@@ -8,7 +9,7 @@ namespace ProspectResearch.Core.Data;
 
 /// <summary>
 /// Describes our database for Entity Framework (EF) Core: which tables exist and where the file is.
-/// Only code in the Data, Accounts and History folders should use this class directly.
+/// Only code in the Data, Accounts, History and Events folders should use this class directly.
 /// </summary>
 // ": IdentityUserContext<AppUser>" builds on EF's DbContext and adds the tables ASP.NET Core Identity
 // needs for user accounts (AspNetUsers and a few small helper tables). We add our own tables below.
@@ -38,6 +39,9 @@ public class ProspectDbContext : IdentityUserContext<AppUser>
 
     // The "SavedSearches" table: every search a user ran, with a snapshot of its result.
     public DbSet<SavedSearch> SavedSearches => Set<SavedSearch>();
+
+    // The "TriggerEvents" table: tenders, awards and other events the collector found (see Events/).
+    public DbSet<TriggerEvent> TriggerEvents => Set<TriggerEvent>();
 
     /// <summary>
     /// The settings for our SQLite file. An empty path means the default location above.
@@ -101,6 +105,26 @@ public class ProspectDbContext : IdentityUserContext<AppUser>
                 .HasConversion(time => time, time => DateTime.SpecifyKind(time, DateTimeKind.Utc));
             search.Property(s => s.FinishedAt)
                 .HasConversion(time => time, time => time == null ? null : DateTime.SpecifyKind(time.Value, DateTimeKind.Utc));
+        });
+
+        modelBuilder.Entity<TriggerEvent>(e =>
+        {
+            // The same event must never be saved twice: the database refuses a second row with the same
+            // source, source ID and contractor. EventStore looks events up by this too, so it's also fast.
+            e.HasIndex(x => new { x.Source, x.SourceId, x.ContractorKey }).IsUnique();
+
+            // Searches pick recent events, and later the events of one contractor: indexes make both fast.
+            e.HasIndex(x => x.PublishedOn);
+            e.HasIndex(x => x.ContractorOrgNumber);
+
+            // Save the type as text ("OpenTender") instead of a number.
+            e.Property(x => x.Type).HasConversion<string>();
+
+            // Mark the times as UTC again when they're read (SQLite forgets it), like for SavedSearch.
+            e.Property(x => x.FirstSeenAt)
+                .HasConversion(time => time, time => DateTime.SpecifyKind(time, DateTimeKind.Utc));
+            e.Property(x => x.LastSeenAt)
+                .HasConversion(time => time, time => DateTime.SpecifyKind(time, DateTimeKind.Utc));
         });
     }
 }

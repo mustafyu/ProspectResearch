@@ -189,6 +189,82 @@ namespace ProspectResearch.Core.Data.Migrations
                     b.ToTable("InviteCodes");
                 });
 
+            modelBuilder.Entity("ProspectResearch.Core.Events.TriggerEvent", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("BuyerName")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("BuyerOrgNumber")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("ContractorKey")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("ContractorName")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("ContractorOrgNumber")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("CountyNumber")
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateOnly?>("Deadline")
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime>("FirstSeenAt")
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime>("LastSeenAt")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("MunicipalityNumber")
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateOnly>("PublishedOn")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Source")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("SourceId")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("SourceUrl")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Type")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<decimal?>("ValueNok")
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ContractorOrgNumber");
+
+                    b.HasIndex("PublishedOn");
+
+                    b.HasIndex("Source", "SourceId", "ContractorKey")
+                        .IsUnique();
+
+                    b.ToTable("TriggerEvents");
+                });
+
             modelBuilder.Entity("ProspectResearch.Core.History.SavedSearch", b =>
                 {
                     b.Property<Guid>("Id")
