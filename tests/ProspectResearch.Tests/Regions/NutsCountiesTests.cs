@@ -1,6 +1,6 @@
-using ProspectResearch.Core.Ted;
+using ProspectResearch.Core.Regions;
 
-namespace ProspectResearch.Tests.Ted;
+namespace ProspectResearch.Tests.Regions;
 
 /// <summary>
 /// Tests for NutsCounties: TED's place codes must give the right county, and codes that don't name one of

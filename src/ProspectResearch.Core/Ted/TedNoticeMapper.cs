@@ -2,6 +2,7 @@ using System.Globalization;
 using System.Text.Json;
 using ProspectResearch.Core.Events;
 using ProspectResearch.Core.Models;
+using ProspectResearch.Core.Regions;
 
 namespace ProspectResearch.Core.Ted;
 

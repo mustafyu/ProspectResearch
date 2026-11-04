@@ -1,9 +1,9 @@
-namespace ProspectResearch.Core.Ted;
+namespace ProspectResearch.Core.Regions;
 
 /// <summary>
-/// Translates the EU's place codes (NUTS) that TED uses into Norwegian county (fylke) numbers.
-/// TED says where a job is done ("place of performance") and where the buyer is with codes like "NO0A3";
-/// we store the county as Brønnøysund's 2-digit number ("15" = Møre og Romsdal), like the rest of the app.
+/// Translates the EU's place codes (NUTS) that TED and Doffin use into Norwegian county (fylke) numbers.
+/// Both say where a job is done with codes like "NO0A3" (TED also where the buyer is); we store the county
+/// as Brønnøysund's 2-digit number ("15" = Møre og Romsdal), like the rest of the app.
 /// The table is NUTS 2024 (today's 15 counties), checked in phase 1 against each code's biggest buyers
 /// (see docs/DATA_SOURCES.md).
 /// </summary>
