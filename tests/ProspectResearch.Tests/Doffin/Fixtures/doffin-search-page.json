@@ -1,0 +1,368 @@
+{
+  "numHitsTotal": 7,
+  "numHitsAccessible": 7,
+  "hits": [
+    {
+      "id": "2025-117569",
+      "buyer": [
+        {
+          "id": "c82e16599856b1991be7cc2806369dbf",
+          "organizationId": "938583986",
+          "name": "Notodden kommune"
+        }
+      ],
+      "heading": "Barneskole på Sem",
+      "description": "Notodden kommune (org.nr. 938 583 986) skal bygge om Heddal ungdomsskole til Sem barneskoleArbeidene skal utføres som en …",
+      "locationId": [
+        "NO094"
+      ],
+      "estimatedValue": {
+        "currencyCode": "NOK",
+        "amount": 100000000.0
+      },
+      "type": "ANNOUNCEMENT_OF_COMPETITION",
+      "allTypes": [
+        "COMPETITION",
+        "ANNOUNCEMENT_OF_COMPETITION"
+      ],
+      "status": "EXPIRED",
+      "issueDate": "2025-11-20T15:11:27Z",
+      "deadline": "2026-01-08T22:59:00Z",
+      "publicationDate": "2025-11-20",
+      "receivedTenders": null,
+      "allReceivedTenders": null,
+      "cpvCodes": [
+        "45262700",
+        "45210000",
+        "71200000"
+      ],
+      "limitedDataFlag": null,
+      "doffinClassicUrl": null,
+      "lots": [
+        {
+          "heading": "Barneskole på Sem",
+          "description": "Notodden kommune (org.nr. 938 583 986) skal bygge om Heddal ungdomsskole til Sem barneskoleArbeidene skal utføres som en …",
+          "winner": []
+        }
+      ]
+    },
+    {
+      "id": "2025-118876",
+      "buyer": [
+        {
+          "id": "0f5223b4541cca6e7a1cfe09866c2ef9",
+          "organizationId": "971278374",
+          "name": "STATSBYGG"
+        }
+      ],
+      "heading": "2025/5519 Rammeavtale med én leverandør for  Grunnarbeider på Svalbard",
+      "description": "Rammeavtale med én leverandør for  Grunnarbeider på Svalbard",
+      "locationId": [
+        "anyw"
+      ],
+      "estimatedValue": null,
+      "type": "ANNOUNCEMENT_OF_COMPETITION",
+      "allTypes": [
+        "ANNOUNCEMENT_OF_COMPETITION",
+        "COMPETITION"
+      ],
+      "status": "EXPIRED",
+      "issueDate": "2025-12-02T08:51:45Z",
+      "deadline": "2026-01-07T11:00:00Z",
+      "publicationDate": "2025-12-03",
+      "receivedTenders": null,
+      "allReceivedTenders": null,
+      "cpvCodes": [
+        "45233300",
+        "44000000",
+        "44100000"
+      ],
+      "limitedDataFlag": null,
+      "doffinClassicUrl": null,
+      "lots": [
+        {
+          "heading": "2025/5519 Rammeavtale med én leverandør for  Grunnarbeider på Svalbard",
+          "description": "Rammeavtale med én leverandør for  Grunnarbeider på Svalbard",
+          "winner": []
+        }
+      ]
+    },
+    {
+      "id": "2025-117859",
+      "buyer": [
+        {
+          "id": "8ed6139700ffdea0b599bb7c0b3537b5",
+          "organizationId": "975950662",
+          "name": "Forsvarsbygg"
+        }
+      ],
+      "heading": "R01912 - Utstyrsleie - REVE, Distrikt Vestland og Sørvest",
+      "description": "Formålet med rammeavtalen er å dekke behovet for leie av utstyr, maskiner og verktøy. Det vil leies inn utstyr i forbind …",
+      "locationId": [
+        "NO0A1",
+        "NO092"
+      ],
+      "estimatedValue": null,
+      "type": "ANNOUNCEMENT_OF_COMPETITION",
+      "allTypes": [
+        "COMPETITION",
+        "ANNOUNCEMENT_OF_COMPETITION"
+      ],
+      "status": "EXPIRED",
+      "issueDate": "2025-11-24T18:51:30Z",
+      "deadline": "2025-12-05T11:00:00Z",
+      "publicationDate": "2025-11-24",
+      "receivedTenders": null,
+      "allReceivedTenders": null,
+      "cpvCodes": [
+        "43000000",
+        "44211000",
+        "39710000"
+      ],
+      "limitedDataFlag": null,
+      "doffinClassicUrl": null,
+      "lots": [
+        {
+          "heading": "R01912 - Utstyrsleie - REVE, Distrikt Vestland og Sørvest",
+          "description": "Formålet med rammeavtalen er å dekke behovet for leie av utstyr, maskiner og verktøy. Det vil leies inn utstyr i forbind …",
+          "winner": []
+        }
+      ]
+    },
+    {
+      "id": "2025-118792",
+      "buyer": [
+        {
+          "id": "24f5002b4816434bef14ce06b9b57b12",
+          "organizationId": "940 101 808",
+          "name": "Tromsø kommune"
+        }
+      ],
+      "heading": "Rammeavtale Kontroll av passiv brannsikring",
+      "description": "Tromsø kommune inkl. kommunale foretak, har behov for kontroll av passive brannsikringstiltak på nybygg/ombygginger. Kon …",
+      "locationId": [
+        "NO072"
+      ],
+      "estimatedValue": {
+        "currencyCode": "NOK",
+        "amount": 13000000.0
+      },
+      "type": "ANNOUNCEMENT_OF_CONCLUSION_OF_CONTRACT",
+      "allTypes": [
+        "ANNOUNCEMENT_OF_CONCLUSION_OF_CONTRACT",
+        "RESULT"
+      ],
+      "status": null,
+      "issueDate": "2025-12-01T14:13:35Z",
+      "deadline": null,
+      "publicationDate": "2025-12-03",
+      "receivedTenders": 0,
+      "allReceivedTenders": [
+        {
+          "type": "tenders",
+          "total": 0
+        },
+        {
+          "type": "t-esubm",
+          "total": 1
+        }
+      ],
+      "cpvCodes": [
+        "45261400",
+        "45343100",
+        "45340000"
+      ],
+      "limitedDataFlag": null,
+      "doffinClassicUrl": null,
+      "lots": [
+        {
+          "heading": "Rammeavtale Kontroll av passiv brannsikring",
+          "description": "Tromsø kommune inkl. kommunale foretak, har behov for kontroll av passive brannsikringstiltak på nybygg/ombygginger. Kon …",
+          "winner": [
+            {
+              "id": "4b0cb477e10157721622261e7fa29bed",
+              "organizationId": "912854892",
+              "name": "c&m brannsikring as"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "2025-119293",
+      "buyer": [
+        {
+          "id": "25d3d7139fd3235bd4fe5d030fb0d166",
+          "organizationId": "997 391 853",
+          "name": "Innherred Anskaffelser"
+        },
+        {
+          "id": "caad97f2232661edfd137adfee71fcf9",
+          "organizationId": "938587051",
+          "name": "Levanger kommune"
+        }
+      ],
+      "heading": "Maskinentreprenørtjenester",
+      "description": "Levanger kommune skal inngå parallelle rammeavtaler for maskinentreprenørtjenester.",
+      "locationId": [
+        "NO060"
+      ],
+      "estimatedValue": {
+        "currencyCode": "NOK",
+        "amount": 20000000.0
+      },
+      "type": "ANNOUNCEMENT_OF_CONCLUSION_OF_CONTRACT",
+      "allTypes": [
+        "ANNOUNCEMENT_OF_CONCLUSION_OF_CONTRACT",
+        "RESULT"
+      ],
+      "status": null,
+      "issueDate": "2025-12-04T19:48:17Z",
+      "deadline": "2026-10-30T00:00:00Z",
+      "publicationDate": "2025-12-08",
+      "receivedTenders": 12,
+      "allReceivedTenders": [
+        {
+          "type": "tenders",
+          "total": 12
+        },
+        {
+          "type": "t-esubm",
+          "total": 0
+        }
+      ],
+      "cpvCodes": [
+        "50000000",
+        "45000000",
+        "45500000"
+      ],
+      "limitedDataFlag": null,
+      "doffinClassicUrl": null,
+      "lots": [
+        {
+          "heading": "Generell del",
+          "description": "Levanger kommune skal inngå rammeavtale med inntil 3 leverandører på maskinentreprenørtjenester.",
+          "winner": [
+            {
+              "id": "2578938182d9bb5c5bee3fd85ecc5a23",
+              "organizationId": "997970977",
+              "name": "Troll Entreprenør as"
+            },
+            {
+              "id": "2578938182d9bb5c5bee3fd85ecc5a23",
+              "organizationId": "997970977",
+              "name": "Troll Entreprenør as"
+            }
+          ]
+        },
+        {
+          "heading": "Maskinentreprenørtjenester - kravspesifikasjon og tildelingskriterier - Levanger kommune",
+          "description": "Levanger kommune skal ha rammeavtaler på maskinentreprenørtjenester",
+          "winner": [
+            {
+              "id": "2578938182d9bb5c5bee3fd85ecc5a23",
+              "organizationId": "997970977",
+              "name": "Troll Entreprenør as"
+            },
+            {
+              "id": "35c7a36a44a4806148121901f4c0c9b9",
+              "organizationId": "912665143",
+              "name": "Trond Tverå AS"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "2025-118874",
+      "buyer": [
+        {
+          "id": "1ddb0d8d169a24996cb554e9c0840a34",
+          "organizationId": "964981515",
+          "name": "Tingvoll kommune"
+        }
+      ],
+      "heading": "Markedsdialog - Tingvoll Blålys, ombygging av Tingvollsenteret",
+      "description": "Tingvoll kommune inviterer aktuelle leverandører til markedsdialog i forbindelse med kommende anskaffelse av detaljprosj …",
+      "locationId": [
+        "NO0A3"
+      ],
+      "estimatedValue": null,
+      "type": "ADVISORY_NOTICE",
+      "allTypes": [
+        "PLANNING",
+        "ADVISORY_NOTICE"
+      ],
+      "status": null,
+      "issueDate": "2025-12-02T08:01:30Z",
+      "deadline": null,
+      "publicationDate": "2025-12-03",
+      "receivedTenders": null,
+      "allReceivedTenders": null,
+      "cpvCodes": [
+        "45220000",
+        "71300000",
+        "71311000"
+      ],
+      "limitedDataFlag": null,
+      "doffinClassicUrl": null,
+      "lots": [
+        {
+          "heading": "Markedsdialog - Tingvoll Blålys, ombygging av Tingvollsenteret",
+          "description": "Tingvoll kommune inviterer aktuelle leverandører til markedsdialog i forbindelse med kommende anskaffelse av detaljprosj …",
+          "winner": []
+        }
+      ]
+    },
+    {
+      "id": "2025-118718",
+      "buyer": [
+        {
+          "id": "2019fefe6b9c062f3455994c51501269",
+          "organizationId": "997391853",
+          "name": "Inderøy kommune"
+        }
+      ],
+      "heading": "(25266) Midlertidig Sakshaug skole, totalentreprise",
+      "description": "Konkurransen gjelder leie av midlertidig Sakshaug skole for Inderøy kommune i planlagt anleggsperiode 2026 og delvis 202 …",
+      "locationId": [
+        "NO060"
+      ],
+      "estimatedValue": null,
+      "type": "CANCELLED_OR_MISSING_CONCLUSION_OF_CONTRACT",
+      "allTypes": [
+        "RESULT",
+        "CANCELLED_OR_MISSING_CONCLUSION_OF_CONTRACT"
+      ],
+      "status": null,
+      "issueDate": "2025-12-01T21:10:35Z",
+      "deadline": null,
+      "publicationDate": "2025-12-02",
+      "receivedTenders": 3,
+      "allReceivedTenders": [
+        {
+          "type": "tenders",
+          "total": 3
+        },
+        {
+          "type": "t-esubm",
+          "total": 0
+        }
+      ],
+      "cpvCodes": [
+        "45210000",
+        "45214000",
+        "45214200"
+      ],
+      "limitedDataFlag": null,
+      "doffinClassicUrl": null,
+      "lots": [
+        {
+          "heading": "(25266) Midlertidig Sakshaug skole, totalentreprise",
+          "description": "Konkurransen gjelder leie av midlertidig Sakshaug skole for Inderøy kommune i planlagt anleggsperiode 2026 og delvis 202 …",
+          "winner": []
+        }
+      ]
+    }
+  ]
+}
