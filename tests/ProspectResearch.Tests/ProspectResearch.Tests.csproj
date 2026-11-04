@@ -27,4 +27,10 @@
     <ProjectReference Include="..\..\src\ProspectResearch.Core\ProspectResearch.Core.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <!-- Saved answers from real APIs (e.g. Ted/Fixtures/), so tests never need the internet.
+         They're copied next to the test program, where the tests read them. -->
+    <None Include="**\Fixtures\*.json" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
 </Project>

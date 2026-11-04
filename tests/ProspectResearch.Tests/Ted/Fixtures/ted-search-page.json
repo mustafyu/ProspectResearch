@@ -1,0 +1,321 @@
+{
+  "notices": [
+    {
+      "place-of-performance": [
+        "NO084",
+        "NOR",
+        "NO084",
+        "NOR"
+      ],
+      "title-proc": {
+        "eng": "Ulverud Community School - renovation - market dialogue"
+      },
+      "notice-type": "pin-only",
+      "publication-number": "711328-2026",
+      "publication-date": "2026-10-15+02:00",
+      "buyer-name": {
+        "eng": [
+          "Nittedal kommune"
+        ]
+      },
+      "buyer-country-sub": [
+        "NO084"
+      ],
+      "organisation-identifier-buyer": [
+        "971643870"
+      ]
+    },
+    {
+      "place-of-performance": [
+        "NO0A2",
+        "NOR",
+        "NO0A2",
+        "NOR"
+      ],
+      "title-proc": {
+        "eng": "Storavatnet bus station"
+      },
+      "notice-type": "cn-standard",
+      "publication-number": "712748-2026",
+      "publication-date": "2026-10-15+02:00",
+      "buyer-name": {
+        "eng": [
+          "Vestland fylkeskommune"
+        ]
+      },
+      "buyer-country-sub": [
+        "NO0A2"
+      ],
+      "organisation-identifier-buyer": [
+        "821311632"
+      ]
+    },
+    {
+      "place-of-performance": [
+        "NO0A1",
+        "NOR",
+        "NO0A1",
+        "NOR"
+      ],
+      "title-proc": {
+        "eng": "2026/1586 - Parallel framework agreements for electrical installation works in Stavanger and the surrounding area."
+      },
+      "notice-type": "can-standard",
+      "publication-number": "714650-2026",
+      "total-value-cur": [
+        "NOK"
+      ],
+      "buyer-country-sub": [
+        "NO081"
+      ],
+      "total-value": 120000000,
+      "winner-identifier": [
+        "943506698",
+        "981513886"
+      ],
+      "publication-date": "2026-10-15+02:00",
+      "buyer-name": {
+        "eng": [
+          "STATSBYGG"
+        ]
+      },
+      "winner-name": {
+        "eng": [
+          "SOLLAND ELEKTRO AS",
+          "Rogaland Elektro AS"
+        ]
+      },
+      "organisation-identifier-buyer": [
+        "971278374"
+      ]
+    },
+    {
+      "place-of-performance": [
+        "NO083",
+        "NOR",
+        "NO083",
+        "NOR"
+      ],
+      "title-proc": {
+        "eng": "E2 - Automation"
+      },
+      "notice-type": "can-standard",
+      "publication-number": "718780-2026",
+      "result-value-notice": "25000000",
+      "total-value-cur": [
+        "NOK"
+      ],
+      "buyer-country-sub": [
+        "NO083"
+      ],
+      "total-value": 25000000,
+      "winner-identifier": [
+        "932315041"
+      ],
+      "publication-date": "2026-10-19+02:00",
+      "buyer-name": {
+        "eng": [
+          "Movar Iks"
+        ]
+      },
+      "winner-name": {
+        "eng": [
+          "Guard Automation AS"
+        ]
+      },
+      "organisation-identifier-buyer": [
+        "959272204"
+      ],
+      "result-value-cur-notice": "NOK"
+    },
+    {
+      "place-of-performance": [
+        "NO081",
+        "NOR",
+        "NO081",
+        "NOR",
+        "anyw"
+      ],
+      "title-proc": {
+        "eng": "Bridge renewal Region Stor-Oslo 2026-2027"
+      },
+      "notice-type": "can-standard",
+      "publication-number": "725241-2026",
+      "result-value-notice": "57584710",
+      "total-value-cur": [
+        "NOK"
+      ],
+      "buyer-country-sub": [
+        "NO081"
+      ],
+      "total-value": 57584710,
+      "winner-identifier": [
+        "976098412",
+        "944024875"
+      ],
+      "publication-date": "2026-10-20+02:00",
+      "buyer-name": {
+        "eng": [
+          "Bane NOR SF"
+        ]
+      },
+      "winner-name": {
+        "eng": [
+          "BMO Entreprenør AS"
+        ]
+      },
+      "organisation-identifier-buyer": [
+        "917082308"
+      ],
+      "result-value-cur-notice": "NOK"
+    },
+    {
+      "place-of-performance": [
+        "NO085",
+        "NO094",
+        "NOR",
+        "NOR",
+        "NO085",
+        "NO094",
+        "NOR",
+        "NOR"
+      ],
+      "title-proc": {
+        "eng": "Framework agreement for fixed maths zones"
+      },
+      "deadline-receipt-tender-date-lot": [
+        "2026-11-03Z"
+      ],
+      "notice-type": "cn-standard",
+      "publication-number": "728337-2026",
+      "total-value-cur": [
+        "NOK"
+      ],
+      "buyer-country-sub": [
+        "NO085"
+      ],
+      "estimated-value-cur-proc": "NOK",
+      "total-value": 14400000,
+      "publication-date": "2026-10-21+02:00",
+      "buyer-name": {
+        "eng": [
+          "Viken Vest innkjøpssamarbeid"
+        ]
+      },
+      "estimated-value-proc": "14400000",
+      "organisation-identifier-buyer": [
+        "954597482"
+      ]
+    },
+    {
+      "place-of-performance": [
+        "NOR",
+        "NOR"
+      ],
+      "title-proc": {
+        "eng": "Procurement of access lines and related services for Nav ́s network system."
+      },
+      "notice-type": "can-standard",
+      "publication-number": "733370-2026",
+      "result-value-notice": "113254080.00",
+      "total-value-cur": [
+        "NOK"
+      ],
+      "buyer-country-sub": [
+        "NO071"
+      ],
+      "total-value": 113254080,
+      "winner-identifier": [
+        "NO981929055MVA"
+      ],
+      "publication-date": "2026-10-22+02:00",
+      "buyer-name": {
+        "eng": [
+          "ARBEIDS OG VELFERDSETATEN"
+        ]
+      },
+      "winner-name": {
+        "eng": [
+          "Telia Norge AS"
+        ]
+      },
+      "organisation-identifier-buyer": [
+        "889640782"
+      ],
+      "result-value-cur-notice": "NOK"
+    },
+    {
+      "place-of-performance": [
+        "NO085",
+        "NO020",
+        "NOR",
+        "NOR",
+        "NO085",
+        "NO020",
+        "NOR",
+        "NOR"
+      ],
+      "title-proc": {
+        "eng": "Framework agreement bridge maintenance Innlandet and Buskerud 2027-2028"
+      },
+      "deadline-receipt-tender-date-lot": [
+        "2026-11-26Z"
+      ],
+      "notice-type": "cn-standard",
+      "publication-number": "741144-2026",
+      "total-value-cur": [
+        "NOK"
+      ],
+      "buyer-country-sub": [
+        "NO081"
+      ],
+      "estimated-value-cur-proc": "NOK",
+      "total-value": 280000000,
+      "publication-date": "2026-10-27+01:00",
+      "buyer-name": {
+        "eng": [
+          "Statens vegvesen"
+        ]
+      },
+      "estimated-value-proc": "280000000",
+      "organisation-identifier-buyer": [
+        "971032081"
+      ]
+    },
+    {
+      "place-of-performance": [
+        "NO082",
+        "NOR",
+        "NO082",
+        "NOR"
+      ],
+      "title-proc": {
+        "eng": "Procurement of a framework agreement - mechanical assembly"
+      },
+      "deadline-receipt-tender-date-lot": [
+        "2024-12-02Z"
+      ],
+      "notice-type": "cn-standard",
+      "publication-number": "667982-2024",
+      "total-value-cur": [
+        "NOK"
+      ],
+      "buyer-country-sub": [
+        "NO082"
+      ],
+      "estimated-value-cur-proc": "NOK",
+      "total-value": 20000000,
+      "publication-date": "2024-11-04+01:00",
+      "buyer-name": {
+        "eng": [
+          "DRAMMEN KOMMUNE"
+        ]
+      },
+      "estimated-value-proc": "20000000.00",
+      "organisation-identifier-buyer": [
+        "921234554"
+      ]
+    }
+  ],
+  "totalNoticeCount": 9
+}

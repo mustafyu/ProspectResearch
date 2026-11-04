@@ -1,0 +1,185 @@
+using System.Text.Json;
+using ProspectResearch.Core.Events;
+using ProspectResearch.Core.Models;
+using ProspectResearch.Core.Ted;
+
+namespace ProspectResearch.Tests.Ted;
+
+/// <summary>
+/// Tests for TedNoticeMapper, mostly on real TED notices saved in Fixtures/ted-search-page.json (fetched
+/// 2026-11-04 with TedClient's fields). Each notice was picked for one case: a tender without a deadline,
+/// awards with two winners, more org numbers than names, no place of performance, several counties, an old
+/// county code, and an early notice that must give no events.
+/// </summary>
+public class TedNoticeMapperTests
+{
+    // The fixture, read once for all tests ("static" = shared by the whole class).
+    private static readonly List<TedNotice> Fixture = LoadFixture();
+
+    private static List<TedNotice> LoadFixture()
+    {
+        // The test project copies Fixtures/*.json next to the test program (see the .csproj).
+        var path = Path.Combine(AppContext.BaseDirectory, "Ted", "Fixtures", "ted-search-page.json");
+        return JsonSerializer.Deserialize<TedSearchResponse>(File.ReadAllText(path))!.Notices;
+    }
+
+    private static List<TriggerEvent> EventsFor(string publicationNumber)
+    {
+        return TedNoticeMapper.ToEvents(Fixture.Single(n => n.PublicationNumber == publicationNumber));
+    }
+
+    // A made-up notice for cases the fixture doesn't have. Only for the fields a test is about.
+    private static TedNotice MadeUp(string json)
+    {
+        return JsonSerializer.Deserialize<TedNotice>(json)!;
+    }
+
+    // ---- Tenders ----
+
+    [Fact]
+    public void Tender_BecomesAnOpenTender_WithEverythingTedSays()
+    {
+        var tender = Assert.Single(EventsFor("728337-2026"));
+
+        Assert.Equal(EventType.OpenTender, tender.Type);
+        Assert.Equal(DataSources.Ted, tender.Source);
+        Assert.Equal("728337-2026", tender.SourceId);
+        Assert.Equal("https://ted.europa.eu/en/notice/-/detail/728337-2026", tender.SourceUrl);
+        Assert.Equal("Framework agreement for fixed maths zones", tender.Title);
+        Assert.Equal(new DateOnly(2026, 10, 21), tender.PublishedOn);
+        Assert.Equal(new DateOnly(2026, 11, 3), tender.Deadline);
+        Assert.Equal(14_400_000m, tender.ValueNok);
+        Assert.Equal("Viken Vest innkjøpssamarbeid", tender.BuyerName);
+        Assert.Equal("954597482", tender.BuyerOrgNumber);
+        Assert.Null(tender.ContractorName);
+        Assert.Null(tender.ContractorOrgNumber);
+    }
+
+    [Fact]
+    public void Tender_WithoutDeadlineOrValue_LeavesThemEmpty()
+    {
+        var tender = Assert.Single(EventsFor("712748-2026"));
+
+        Assert.Null(tender.Deadline);
+        Assert.Null(tender.ValueNok);
+        Assert.Equal("46", tender.CountyNumber); // Vestland
+    }
+
+    [Fact]
+    public void Tender_WithSeveralLots_GetsTheEarliestDeadline()
+    {
+        var notice = MadeUp("""
+            {"publication-number": "1-2026", "notice-type": "cn-standard", "publication-date": "2026-10-01+02:00",
+             "deadline-receipt-tender-date-lot": ["2026-11-27Z", "2026-11-20Z", "2026-12-01Z"]}
+            """);
+
+        Assert.Equal(new DateOnly(2026, 11, 20), Assert.Single(TedNoticeMapper.ToEvents(notice)).Deadline);
+    }
+
+    [Fact]
+    public void Value_InAnotherCurrency_IsLeftOut()
+    {
+        var notice = MadeUp("""
+            {"publication-number": "1-2026", "notice-type": "cn-standard", "publication-date": "2026-10-01+02:00",
+             "estimated-value-proc": "1000000", "estimated-value-cur-proc": "EUR"}
+            """);
+
+        Assert.Null(Assert.Single(TedNoticeMapper.ToEvents(notice)).ValueNok);
+    }
+
+    // ---- Awards and winners ----
+
+    [Fact]
+    public void Award_WithTwoWinners_GivesOneContractWonPerWinner()
+    {
+        var events = EventsFor("714650-2026");
+
+        Assert.All(events, e => Assert.Equal(EventType.ContractWon, e.Type));
+        Assert.Equal(
+            [("943506698", "SOLLAND ELEKTRO AS"), ("981513886", "Rogaland Elektro AS")],
+            events.Select(e => (e.ContractorOrgNumber, e.ContractorName)));
+        Assert.All(events, e => Assert.Equal(120_000_000m, e.ValueNok)); // from "total-value"
+        Assert.All(events, e => Assert.Null(e.Deadline));
+    }
+
+    [Fact]
+    public void Award_UsesTheAwardedValue()
+    {
+        var award = Assert.Single(EventsFor("733370-2026"));
+
+        Assert.Equal(113_254_080m, award.ValueNok); // "113254080.00"
+        Assert.Equal("NO981929055MVA", award.ContractorOrgNumber); // as TED wrote it: EventStore cleans it up
+    }
+
+    [Fact]
+    public void Award_WithMoreOrgNumbersThanNames_KeepsTheOrgNumbers_WithoutGuessingNames()
+    {
+        // TED lists 2 org numbers but only 1 name: we can't know which number the name belongs to.
+        var events = EventsFor("725241-2026");
+
+        Assert.Equal(["976098412", "944024875"], events.Select(e => e.ContractorOrgNumber));
+        Assert.All(events, e => Assert.Null(e.ContractorName));
+    }
+
+    [Fact]
+    public void Award_WithTheSameWinnerForTwoLots_GivesOneEvent_WithItsName()
+    {
+        var notice = MadeUp("""
+            {"publication-number": "1-2026", "notice-type": "can-standard", "publication-date": "2026-10-01+02:00",
+             "winner-identifier": ["959870373", "NO959870373MVA"], "winner-name": {"eng": ["Aursnes Bygg AS"]}}
+            """);
+
+        var award = Assert.Single(TedNoticeMapper.ToEvents(notice));
+        Assert.Equal(("959870373", "Aursnes Bygg AS"), (award.ContractorOrgNumber, award.ContractorName));
+    }
+
+    [Fact]
+    public void Award_WithoutWinner_IsKept_WithoutAContractor()
+    {
+        var notice = MadeUp("""
+            {"publication-number": "1-2026", "notice-type": "can-standard", "publication-date": "2026-10-01+02:00"}
+            """);
+
+        var award = Assert.Single(TedNoticeMapper.ToEvents(notice));
+        Assert.Null(award.ContractorOrgNumber);
+        Assert.Null(award.ContractorName);
+    }
+
+    // ---- County ----
+
+    [Theory]
+    [InlineData("714650-2026", "11")]  // the work is in Rogaland, the buyer (Statsbygg) in Oslo: the work wins
+    [InlineData("725241-2026", "03")]  // Oslo, plus "anyw" (anywhere), which is ignored
+    [InlineData("733370-2026", "18")]  // no county for the work, only "NOR": the buyer's county (Nordland)
+    [InlineData("728337-2026", "33")]  // Buskerud and Telemark: the buyer is in Buskerud, one of them
+    [InlineData("741144-2026", null)]  // Buskerud and Innlandet, the buyer in Oslo: can't tell
+    [InlineData("667982-2024", null)]  // Viken (before 2024): several of today's counties
+    public void County_FollowsThePlaceOfPerformance_ThenTheBuyer(string publicationNumber, string? expected)
+    {
+        Assert.All(EventsFor(publicationNumber), e => Assert.Equal(expected, e.CountyNumber));
+    }
+
+    // ---- Notices that give no events ----
+
+    [Fact]
+    public void EarlyNotice_GivesNoEvents()
+    {
+        Assert.Empty(EventsFor("711328-2026")); // "pin-only": a market dialogue, no tender yet
+    }
+
+    [Theory]
+    [InlineData("""{"notice-type": "cn-standard", "publication-date": "2026-10-01+02:00"}""")]                              // no ID
+    [InlineData("""{"publication-number": "1-2026", "notice-type": "cn-standard", "publication-date": "1. oktober"}""")] // unreadable date
+    public void NoticeWithoutIdOrDate_GivesNoEvents(string json)
+    {
+        Assert.Empty(TedNoticeMapper.ToEvents(MadeUp(json)));
+    }
+
+    [Fact]
+    public void EveryNoticeInTheFixture_CanBeRead()
+    {
+        // 9 notices: 1 early notice (no events), 4 tenders, 4 awards with 1 + 2 + 2 + 1 winners.
+        Assert.Equal(9, Fixture.Count);
+        Assert.Equal(10, Fixture.Sum(n => TedNoticeMapper.ToEvents(n).Count));
+    }
+}
