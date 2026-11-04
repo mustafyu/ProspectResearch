@@ -24,7 +24,7 @@ A company is only shown if **something happened recently** (an event/trigger). S
 |---|---|---|
 | Open tender (anbud) | Doffin / TED | Highest – contractors price site setup (rigg) into their bid now |
 | Contract won (tildeling) | Doffin / TED, press releases | High – contractor plans the site before start |
-| Approved project (rammetillatelse), contractor not chosen | Municipal case records, news | Medium – early signal, "follow" |
+| Approved project (rammetillatelse), contractor not chosen | Matrikkelen (Kartverket), news | Medium – early signal, "follow" |
 | Job ads (contractor hiring) | NAV job feed | Low – relationship opener |
 | New company / new daglig leder | Brønnøysund | Low – relationship opener |
 
@@ -42,6 +42,7 @@ The row's fact line says why, with the source: e.g. "Hovedkontor i Bergen, ingen
 ### Pipeline per search
 
 1. **Fit filter (yes/no, no points):** within the depot's delivery radius; type of work matches what the customer rents; small/medium contractor (big ones hidden by default, with a note); not bankrupt / being wound up.
+   - **Big contractor (decided 2026-11-03):** on a fixed list (AF, Veidekke, Skanska, NCC, Backe, Betonmast, …) **or** more than 200 employees **or** revenue over NOK 500 M. Revenue is included because employee counts in Brønnøysund are unreliable.
 2. **Must have ≥ 1 recent event** (roughly last 3 weeks; tenders until their deadline).
 3. **Sort by timing:** open tenders (earliest deadline) → contracts won (earliest construction start) → approved projects (earliest start) → job ads / new leader (newest first).
 4. **Risk is a separate flag** (green/yellow/red from accounts: loss, falling revenue, bankruptcy announcements). It never changes the order.
@@ -56,10 +57,11 @@ The row's fact line says why, with the source: e.g. "Hovedkontor i Bergen, ingen
 - **NAV job feed** (`pam-stilling-feed`, open) – job ads.
 - **Brønnøysund** (already used) – company data, roles (daglig leder + change date), accounts, announcements/updates. Store the CEO's name and compare next time to detect a real CEO change (the role group's `lastChanged` alone is not reliable).
 - **Kartverket address search** (free) – geocode depot and site for distance. *Verify endpoint.*
+- **Matrikkelen building points** (Kartverket, open data, CC BY 4.0) – **approved projects come from here, not from municipal case records** (decided 2026-11-03): each building's permit status (RA = rammetillatelse, IG = igangsettingstillatelse), type, municipality and map point, files updated daily. It has no applicant or contractor ("Entreprenør: ikke kjent"), and no date for the status change, so the collector stores each status and notices the changes itself.
 
 **Step 2 – public web text (AI extracts the facts):** county/municipality/Statens vegvesen/Kystverket news pages, press releases (NTB Kommunikasjon, Mynewsdesk), contractors' own news pages.
 
-**Step 3 – later/harder:** municipal building cases and post journals (fragmented; only ~17 of 357 municipalities on eInnsyn).
+**Step 3 – later/harder:** municipal building cases and post journals (fragmented; only ~17 of 357 municipalities on eInnsyn). *Checked 2026-11-03: eInnsyn's API, the Public 360 postlists (Molde, Kristiansund) and the municipal websites' `/innsyn` pages all disallow robots, so this is out unless we get an agreement (e.g. an eInnsyn API key from Digdir).*
 
 **Never:** paywalled news, Byggfakta (blocks crawlers), anything disallowed by `robots.txt`.
 
@@ -74,7 +76,7 @@ Cost rules: APIs are parsed with plain code; use templates instead of AI where p
 
 ## MVP scope
 
-- **One region: Møre og Romsdal.** Collect API data for all of Norway (cheap), but add web-text sources and sell in this region first.
+- **All of Norway (changed 2026-11-03; was Møre og Romsdal only).** We sell to rental firms in every county, and collect TED, Doffin and Matrikkelen for all of Norway. Each customer still only sees their own area (depot + radius). Web-text sources (news, press releases) are added county by county.
 - Customer setup: what they rent (multi-select + free text), depot address(es), delivery radius (15/30/50 km/whole county), include big contractors (off by default).
 - Output: results page + (later) a weekly email. Start with a one-time paid list; monthly subscription (no lock-in) later.
 
