@@ -23,11 +23,20 @@ public static class TedNoticeMapper
         return $"https://ted.europa.eu/en/notice/-/detail/{Uri.EscapeDataString(publicationNumber)}";
     }
 
+    /// <summary>Whether a notice is a contract award, whose winners are best read from its full file.</summary>
+    public static bool IsAward(TedNotice notice)
+    {
+        return AwardTypes.Contains(notice.NoticeType ?? "");
+    }
+
     /// <summary>
     /// The events in one notice. Empty for notice types we don't use, and for a notice without an ID or a
     /// readable publication date (the collector counts those, so a change in TED's format shows up).
     /// </summary>
-    public static List<TriggerEvent> ToEvents(TedNotice notice)
+    /// <param name="notice">The notice from TED's search.</param>
+    /// <param name="awardParties">For awards: the winners read from the notice's full file (TedAwardXml).
+    /// Null if the file couldn't be fetched; then only the winners' names are used (see Winners).</param>
+    public static List<TriggerEvent> ToEvents(TedNotice notice, TedAwardParties? awardParties = null)
     {
         var noticeType = notice.NoticeType ?? "";
         var isTender = TenderTypes.Contains(noticeType);
@@ -63,7 +72,7 @@ public static class TedNoticeMapper
             return [NewEvent()];
         }
 
-        var winners = Winners(notice);
+        var winners = Winners(notice, awardParties);
         if (winners.Count == 0)
         {
             // An award without a named winner: the contract was still awarded, so keep it, without a contractor.
@@ -79,12 +88,21 @@ public static class TedNoticeMapper
         }).ToList();
     }
 
-    // The winners as (org number, name) pairs. TED gives two separate lists, and leaves out repeated names,
-    // so a notice can have 5 org numbers but 1 name. We only pair them up when the lists are the same length;
-    // otherwise we keep the org numbers without names (E2 looks the names up in Brønnøysund). Never a guess.
-    private static List<(string? OrgNumber, string? Name)> Winners(TedNotice notice)
+    // The winners as (org number, name) pairs.
+    // Best: the notice's full file, which says who signed a contract (awardParties).
+    // Without it, TED's search fields. Careful: "winner-identifier" lists the org number of EVERY company that
+    // bid, while "winner-name" only names the real winners (checked on 5 notices, 2026-11-04). So:
+    // - the same number of each: everyone who bid won, so we pair them up (1st with 1st, ...);
+    // - otherwise: only the names. We can't tell which org number is the winner's, and we never guess
+    //   (E2 looks the names up in Brønnøysund).
+    private static List<(string? OrgNumber, string? Name)> Winners(TedNotice notice, TedAwardParties? awardParties)
     {
-        // The same winner can appear once per lot: keep each org number once, in order.
+        if (awardParties is { Winners.Count: > 0 })
+        {
+            return awardParties.Winners.Select(winner => (winner.OrgNumber, winner.Name)).ToList();
+        }
+
+        // The same bidder can appear once per lot: keep each org number once, in order.
         var ids = TedJson.Texts(notice.WinnerIdentifiers)
             .DistinctBy(raw => OrgNumber.Normalise(raw) ?? raw)
             .ToList();
@@ -94,11 +112,6 @@ public static class TedNoticeMapper
         {
             // Zip pairs the 1st with the 1st, the 2nd with the 2nd, ...
             return ids.Zip(names, (orgNumber, name) => ((string?)orgNumber, (string?)name)).ToList();
-        }
-
-        if (ids.Count > 0)
-        {
-            return ids.Select(orgNumber => ((string?)orgNumber, (string?)null)).ToList();
         }
 
         return names.Select(name => ((string?)null, (string?)name)).ToList();

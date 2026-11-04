@@ -99,8 +99,9 @@ public class TedNotice
     [JsonPropertyName("total-value-cur")]
     public JsonElement TotalValueCurrency { get; set; }
 
-    // Awards: the winners' org numbers (any format) and names. TED can leave out repeated names, so the two
-    // lists don't always line up (see TedNoticeMapper).
+    // Awards: org numbers (any format) and names. Despite its name, "winner-identifier" has the org number of
+    // every company that bid; "winner-name" only names the winners. So the two lists don't always line up
+    // (see TedNoticeMapper.Winners, and TedAwardXml for the exact winners).
     [JsonPropertyName("winner-identifier")]
     public JsonElement WinnerIdentifiers { get; set; }
 

@@ -18,9 +18,7 @@ public class TedNoticeMapperTests
 
     private static List<TedNotice> LoadFixture()
     {
-        // The test project copies Fixtures/*.json next to the test program (see the .csproj).
-        var path = Path.Combine(AppContext.BaseDirectory, "Ted", "Fixtures", "ted-search-page.json");
-        return JsonSerializer.Deserialize<TedSearchResponse>(File.ReadAllText(path))!.Notices;
+        return JsonSerializer.Deserialize<TedSearchResponse>(File.ReadAllText(FakeTed.FixturePath("ted-search-page.json")))!.Notices;
     }
 
     private static List<TriggerEvent> EventsFor(string publicationNumber)
@@ -112,13 +110,35 @@ public class TedNoticeMapperTests
     }
 
     [Fact]
-    public void Award_WithMoreOrgNumbersThanNames_KeepsTheOrgNumbers_WithoutGuessingNames()
+    public void Award_WithMoreOrgNumbersThanNames_KeepsOnlyTheWinnersName()
     {
-        // TED lists 2 org numbers but only 1 name: we can't know which number the name belongs to.
-        var events = EventsFor("725241-2026");
+        // The search lists the org numbers of both bidders, but only names the winner. Without the notice's
+        // full file we can't tell which number is the winner's, so we keep the name only.
+        var award = Assert.Single(EventsFor("725241-2026"));
 
-        Assert.Equal(["976098412", "944024875"], events.Select(e => e.ContractorOrgNumber));
-        Assert.All(events, e => Assert.Null(e.ContractorName));
+        Assert.Equal("BMO Entreprenør AS", award.ContractorName);
+        Assert.Null(award.ContractorOrgNumber);
+    }
+
+    [Fact]
+    public void Award_WithItsFullFile_TakesTheWinnersFromTheSignedContracts()
+    {
+        var notice = Fixture.Single(n => n.PublicationNumber == "725241-2026");
+        var parties = TedAwardXml.Read(File.ReadAllText(FakeTed.FixturePath("ted-notice-725241-2026.xml")));
+
+        var award = Assert.Single(TedNoticeMapper.ToEvents(notice, parties));
+
+        Assert.Equal(("976098412", "BMO Entreprenør AS"), (award.ContractorOrgNumber, award.ContractorName));
+    }
+
+    [Fact]
+    public void Award_WithAFullFileWithoutWinners_FallsBackToTheSearchNames()
+    {
+        var notice = Fixture.Single(n => n.PublicationNumber == "725241-2026");
+
+        var award = Assert.Single(TedNoticeMapper.ToEvents(notice, new TedAwardParties([], [])));
+
+        Assert.Equal("BMO Entreprenør AS", award.ContractorName);
     }
 
     [Fact]
@@ -178,8 +198,8 @@ public class TedNoticeMapperTests
     [Fact]
     public void EveryNoticeInTheFixture_CanBeRead()
     {
-        // 9 notices: 1 early notice (no events), 4 tenders, 4 awards with 1 + 2 + 2 + 1 winners.
+        // 9 notices: 1 early notice (no events), 4 tenders, 4 awards with 2 + 1 + 1 + 1 winners.
         Assert.Equal(9, Fixture.Count);
-        Assert.Equal(10, Fixture.Sum(n => TedNoticeMapper.ToEvents(n).Count));
+        Assert.Equal(9, Fixture.Sum(n => TedNoticeMapper.ToEvents(n).Count));
     }
 }
