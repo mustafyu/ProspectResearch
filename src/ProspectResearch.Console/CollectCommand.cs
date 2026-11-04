@@ -1,15 +1,18 @@
 using ProspectResearch.Core.Collector;
 using ProspectResearch.Core.Data;
+using ProspectResearch.Core.Doffin;
 using ProspectResearch.Core.Events;
 using ProspectResearch.Core.Ted;
 
 // No "namespace" line on purpose (see AdminCommands.cs).
 
 /// <summary>
-/// The "collect" command: runs the event collector once by hand, printing one line per month.
-///   dotnet run --project src/ProspectResearch.Console -- collect
-/// The first time it fetches 24 months of TED notices (about half an hour: one polite request per award);
-/// after that, only what's new.
+/// The "collect" command: runs the event collectors once by hand, printing one line per month.
+///   dotnet run --project src/ProspectResearch.Console -- collect          (TED, then Doffin)
+///   dotnet run --project src/ProspectResearch.Console -- collect ted      (only TED)
+///   dotnet run --project src/ProspectResearch.Console -- collect doffin   (only Doffin)
+/// The first time each source fetches 24 months (TED about half an hour: one polite request per award;
+/// Doffin about 5 minutes); after that, only what's new. Doffin needs the DOFFIN_API_KEY environment variable.
 /// Ctrl+C stops it; every finished month is already saved, and the next run continues from there.
 /// Add "--database &lt;path&gt;" to collect into another database file, e.g. a test database.
 /// The API does the same every 6 hours (CollectorWorker), so this is for testing and for a first fill.
@@ -19,6 +22,34 @@ public static class CollectCommand
     public static async Task RunAsync(string[] args)
     {
         var databasePath = OptionValue(args, "--database");
+
+        // "collect ted" / "collect doffin": the word after "collect", unless it's an option like "--database".
+        var onlySource = args.Length > 1 && !args[1].StartsWith("--") ? args[1].ToLowerInvariant() : null;
+        if (onlySource is not (null or "ted" or "doffin"))
+        {
+            Console.WriteLine($"Unknown source \"{args[1]}\". Use \"collect\", \"collect ted\" or \"collect doffin\".");
+            return;
+        }
+
+        var store = new EventStore(databasePath);
+        var collectors = new List<IEventCollector>();
+        if (onlySource is null or "ted")
+        {
+            collectors.Add(new TedCollector(new TedClient(), store));
+        }
+        if (onlySource is null or "doffin")
+        {
+            // The key is read from the environment and only handed to DoffinClient: never printed.
+            var doffinKey = Environment.GetEnvironmentVariable("DOFFIN_API_KEY");
+            if (string.IsNullOrWhiteSpace(doffinKey))
+            {
+                Console.WriteLine("DOFFIN_API_KEY is not set, so Doffin is skipped. (Set it, then restart the terminal.)");
+            }
+            else
+            {
+                collectors.Add(new DoffinCollector(new DoffinClient(doffinKey), store));
+            }
+        }
 
         // Make sure the database has the latest tables (including TriggerEvents).
         await new CompanyRepository(databasePath).MigrateDatabaseAsync();
@@ -33,24 +64,34 @@ public static class CollectCommand
             Console.WriteLine("Stopping after the current request...");
         };
 
-        var collector = new TedCollector(new TedClient(), new EventStore(databasePath));
-        var progress = new PrintProgress();
+        foreach (var collector in collectors)
+        {
+            if (stop.IsCancellationRequested)
+            {
+                break;
+            }
+            await RunOneAsync(collector, stop.Token);
+        }
+    }
 
-        Console.WriteLine("Collecting from TED (Norwegian construction notices)...");
+    // Runs one source and prints what it did. A failing source doesn't stop the next one.
+    private static async Task RunOneAsync(IEventCollector collector, CancellationToken stopToken)
+    {
+        Console.WriteLine();
+        Console.WriteLine($"Collecting from {collector.Source} (Norwegian construction notices)...");
         try
         {
-            var summary = await collector.CollectAsync(progress, stop.Token);
-            Console.WriteLine();
+            var summary = await collector.CollectAsync(new PrintProgress(), stopToken);
             Console.WriteLine($"Done: {summary}");
         }
-        catch (OperationCanceledException) when (stop.IsCancellationRequested)
+        catch (OperationCanceledException) when (stopToken.IsCancellationRequested)
         {
             Console.WriteLine("Stopped. The months above are saved; run \"collect\" again to continue.");
         }
         catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException or InvalidOperationException)
         {
-            // TED is down, too slow or refused us. The months above are saved.
-            Console.WriteLine($"Collecting from TED failed: {ex.Message}");
+            // The source is down, too slow or refused us (e.g. Doffin 401 = wrong key). The months above are saved.
+            Console.WriteLine($"Collecting from {collector.Source} failed: {ex.Message}");
             Console.WriteLine("The months above are saved; run \"collect\" again later to continue.");
         }
     }
