@@ -1,6 +1,6 @@
 # Data sources (checked 2026-11-03)
 
-What the sources in [PRODUCT_DIRECTION.md](../PRODUCT_DIRECTION.md) really give, measured with read-only calls on real data for the MVP region **Møre og Romsdal** (last 12 months, construction = CPV 45000000). Use these numbers when designing the UI: "ikke kjent" is normal for several fields.
+What the sources in [PRODUCT_DIRECTION.md](../PRODUCT_DIRECTION.md) really give, measured with read-only calls on real data (construction = CPV 45000000). The detailed field checks were done in **Møre og Romsdal** (last 12 months); since we sell in **all of Norway** (decided 2026-11-03), the volumes per county are in [All of Norway, per county](#all-of-norway-per-county). Use these numbers when designing the UI: "ikke kjent" is normal for several fields.
 
 ## Summary
 
@@ -11,15 +11,49 @@ What the sources in [PRODUCT_DIRECTION.md](../PRODUCT_DIRECTION.md) really give,
 | **NAV job feed** | Public test token; own token for production | ~5 % of all ads | employer org no. 78 % | occupation groups don't identify contractors |
 | **Brønnøysund** | Open | – | company data, sub-units, changes feeds | role "last changed" alone isn't reliable |
 | **Kartverket** | Open | – | address, town and municipality → coordinates | straight line ≠ road distance |
+| **Matrikkelen** (building permits) | Open, CC BY 4.0 | 93 projects in 4 weeks, 661 in 12 months | permit status, building type, municipality, map point; daily files | no contractor or applicant, no date of the status change |
+| **Municipal postlists / eInnsyn** | Blocked by robots.txt | – | – | not usable |
+| **Municipal + county news** | Open HTML pages (RSS blocked) | 67 articles in 4 weeks (4 sites), ~4 real building events | sometimes names the contractor and the start | keyword filter alone is noisy |
 
-**Both Doffin and TED are needed:** of 27 TED award winners, 19 are also in Doffin, 8 are only in TED. De-duplicate events (e.g. by winner org number + buyer + date).
+**Both Doffin and TED are needed:** of 27 TED award winners in Møre og Romsdal, 19 are also in Doffin, 8 are only in TED. Nationally (12 months), 272 of the 811 different winner org numbers are only in TED. De-duplicate events (e.g. by winner org number + buyer + date).
+
+## All of Norway, per county
+
+Measured 2026-11-03 for the last 12 months (construction, CPV 45000000). Doffin and TED use NUTS codes for the place; Matrikkelen uses Brønnøysund's county numbers. A notice for several counties is counted in each (132 Doffin notices). "Matrikkelen projects" = buildings that got permit status RA or IG (garages, sheds and cabins left out), grouped by property; see [Matrikkelen](#matrikkelen-building-permits).
+
+| County | NUTS | Nr | Doffin tenders | … last 4 weeks | Doffin awards | TED tenders | TED awards | Matrikkelen projects, 4 weeks | … 12 months |
+|---|---|---|---|---|---|---|---|---|---|
+| Vestland | NO0A2 | 46 | 485 | 45 | 74 | 194 | 69 | 195 | 1,436 |
+| Trøndelag | NO060 | 50 | 331 | 20 | 36 | 151 | 33 | 139 | 1,009 |
+| Nordland | NO071 | 18 | 294 | 32 | 21 | 108 | 21 | 45 | 291 |
+| Rogaland | NO0A1 | 11 | 288 | 20 | 71 | 150 | 62 | 178 | 1,533 |
+| Innlandet | NO020 | 34 | 269 | 29 | 26 | 116 | 28 | 82 | 680 |
+| Oslo | NO081 | 03 | 257 | 30 | 108 | 184 | 117 | 75 | 483 |
+| Akershus | NO084 | 32 | 232 | 11 | 73 | 125 | 72 | 136 | 1,227 |
+| Troms | NO072 | 55 | 205 | 17 | 22 | 77 | 21 | 19 | 266 |
+| Møre og Romsdal | NO0A3 | 15 | 171 | 16 | 28 | 62 | 19 | 93 | 661 |
+| Finnmark | NO073 | 56 | 169 | 8 | 21 | 70 | 17 | 14 | 127 |
+| Agder | NO092 | 42 | 165 | 16 | 33 | 79 | 27 | 101 | 915 |
+| Buskerud | NO085 | 33 | 147 | 12 | 35 | 85 | 32 | 77 | 555 |
+| Østfold | NO083 | 31 | 124 | 10 | 41 | 83 | 43 | 52 | 540 |
+| Telemark | NO094 | 40 | 114 | 10 | 20 | 53 | 13 | 33 | 295 |
+| Vestfold | NO093 | 39 | 88 | 6 | 19 | 64 | 21 | 48 | 459 |
+| Svalbard | – | 21 | – | – | – | – | – | 0 | 7 |
+| **No county given** | `anyw` / `NOR` | – | 207 | 20 | 66 | 122 | 64 | – | – |
+| **Norway (each notice once)** | | | **3,401** | | **628** | **1,525** | **595** | **1,287** | **10,484** |
+
+- **Volume:** about 65 Doffin construction tenders a week nationally (~300 in the last 4 weeks), plus ~1,300 new permit projects per 4 weeks in Matrikkelen. Vestland, Trøndelag, Rogaland and Akershus are the biggest; Vestfold, Telemark and Finnmark the smallest.
+- **No county:** 6 % of Doffin tenders (`anyw` = "anywhere", e.g. Bane NOR, purchasing groups) and 8 % of TED tenders (only the country code `NOR`) give no county. Fall back to the buyer's business address (Brønnøysund).
+- **NUTS → county (verified by the buyers in each code, e.g. NO084 = Bærum, Lillestrøm, Asker):** the table above. The 2024 NUTS codes match the 15 counties one to one.
+- **Winners nationally:** Doffin awards have a winner on all 628 notices, with an org number for 943 of 962 winners (98 %). TED awards have a winner ID on 500 of 595 (84 %), with an org number for 1,277 of 1,296 winners. In Møre og Romsdal TED was 100 %, so don't count on it everywhere.
 
 ## Doffin (Norwegian tenders and awards, incl. the small ones)
 
 - **Endpoint:** `GET https://api.doffin.no/public/v2/search`. Product **"Public API"** on DFØ's developer portal (not "Notices API", which is for publishing).
 - **Key:** environment variable `DOFFIN_API_KEY`, sent as the header `Ocp-Apim-Subscription-Key`. **Never in code, logs, output or git.**
 - **Limit:** 30 requests per minute. On **429**, wait for the `Retry-After` header. Up to 100 hits per page (`numHitsPerPage`, `page`).
-- **Filters that work:** `location` (NUTS, Møre og Romsdal = `NO0A3`), `cpvCode` (hierarchical: `45000000` = all construction), `type` (`COMPETITION`, `RESULT`), `issueDateFrom` (YYYY-MM-DD), `status` (`ACTIVE`). `fromDate` is ignored.
+- **At most 1,000 hits per query** ("Unable to access more than the top 1000 hits"): all of Norway has ~4,600 construction notices a year, so the collector asks **one month at a time** (`issueDateFrom` + `issueDateTo`, ~170–510 per month) and checks `numHitsTotal` before paging.
+- **Filters that work:** `location` (NUTS, Møre og Romsdal = `NO0A3`), `cpvCode` (hierarchical: `45000000` = all construction), `type` (`COMPETITION`, `RESULT`), `issueDateFrom` and `issueDateTo` (YYYY-MM-DD), `status` (`ACTIVE`). `fromDate` is ignored.
 - **Result fields:** `id`, `buyer[]` (name + `organizationId`), `heading`, `description`, `locationId[]` (NUTS), `estimatedValue` (amount, currency), `type` (e.g. `ANNOUNCEMENT_OF_COMPETITION`, `ANNOUNCEMENT_OF_CONCLUSION_OF_CONTRACT`, `ADVISORY_NOTICE`, `CANCELLED_OR_MISSING_CONCLUSION_OF_CONTRACT`), `status`, `issueDate`, `deadline`, `publicationDate`, `receivedTenders`, `cpvCodes[]`, `lots[]` (`heading`, `description`, `winner[]` with name + `organizationId`), `doffinClassicUrl`.
 
 Møre og Romsdal, construction, 12 months: **218 notices** = 171 open tenders, 28 awards, 16 advisory notices, 3 cancelled.
@@ -55,7 +89,9 @@ Møre og Romsdal, construction, 12 months: **92 notices** = 62 open tenders, 19 
 | Town of the work | 11 (18 %) | 2 (11 %) |
 | Street address | 9 (15 %) | 0 |
 
-**Winner IDs** are Norwegian org numbers, but in several formats: `959870373`, `914 366 240`, `NO913536770MVA` (VAT format). Keep the 9 digits; anything else (8 digits, a name) = no org number.
+All of Norway, 12 months: 2,360 construction notices (1,525 tenders, 595 awards, 191 prior information); query `buyer-country=NOR AND classification-cpv=45000000 AND publication-date>=...`, 24 pages of 100, no hit cap met. The field `place-of-performance` returns the NUTS codes (plus `NOR`).
+
+**Winner IDs** are Norwegian org numbers, but in several formats: `959870373`, `914 366 240`, `NO913536770MVA` (VAT format). Keep the 9 digits and check the last (mod-11) digit; anything else (8 digits, a name, a typo) = no org number (`Models/OrgNumber.Normalise`).
 
 ## "Ny i området": award winners from outside the county
 
@@ -85,6 +121,42 @@ The naive check ("head office outside the county") would have tagged 10 TED winn
 - Companies: `/enhetsregisteret/api/enheter/{orgnr}` (business address `forretningsadresse.kommunenummer`; the first two digits = county, Møre og Romsdal = 15), main industry `naeringskode1`.
 - Sub-units (local branches): `/enhetsregisteret/api/underenheter?overordnetEnhet={orgnr}` (`beliggenhetsadresse.kommunenummer`).
 - **Changes feeds:** `/enhetsregisteret/api/oppdateringer/enheter?dato=...` (new / changed / deleted companies, ~7,700 changes per day for all Norway) and `/enhetsregisteret/api/oppdateringer/roller?afterTime=...` (role changes). Store CEO names and compare to detect a real change.
+
+## Matrikkelen (building permits)
+
+Kartverket's building register, the source for "Godkjent prosjekt" events (decided 2026-11-03).
+
+- **Access:** open data, **CC BY 4.0** (commercial use allowed; credit "Kartverket"). Geonorge metadata: "Åpne data", "Ingen begrensninger på bruk". An older product sheet (2019) said "Norge digitalt-begrenset"; the current metadata wins.
+- **Download:** one GML/SOSI/FGDB file per municipality (updated **daily**), per county and for Norway (**weekly**), listed in the Atom feed `https://nedlasting.geonorge.no/geonorge/ATOM-feeds/MatrikkelenBygning_AtomFeedGML.xml` (e.g. `Basisdata_15_More_og_Romsdal_25833_MatrikkelenBygning_GML.zip`, 34 MB zipped, 440 MB unzipped). Read it straight from the zip, building by building (all of Norway took ~15 minutes on this PC).
+- **Fields per building:** `bygningsnummer`, `bygningsstatus`, `bygningstype` (3 digits; first digit 1 = housing, 2 = industry/warehouse/farm, 3 = office/shop, 4 = transport, 5 = hotel/restaurant, 6 = school/culture/sport, 7 = health, 8 = emergency services), `kommunenummer` + `kommunenavn`, `representasjonspunkt` (map point, EUREF89 UTM 33), `oppdateringsdato`, and `bruksenhet` → `matrikkelenhetId` (the property) and `adresseId`.
+- **Status codes:** RA = rammetillatelse, IG = igangsettingstillatelse, MB = midlertidig brukstillatelse, FA = ferdigattest, TB = tatt i bruk (also MF, MT, GR, FS, IP).
+- **Missing:** no applicant, no contractor, no size, no start date, and **no date of the status change** (`oppdateringsdato` is the building's last change of any kind). The history of statuses is only in "Matrikkelen – Bygningspunkt Utvidet", which needs access from Kartverket. → The collector stores each building's status and notices the change itself (new RA, RA → IG).
+- **IG vs RA:** IG usually means the contractor has been chosen already; RA often means it hasn't. Both are "Godkjent prosjekt" with "Entreprenør: ikke kjent".
+- **Møre og Romsdal, last 4 weeks:** 188 buildings updated with RA/IG; without garages, sheds and cabins 119 buildings = **93 projects** (25 semi-detached houses, 23 single houses, 14 warehouses, 9 terraced houses, 6 farm/fishing buildings, 3 apartment blocks, 3 industry, 3 sports halls, ...). Largest: 8 semi-detached houses in Kristiansund, 6 terraced houses in Ørsta.
+- **All of Norway, 12 months:** 10,484 projects (15,014 buildings), of them 1,849 with RA. By type: housing 6,752, industry/warehouse/farm 2,526, school/culture/sport 311, office/shop 238, hotel/restaurant 167, transport 129, other 271.
+
+## Municipal case records and postlists (not usable)
+
+- **eInnsyn** (`einnsyn.no`): the website disallows `/sok` and `/api/`, and `api.einnsyn.no/robots.txt` says `Disallow: /`. Its API uses API keys; using it would need an agreement with Digdir.
+- **Public 360 portals** (`molde.pj.360online.com`, `kristiansund.pj.360online.com`): `Disallow: /`.
+- **Municipal websites** (Acos): `/innsyn` is disallowed. Ålesund shows building cases only in its map portal, and its 2024/2025 cases are missing there.
+- → Building permits come from Matrikkelen instead; news fills in names.
+
+## News (public pages, no AI)
+
+Tested 2026-11-03 on the county (`mrfylke.no/nyheiter/`) and Ålesund, Molde and Kristiansund (`/aktuelt/`). All four run the same website system (Acos), so one reader fits all of them, and probably many other municipalities.
+
+- **robots.txt:** news pages are allowed; the RSS feed (`/artikkelRSS.aspx`) and `/innsyn` are disallowed. List pages: `?Side=2`, `?Side=3`, ...; the article date is in `byline__published-date-value` (municipal articles often only have `byline__edited-date-value`).
+- **4 weeks:** 67 articles; a keyword filter (kontrakt, tildel, entreprenør, totalentreprise, anbod/anbud, byggestart, riving, ferjekai, ...) matched 20; **about 4 were real building events**. So the keyword filter alone is ~20 % precise: an AI step must sort the matches.
+- **Real events found:**
+  - *Ørsta KKS* (county): six contractors bid on the totalentreprise; contract to be signed in November; building starts early 2027. On Doffin too, but the news adds the bid count and timing.
+  - *Fjellgata, Ålesund*: "Blindheim Maskin og Transport AS" starts the work on 20 October. **Not on Doffin**: the news found a contractor and a start date we'd otherwise miss.
+  - *Demolition at Brusdalsvatnet*: work going on, no contractor named.
+  - *Orta ferjekai*: tender after the design work, finished 2029 → "Prosjekter jeg følger".
+- **NTB Kommunikasjon** (press releases): RSS `https://kommunikasjon.ntb.no/rss/releases/latest` has only the newest 25 (about one day), so it must be read several times a day. Nothing about building in Møre og Romsdal on the test day. Mynewsdesk and contractors' own news pages are not measured yet.
+- **Paywalled local papers** (Sunnmørsposten, Romsdals Budstikke, Tidens Krav, ...) are never used.
+
+**AI extraction test (pending):** the script sends each of the 20 matches to Claude Haiku 5.5 (`claude-haiku-5-5`, $0.10 / $0.50 per million tokens on 2026-11-03) with a fixed JSON schema (event type, project, place, buyer, contractor, start, value, exact quote) and checks in code that the quote is really in the article. Estimated cost: well under NOK 1. Not run yet: the API key was refused (401).
 
 ## Kartverket (distance)
 
