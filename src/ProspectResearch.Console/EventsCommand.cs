@@ -9,7 +9,7 @@ using ProspectResearch.Core.Regions;
 /// <summary>
 /// The "events" command: lists the collected events in one county, so the data can be checked before the
 /// website shows it. Open tenders first (earliest deadline first), then contracts won (newest first), with
-/// the "Ny i området" tag and where each fact comes from.
+/// the "Ny i området" tag and where each fact comes from, then contractors' job ads (one line per company).
 ///   dotnet run --project src/ProspectResearch.Console -- events --county 15
 ///   dotnet run --project src/ProspectResearch.Console -- events --county 15 --days 60
 /// --days: how far back (publication day), default 28. Add "--database &lt;path&gt;" for another database file.
@@ -75,6 +75,22 @@ public static class EventsCommand
             {
                 Console.WriteLine($"      [Ny i området] {row.NewInAreaReason}");
             }
+        }
+
+        // Job ads: one line per company (several ads from one company are one lead), newest ad first.
+        var jobAds = rows.Where(r => r.Event.Type == EventType.JobAd).ToList();
+        var byCompany = jobAds
+            .GroupBy(r => r.Event.ContractorOrgNumber ?? r.Event.ContractorName ?? "")
+            .OrderByDescending(company => company.Max(r => r.Event.PublishedOn))
+            .ToList();
+        Console.WriteLine();
+        Console.WriteLine($"Job ads from contractors ({jobAds.Count} ads from {byCompany.Count} companies):");
+        foreach (var company in byCompany)
+        {
+            var newest = company.MaxBy(r => r.Event.PublishedOn)!.Event;
+            var titles = string.Join(", ", company.Select(r => r.Event.Title).Distinct().Take(3));
+            Console.WriteLine($"  {newest.PublishedOn:yyyy-MM-dd}  {newest.ContractorName} ({newest.ContractorOrgNumber}): {company.Count()} ad(s)");
+            Console.WriteLine($"      {Shorten(titles, 80)} · NAV");
         }
 
         var notLookedUp = awards.Count(r => r.Event.ContractorOrgNumber != null && r.Contractor == null);

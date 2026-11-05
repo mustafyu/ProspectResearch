@@ -3,6 +3,7 @@ using ProspectResearch.Core.Collector;
 using ProspectResearch.Core.Data;
 using ProspectResearch.Core.Doffin;
 using ProspectResearch.Core.Events;
+using ProspectResearch.Core.Nav;
 using ProspectResearch.Core.Organisations;
 using ProspectResearch.Core.Ted;
 
@@ -11,13 +12,15 @@ using ProspectResearch.Core.Ted;
 /// <summary>
 /// The "collect" command: runs the event collectors once by hand, printing one line per month, and then
 /// looks up the new winners and buyers in Brønnøysund (OrganisationUpdater).
-///   dotnet run --project src/ProspectResearch.Console -- collect                 (TED, Doffin, Brønnøysund)
+///   dotnet run --project src/ProspectResearch.Console -- collect                 (TED, Doffin, NAV, Brønnøysund)
 ///   dotnet run --project src/ProspectResearch.Console -- collect ted             (only TED)
 ///   dotnet run --project src/ProspectResearch.Console -- collect doffin          (only Doffin)
+///   dotnet run --project src/ProspectResearch.Console -- collect nav             (only NAV job ads)
 ///   dotnet run --project src/ProspectResearch.Console -- collect organisations   (only Brønnøysund)
 /// The first time each source fetches 24 months (TED about half an hour: one polite request per award;
-/// Doffin about 5 minutes; Brønnøysund 10–15 minutes); after that, only what's new. Doffin needs the
-/// DOFFIN_API_KEY environment variable.
+/// Doffin about 5 minutes; NAV 3 weeks of job ads, 1–1.5 hours; Brønnøysund 10–15 minutes); after that, only
+/// what's new. Doffin needs the DOFFIN_API_KEY environment variable; NAV uses NAV_API_TOKEN if it's set,
+/// otherwise NAV's public test token.
 /// Add "--from-scratch" to read the whole 24 months again, e.g. to fill in TED's bidders for awards that
 /// were collected before the collector saved them.
 /// Ctrl+C stops it; every finished month is already saved, and the next run continues from there.
@@ -32,9 +35,9 @@ public static class CollectCommand
 
         // "collect ted" / "collect doffin": the word after "collect", unless it's an option like "--database".
         var onlySource = args.Length > 1 && !args[1].StartsWith("--") ? args[1].ToLowerInvariant() : null;
-        if (onlySource is not (null or "ted" or "doffin" or "organisations"))
+        if (onlySource is not (null or "ted" or "doffin" or "nav" or "organisations"))
         {
-            Console.WriteLine($"Unknown source \"{args[1]}\". Use \"collect\", \"collect ted\", \"collect doffin\" or \"collect organisations\".");
+            Console.WriteLine($"Unknown source \"{args[1]}\". Use \"collect\", \"collect ted\", \"collect doffin\", \"collect nav\" or \"collect organisations\".");
             return;
         }
 
@@ -57,6 +60,18 @@ public static class CollectCommand
             {
                 collectors.Add(new DoffinCollector(new DoffinClient(doffinKey), store, fromScratch: fromScratch));
             }
+        }
+
+        if (onlySource is null or "nav")
+        {
+            // The token is read from the environment and only handed to NavClient: never printed.
+            var navToken = Environment.GetEnvironmentVariable("NAV_API_TOKEN");
+            if (string.IsNullOrWhiteSpace(navToken))
+            {
+                Console.WriteLine("NAV_API_TOKEN is not set, so NAV's public test token is used (fine for development).");
+            }
+            collectors.Add(new NavCollector(new NavClient(navToken), new BrregOrganisationClient(), store,
+                new OrganisationStore(databasePath), new SeenJobAdStore(databasePath), fromScratch: fromScratch));
         }
 
         // Make sure the database has the latest tables (including TriggerEvents).
