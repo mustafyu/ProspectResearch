@@ -1,0 +1,21 @@
+{
+  "uuid": "6d76d298-d567-4662-a7a2-4a0d9db4c86f",
+  "status": "ACTIVE",
+  "sistEndret": "2026-11-04T07:36:22.755+01:00",
+  "ad_content": {
+    "title": "Snekker",
+    "employer": {
+      "name": "Sawi Bygg As",
+      "orgnr": "915819109"
+    },
+    "workLocations": [
+      {
+        "county": "AKERSHUS",
+        "municipal": "BÆRUM"
+      }
+    ],
+    "published": "2026-11-04T05:41:54+01:00",
+    "applicationDue": "2026-11-25",
+    "link": "https://arbeidsplassen.nav.no/stillinger/stilling/6d76d298-d567-4662-a7a2-4a0d9db4c86f"
+  }
+}

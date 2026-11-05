@@ -1,0 +1,21 @@
+{
+  "uuid": "01782521-9832-40f4-8e47-a82f78e207fc",
+  "status": "ACTIVE",
+  "sistEndret": "2026-11-04T08:50:21.196+01:00",
+  "ad_content": {
+    "title": "AI & Software Engineers",
+    "employer": {
+      "name": "Ignite ",
+      "orgnr": "918517987"
+    },
+    "workLocations": [
+      {
+        "county": "OSLO",
+        "municipal": "OSLO"
+      }
+    ],
+    "published": "2026-11-03T11:51:07.566+01:00",
+    "applicationDue": "Snarest",
+    "link": "https://arbeidsplassen.nav.no/stillinger/stilling/01782521-9832-40f4-8e47-a82f78e207fc"
+  }
+}

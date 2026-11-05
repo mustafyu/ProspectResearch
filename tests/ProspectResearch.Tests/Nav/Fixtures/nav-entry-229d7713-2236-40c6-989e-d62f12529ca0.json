@@ -1,0 +1,25 @@
+{
+  "uuid": "229d7713-2236-40c6-989e-d62f12529ca0",
+  "status": "ACTIVE",
+  "sistEndret": "2026-11-04T07:34:56.61+01:00",
+  "ad_content": {
+    "title": "Flislegger ",
+    "employer": {
+      "name": "Sawi Bygg As",
+      "orgnr": "915819109"
+    },
+    "workLocations": [
+      {
+        "county": "AKERSHUS",
+        "municipal": "BÆRUM"
+      },
+      {
+        "county": "OSLO",
+        "municipal": "OSLO"
+      }
+    ],
+    "published": "2026-11-04T05:43:10+01:00",
+    "applicationDue": "2026-11-25",
+    "link": "https://arbeidsplassen.nav.no/stillinger/stilling/229d7713-2236-40c6-989e-d62f12529ca0"
+  }
+}

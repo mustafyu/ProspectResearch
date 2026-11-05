@@ -1,0 +1,65 @@
+{
+  "next_url": null,
+  "items": [
+    {
+      "id": "301fef59-3587-4798-a86c-e14982b247c7",
+      "url": "/api/v1/feedentry/301fef59-3587-4798-a86c-e14982b247c7",
+      "title": "...",
+      "content_text": "Stillingsannonse",
+      "date_modified": "2026-11-04T01:30:51.861102+01:00",
+      "_feed_entry": {
+        "uuid": "301fef59-3587-4798-a86c-e14982b247c7",
+        "status": "INACTIVE",
+        "title": "...",
+        "businessName": "",
+        "municipal": "?",
+        "sistEndret": "2026-11-04T01:30:51.861102+01:00"
+      }
+    },
+    {
+      "id": "01782521-9832-40f4-8e47-a82f78e207fc",
+      "url": "/api/v1/feedentry/01782521-9832-40f4-8e47-a82f78e207fc",
+      "title": "AI & Software Engineers",
+      "content_text": "Stillingsannonse",
+      "date_modified": "2026-11-04T01:03:18.024511+01:00",
+      "_feed_entry": {
+        "uuid": "01782521-9832-40f4-8e47-a82f78e207fc",
+        "status": "ACTIVE",
+        "title": "AI & Software Engineers",
+        "businessName": "Ignite ",
+        "municipal": "OSLO",
+        "sistEndret": "2026-11-04T01:03:18.024511+01:00"
+      }
+    },
+    {
+      "id": "6d76d298-d567-4662-a7a2-4a0d9db4c86f",
+      "url": "/api/v1/feedentry/6d76d298-d567-4662-a7a2-4a0d9db4c86f",
+      "title": "Snekker",
+      "content_text": "Stillingsannonse",
+      "date_modified": "2026-11-04T05:44:38.064057+01:00",
+      "_feed_entry": {
+        "uuid": "6d76d298-d567-4662-a7a2-4a0d9db4c86f",
+        "status": "ACTIVE",
+        "title": "Snekker",
+        "businessName": "Sawi Bygg As",
+        "municipal": "BÆRUM",
+        "sistEndret": "2026-11-04T05:44:38.064057+01:00"
+      }
+    },
+    {
+      "id": "229d7713-2236-40c6-989e-d62f12529ca0",
+      "url": "/api/v1/feedentry/229d7713-2236-40c6-989e-d62f12529ca0",
+      "title": "Flislegger ",
+      "content_text": "Stillingsannonse",
+      "date_modified": "2026-11-04T05:45:48.540388+01:00",
+      "_feed_entry": {
+        "uuid": "229d7713-2236-40c6-989e-d62f12529ca0",
+        "status": "ACTIVE",
+        "title": "Flislegger ",
+        "businessName": "Sawi Bygg As",
+        "municipal": "OSLO",
+        "sistEndret": "2026-11-04T05:45:48.540388+01:00"
+      }
+    }
+  ]
+}
