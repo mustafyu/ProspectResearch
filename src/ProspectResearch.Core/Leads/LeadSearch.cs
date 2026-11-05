@@ -18,7 +18,7 @@ public record LeadSearchResult
 /// The search (E6, PRODUCT_DIRECTION.md "Pipeline per search"): a customer's setup in, the leads out.
 /// 1. Fit filter (FitFilter): only events that fit the customer.
 /// 2. Only recent events: an open tender until its deadline (or 3 weeks after it was published if it has no
-///    deadline); everything else published in the last 3 weeks.
+///    deadline); a contract won for ContractWonDays after it was published; everything else for RecentDays.
 /// 3. The same procurement from TED and Doffin merged (EventMerger).
 /// 4. One lead per contractor (all its recent events) and one per open tender (a project).
 /// 5. Sorted by timing: open tenders by deadline (earliest first, no deadline last), then contracts won,
@@ -28,8 +28,17 @@ public record LeadSearchResult
 /// </summary>
 public class LeadSearch
 {
-    /// <summary>How many days back an event counts as recent (PRODUCT_DIRECTION.md: "roughly last 3 weeks").</summary>
+    /// <summary>
+    /// How many days back a job ad, new company, new leader (and an open tender without a deadline) counts as
+    /// recent (PRODUCT_DIRECTION.md: "roughly last 3 weeks"). A first guess.
+    /// </summary>
     public const int RecentDays = 21;
+
+    /// <summary>
+    /// How many days back a contract won counts as recent. Its own number, because the work after an award
+    /// can start weeks or months later: a first guess (21, like the rest), to check with rental firms.
+    /// </summary>
+    public const int ContractWonDays = 21;
 
     // How far back to read: open tenders can be published months before their deadline.
     private const int ReadBackDays = 180;
@@ -121,7 +130,7 @@ public class LeadSearch
         _ => LeadCategory.Opener, // job ads, new companies, new leaders
     };
 
-    // Step 2: an open tender until its deadline; everything else published in the last 3 weeks.
+    // Step 2: an open tender until its deadline; a contract won for ContractWonDays; everything else for RecentDays.
     private static bool IsRecent(EventRow row, DateOnly today)
     {
         var e = row.Event;
@@ -129,6 +138,7 @@ public class LeadSearch
         {
             return deadline >= today;
         }
-        return e.PublishedOn >= today.AddDays(-RecentDays) && e.PublishedOn <= today;
+        var days = e.Type == EventType.ContractWon ? ContractWonDays : RecentDays;
+        return e.PublishedOn >= today.AddDays(-days) && e.PublishedOn <= today;
     }
 }

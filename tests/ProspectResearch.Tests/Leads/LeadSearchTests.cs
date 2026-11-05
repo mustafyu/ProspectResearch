@@ -108,6 +108,28 @@ public class LeadSearchTests : IAsyncLifetime
     }
 
     [Fact]
+    public async Task AContractWon_IsShownForContractWonDays_ThenNoLonger()
+    {
+        // Two more contractors' awards: one published exactly ContractWonDays ago, one a day before that.
+        // (Valid org numbers: EventStore drops ones that fail the mod-11 check.)
+        await _organisations.SaveAsync(
+        [
+            new Organisation { OrgNumber = "910000004", Found = true, Name = "AKKURAT BYGG AS", IndustryCode = "41.000", CountyNumber = "15" },
+            new Organisation { OrgNumber = "910000012", Found = true, Name = "FOR SENT BYGG AS", IndustryCode = "41.000", CountyNumber = "15" },
+        ]);
+        await _events.SaveAsync(
+        [
+            Event("a-edge", EventType.ContractWon, "Hall", winner: "910000004", published: Today.AddDays(-LeadSearch.ContractWonDays)),
+            Event("a-old", EventType.ContractWon, "Hall", winner: "910000012", published: Today.AddDays(-LeadSearch.ContractWonDays - 1)),
+        ]);
+
+        var names = (await Search()).Leads.Select(l => l.Name).ToList();
+
+        Assert.Contains("AKKURAT BYGG AS", names);
+        Assert.DoesNotContain("FOR SENT BYGG AS", names);
+    }
+
+    [Fact]
     public async Task AnIncompleteSetup_IsRefused()
     {
         var empty = ScaffoldingInMoreOgRomsdal with { Rents = new HashSet<RentalCategory>() };
