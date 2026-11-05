@@ -10,6 +10,7 @@ using ProspectResearch.Core.Doffin;
 using ProspectResearch.Core.Enrichment;
 using ProspectResearch.Core.Events;
 using ProspectResearch.Core.History;
+using ProspectResearch.Core.Nav;
 using ProspectResearch.Core.Organisations;
 using ProspectResearch.Core.Search;
 using ProspectResearch.Core.Ted;
@@ -65,7 +66,7 @@ builder.Services.AddSingleton<SearchJobStore>();
 builder.Services.AddSingleton<SearchQueue>();
 builder.Services.AddHostedService<SearchWorker>();
 
-// The event collector: fetches TED and Doffin in the background every few hours into the TriggerEvents
+// The event collector: fetches TED, Doffin and NAV in the background every few hours into the TriggerEvents
 // table ("Collector" in appsettings.json; see Collector/CollectorWorker.cs). Each source is registered as an
 // IEventCollector; the worker gets all of them and runs them in this order.
 var eventStore = new EventStore(databasePath);
@@ -79,8 +80,15 @@ if (!string.IsNullOrWhiteSpace(doffinKey))
     builder.Services.AddSingleton<IEventCollector>(new DoffinCollector(new DoffinClient(doffinKey), eventStore));
 }
 
+// NAV's job ads: only contractors' ads are kept (each employer is looked up in Brønnøysund). Our own NAV
+// token comes from NAV_API_TOKEN; without it, NAV's public test token is used (a warning below).
+var organisationStore = new OrganisationStore(databasePath);
+var navToken = builder.Configuration["NAV_API_TOKEN"];
+builder.Services.AddSingleton<IEventCollector>(new NavCollector(
+    new NavClient(navToken), new BrregOrganisationClient(), eventStore, organisationStore, new SeenJobAdStore(databasePath)));
+
 // After the sources, the worker looks up new winners and buyers in Brønnøysund (see Organisations/).
-builder.Services.AddSingleton(new OrganisationUpdater(new BrregOrganisationClient(), new OrganisationStore(databasePath), eventStore));
+builder.Services.AddSingleton(new OrganisationUpdater(new BrregOrganisationClient(), organisationStore, eventStore));
 builder.Services.AddHostedService<CollectorWorker>();
 
 // A small in-memory cache (used for the municipality list).
@@ -126,6 +134,11 @@ else
 if (string.IsNullOrWhiteSpace(doffinKey))
 {
     app.Logger.LogWarning("DOFFIN_API_KEY is not set: the collector skips Doffin and only reads TED.");
+}
+
+if (string.IsNullOrWhiteSpace(navToken))
+{
+    app.Logger.LogWarning("NAV_API_TOKEN is not set: job ads are read with NAV's public test token (fine for development, not for production).");
 }
 
 // ---- 3. How requests are handled ----
