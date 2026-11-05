@@ -32,6 +32,13 @@ if (args.Length > 0 && args[0] == "events")
     return;
 }
 
+// "leads" runs the new search for a rental firm (see LeadsCommand.cs).
+if (args.Length > 0 && args[0] == "leads")
+{
+    await LeadsCommand.RunAsync(args);
+    return;
+}
+
 if (args.Length > 0)
 {
     await AdminCommands.RunAsync(args);

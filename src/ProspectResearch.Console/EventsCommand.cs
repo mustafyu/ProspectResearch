@@ -77,6 +77,8 @@ public static class EventsCommand
         }
 
         var databasePath = OptionValue(args, "--database");
+        // Make sure the database has the latest tables and columns (a new version may have added some).
+        await new ProspectResearch.Core.Data.CompanyRepository(databasePath).MigrateDatabaseAsync();
         var overview = new EventOverview(new EventStore(databasePath), new OrganisationStore(databasePath));
         var today = DateOnly.FromDateTime(DateTime.Now);
         var allRows = await overview.ListAsync(today.AddDays(-days), county);

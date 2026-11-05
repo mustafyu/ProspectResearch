@@ -168,6 +168,7 @@ public static class AdminCommands
         Console.WriteLine("                  new daglig leder (Brønnøysund), then the Brønnøysund facts");
         Console.WriteLine("                  (or: collect ted, doffin, nav, brreg or organisations; add --from-scratch to read everything again)");
         Console.WriteLine("  events          list the collected events in one county, e.g. events --county 15 (add --days 60)");
+        Console.WriteLine("  leads           the new search for a rental firm, e.g. leads --counties 15 --rents scaffolding,lifts");
         Console.WriteLine("Example: dotnet run --project src/ProspectResearch.Console -- create-invite");
         Console.WriteLine("Add --database <path> to use another database file (e.g. for testing).");
     }

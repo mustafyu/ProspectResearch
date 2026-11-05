@@ -1,0 +1,186 @@
+using System.Globalization;
+using ProspectResearch.Core.Events;
+using ProspectResearch.Core.Fit;
+using ProspectResearch.Core.Leads;
+using ProspectResearch.Core.Models;
+using ProspectResearch.Core.Organisations;
+using ProspectResearch.Core.Overview;
+using ProspectResearch.Core.Regions;
+
+// No "namespace" line on purpose (see AdminCommands.cs).
+
+/// <summary>
+/// The "leads" command: runs the new search (Core's LeadSearch) for a rental firm and prints the list the
+/// website will show ("Søkeresultat v2", PRODUCT_DIRECTION.md): one row per lead with the four columns
+/// Firma / prosjekt · Hva skjedde · Hvor · Status, the risk flag and the sources, then what was hidden.
+///   dotnet run --project src/ProspectResearch.Console -- leads --counties 15 --rents scaffolding,lifts
+///   dotnet run --project src/ProspectResearch.Console -- leads --counties 15,46 --rents toilets --include-big
+/// --rents: lifts, site-huts, scaffolding, dehumidifiers, toilets, lighting-towers. Add "--database &lt;path&gt;"
+/// for another database file. Run "collect" first. The texts are Norwegian, as on the website.
+/// </summary>
+public static class LeadsCommand
+{
+    private static readonly CultureInfo Norwegian = CultureInfo.GetCultureInfo("nb-NO");
+
+    private static readonly Dictionary<string, RentalCategory> RentalNames = new()
+    {
+        ["lifts"] = RentalCategory.Lifts,
+        ["site-huts"] = RentalCategory.SiteHuts,
+        ["scaffolding"] = RentalCategory.Scaffolding,
+        ["dehumidifiers"] = RentalCategory.Dehumidifiers,
+        ["toilets"] = RentalCategory.Toilets,
+        ["lighting-towers"] = RentalCategory.LightingTowers,
+    };
+
+    public static async Task RunAsync(string[] args)
+    {
+        var counties = (OptionValue(args, "--counties") ?? "").Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+        var rents = (OptionValue(args, "--rents") ?? "").Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+        if (rents.Any(name => !RentalNames.ContainsKey(name.ToLowerInvariant())))
+        {
+            Console.WriteLine($"--rents takes these, separated by commas: {string.Join(", ", RentalNames.Keys)}.");
+            return;
+        }
+
+        var profile = new CustomerProfile
+        {
+            Rents = rents.Select(name => RentalNames[name.ToLowerInvariant()]).ToHashSet(),
+            Counties = counties.ToHashSet(),
+            IncludeBigContractors = args.Contains("--include-big"),
+        };
+        if (profile.Validate() is { Count: > 0 } problems)
+        {
+            Console.WriteLine($"The setup isn't complete ({string.Join(", ", problems)}). Example: leads --counties 15 --rents scaffolding,lifts");
+            Console.WriteLine("Counties: " + string.Join(", ", Counties.Numbers.Select(n => $"{n} {Counties.NameOf(n)}")));
+            return;
+        }
+
+        var databasePath = OptionValue(args, "--database");
+        // Make sure the database has the latest tables and columns (a new version may have added some).
+        await new ProspectResearch.Core.Data.CompanyRepository(databasePath).MigrateDatabaseAsync();
+        var search = new LeadSearch(new EventOverview(new EventStore(databasePath), new OrganisationStore(databasePath)));
+        var today = DateOnly.FromDateTime(DateTime.Now);
+        var result = await search.SearchAsync(profile, today);
+
+        Console.WriteLine($"{string.Join(", ", profile.Counties.Select(Counties.NameOf))} · utleie: {string.Join(", ", rents)} · {result.Leads.Count} leads ({today:yyyy-MM-dd})");
+        Console.WriteLine($"{"Firma / prosjekt",-44} {"Hva skjedde",-16} {"Hvor",-22} {"Status",-22} Risiko");
+
+        foreach (var group in result.Leads.GroupBy(lead => lead.Category))
+        {
+            Console.WriteLine();
+            Console.WriteLine(Heading(group.Key));
+            foreach (var lead in group)
+            {
+                PrintLead(lead);
+            }
+        }
+
+        Console.WriteLine();
+        Console.WriteLine("Skjult av filteret (siste 3 uker / åpne anbud):");
+        foreach (var (reason, count) in result.Hidden.OrderBy(h => h.Key))
+        {
+            Console.WriteLine($"  {HiddenText(reason)}: {count.Events} hendelser ({count.Companies} firma)");
+        }
+    }
+
+    // One lead: the four columns on one line, then a few short lines with the other facts.
+    private static void PrintLead(Lead lead)
+    {
+        var main = lead.Main;
+        var place = Counties.NameOf(main.CountyNumber) ?? "sted ikke kjent";
+        Console.WriteLine($"  {Shorten(lead.Name, 42),-42} {Tag(main.Type),-16} {Shorten(place, 22),-22} {Shorten(Status(main), 22),-22} {Risk(lead.Risk)}");
+
+        var details = new List<string>();
+        if (main.Type is EventType.OpenTender or EventType.ContractWon && !string.IsNullOrEmpty(main.BuyerName))
+        {
+            details.Add($"oppdragsgiver {main.BuyerName}");
+        }
+        if (main.ValueNok is { } value)
+        {
+            details.Add(MoneyText.Format((long)value));
+        }
+        if (main.CountyFromBuyer)
+        {
+            details.Add("sted: oppdragsgivers adresse");
+        }
+        details.Add("kilde: " + string.Join(" + ", main.Sources.Select(s => s.Source)));
+        Console.WriteLine($"      {string.Join(" · ", details)}");
+
+        if (lead.Category != LeadCategory.OpenTender && main.Type == EventType.ContractWon && !string.IsNullOrEmpty(main.Title))
+        {
+            Console.WriteLine($"      {Shorten(main.Title, 90)}");
+        }
+        if (lead.Events.Select(e => e.NewInAreaReason).FirstOrDefault(r => r != null) is { } newInArea)
+        {
+            Console.WriteLine($"      [Ny i området] {newInArea}");
+        }
+        foreach (var other in lead.Events.Skip(1).Take(3))
+        {
+            Console.WriteLine($"      + {Tag(other.Type)}: {Shorten(other.Title, 60)} ({Status(other)})");
+        }
+        if (lead.Risk.Reason != null)
+        {
+            Console.WriteLine($"      risiko: {lead.Risk.Reason}");
+        }
+    }
+
+    private static string Heading(LeadCategory category) => category switch
+    {
+        LeadCategory.OpenTender => "ÅPNE ANBUD (frist først)",
+        LeadCategory.ContractWon => "VANT KONTRAKT (nyeste først)",
+        LeadCategory.ApprovedProject => "GODKJENTE PROSJEKTER",
+        _ => "STILLINGER, NYE FIRMA OG NYE LEDERE (nyeste først)",
+    };
+
+    // The "Hva skjedde" tag (PRODUCT_DIRECTION.md "Results UI").
+    private static string Tag(EventType type) => type switch
+    {
+        EventType.OpenTender => "Åpent anbud",
+        EventType.ContractWon => "Vant kontrakt",
+        EventType.ApprovedProject => "Godkjent prosjekt",
+        EventType.JobAd => "Lyser ut stilling",
+        EventType.NewLeader => "Ny leder",
+        EventType.NewCompany => "Ny bedrift",
+        _ => type.ToString(),
+    };
+
+    // The "Status" column: a fact with a date, never an instruction.
+    private static string Status(LeadEvent e) => e.Type switch
+    {
+        EventType.OpenTender => e.Deadline is { } d ? $"Anbudsfrist {Day(d)}" : "Frist ikke kjent",
+        EventType.ContractWon => $"Tildelt {Day(e.PublishedOn)}",
+        EventType.JobAd => e.Deadline is { } d ? $"Søknadsfrist {Day(d)}" : $"Publisert {Day(e.PublishedOn)}",
+        EventType.NewLeader => $"Fra {Day(e.PublishedOn)}",
+        EventType.NewCompany => $"Registrert {Day(e.PublishedOn)}",
+        _ => Day(e.PublishedOn),
+    };
+
+    private static string Risk(RiskFlag risk) => risk.Level switch
+    {
+        RiskLevel.Green => "grønn",
+        RiskLevel.Yellow => "gul",
+        RiskLevel.Red => "rød",
+        _ => "–",
+    };
+
+    private static string HiddenText(FitReason reason) => reason switch
+    {
+        FitReason.OutsideArea => "utenfor området",
+        FitReason.PlaceUnknown => "sted ikke kjent",
+        FitReason.Bankrupt => "konkurs eller under avvikling",
+        FitReason.BigContractor => "store entreprenører (vis med --include-big)",
+        FitReason.WorkNotRented => "arbeid som ikke bruker det du leier ut",
+        _ => reason.ToString(),
+    };
+
+    // 10. nov.
+    private static string Day(DateOnly day) => day.ToString("d. MMM", Norwegian);
+
+    private static string Shorten(string text, int length) => text.Length <= length ? text : text[..(length - 1)] + "…";
+
+    private static string? OptionValue(string[] args, string option)
+    {
+        var index = Array.IndexOf(args, option);
+        return index >= 0 && index + 1 < args.Length ? args[index + 1] : null;
+    }
+}
