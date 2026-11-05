@@ -189,6 +189,19 @@ namespace ProspectResearch.Core.Data.Migrations
                     b.ToTable("InviteCodes");
                 });
 
+            modelBuilder.Entity("ProspectResearch.Core.Collector.FeedCursor", b =>
+                {
+                    b.Property<string>("Name")
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime>("Position")
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Name");
+
+                    b.ToTable("FeedCursors");
+                });
+
             modelBuilder.Entity("ProspectResearch.Core.Events.TenderBidder", b =>
                 {
                     b.Property<long>("Id")
@@ -460,6 +473,25 @@ namespace ProspectResearch.Core.Data.Migrations
                     b.ToTable("SeenJobAds");
                 });
 
+            modelBuilder.Entity("ProspectResearch.Core.Organisations.KnownLeader", b =>
+                {
+                    b.Property<string>("OrgNumber")
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime>("CheckedAt")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Name")
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateOnly?>("Since")
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("OrgNumber");
+
+                    b.ToTable("KnownLeaders");
+                });
+
             modelBuilder.Entity("ProspectResearch.Core.Organisations.Organisation", b =>
                 {
                     b.Property<string>("OrgNumber")
@@ -503,6 +535,12 @@ namespace ProspectResearch.Core.Data.Migrations
 
                     b.Property<string>("ParentOrgNumber")
                         .HasColumnType("TEXT");
+
+                    b.Property<long?>("RevenueNok")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int?>("RevenueYear")
+                        .HasColumnType("INTEGER");
 
                     b.Property<string>("SubUnitCounties")
                         .IsRequired()

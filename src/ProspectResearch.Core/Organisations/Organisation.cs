@@ -49,6 +49,11 @@ public class Organisation
 
     public int? EmployeeCount { get; set; }
 
+    /// <summary>Contractors only: revenue in NOK from the latest annual accounts (Regnskapsregisteret), and
+    /// the year. Null if there are no accounts (new companies, foreign branches). Used for "big contractor".</summary>
+    public long? RevenueNok { get; set; }
+    public int? RevenueYear { get; set; }
+
     public bool IsBankrupt { get; set; }
 
     /// <summary>Being wound up (avvikling), voluntarily or by force.</summary>
