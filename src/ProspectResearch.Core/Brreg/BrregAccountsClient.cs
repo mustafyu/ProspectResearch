@@ -13,7 +13,16 @@ public class BrregAccountsClient
     private const string BaseUrl = "https://data.brreg.no/regnskapsregisteret/regnskap";
 
     // This HttpClient has our 30-second timeout (see BrregHttp).
-    private readonly HttpClient _http = BrregHttp.CreateClient();
+    private readonly HttpClient _http;
+
+    /// <summary>
+    /// Creates a client. The HttpClient is optional: BrregOrganisationClient shares its own (so tests can
+    /// give both a pretend Brønnøysund); leave it out to get one with our 30-second timeout.
+    /// </summary>
+    public BrregAccountsClient(HttpClient? http = null)
+    {
+        _http = http ?? BrregHttp.CreateClient();
+    }
 
     /// <summary>
     /// Returns the key numbers from the company's latest accounts, or null if it has none

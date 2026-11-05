@@ -31,6 +31,29 @@ public class BrregOrganisationClientTests
         Assert.Equal(25, organisation.EmployeeCount);
         // Both pages read; each county once, sorted; Svalbard (2111) isn't a county.
         Assert.Equal("03,33,46", organisation.SubUnitCounties);
+        Assert.Null(organisation.RevenueNok); // FakeBrreg has no accounts for it (404)
+    }
+
+    [Fact]
+    public async Task Contractor_GetsItsLatestRevenue_FromItsOwnAccounts()
+    {
+        // Regnskapsregisteret: the company's own accounts (SELSKAP) for 2024 and 2025, and group accounts.
+        var accounts = """
+            [{"regnskapstype": "SELSKAP", "regnskapsperiode": {"tilDato": "2025-12-31"},
+              "resultatregnskapResultat": {"driftsresultat": {"driftsinntekter": {"sumDriftsinntekter": 640000000}}}},
+             {"regnskapstype": "SELSKAP", "regnskapsperiode": {"tilDato": "2024-12-31"},
+              "resultatregnskapResultat": {"driftsresultat": {"driftsinntekter": {"sumDriftsinntekter": 580000000}}}},
+             {"regnskapstype": "KONSERN", "regnskapsperiode": {"tilDato": "2025-12-31"},
+              "resultatregnskapResultat": {"driftsresultat": {"driftsinntekter": {"sumDriftsinntekter": 900000000}}}}]
+            """;
+        var brreg = new FakeBrreg()
+            .Answer($"{Api}/enheter/914366240", Unit("914366240", "EKSEMPEL BYGG AS", "AS", "41.000", "3303", "KONGSBERG"))
+            .Answer($"{Api}/underenheter?overordnetEnhet=914366240&size=1000&page=0", SubUnitPage(0, 1, "3303"))
+            .Answer("/regnskapsregisteret/regnskap/914366240", accounts);
+
+        var organisation = await new BrregOrganisationClient(new HttpClient(brreg)).GetAsync("914366240");
+
+        Assert.Equal((640_000_000L, 2025), (organisation.RevenueNok!.Value, organisation.RevenueYear!.Value));
     }
 
     [Fact]

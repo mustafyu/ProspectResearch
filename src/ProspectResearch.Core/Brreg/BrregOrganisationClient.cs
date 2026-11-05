@@ -8,7 +8,8 @@ namespace ProspectResearch.Core.Brreg;
 /// <summary>
 /// Looks up one organisation from our events (an award winner or a buyer) in Brønnøysund's Enhetsregisteret
 /// and turns it into an Organisation: name, kind, industry, where it's registered, bankrupt or not, and for
-/// contractors the counties of its sub-units (branches), which the "Ny i området" rule needs.
+/// contractors the counties of its sub-units (branches), which the "Ny i området" rule needs, and the latest
+/// revenue (Regnskapsregisteret), which the "big contractor" rule needs.
 /// OrganisationUpdater calls it for every org number in the events. Brønnøysund is open (no key).
 /// Separate from BrregClient (the old search for the earlier direction) so each class has one job.
 /// </summary>
@@ -23,11 +24,13 @@ public class BrregOrganisationClient
     private const int MaxSubUnitPages = 10;
 
     private readonly HttpClient _http;
+    private readonly BrregAccountsClient _accounts;
 
     /// <summary>Creates a client. The HttpClient is for tests (a pretend Brønnøysund); normally leave it out.</summary>
     public BrregOrganisationClient(HttpClient? http = null)
     {
         _http = http ?? BrregHttp.CreateClient();
+        _accounts = new BrregAccountsClient(_http);
     }
 
     /// <summary>
@@ -45,6 +48,20 @@ public class BrregOrganisationClient
             if (organisation.IsContractor)
             {
                 organisation.SubUnitCounties = string.Join(",", await SubUnitCountiesAsync(orgNumber));
+
+                // The latest revenue, for the "big contractor" rule (see Fit/BigContractors). If the accounts
+                // register fails or sends something odd, the revenue just stays unknown: the company's other
+                // facts are still right, and the weekly refresh tries again.
+                try
+                {
+                    var accounts = await _accounts.GetLatestAccountsAsync(orgNumber);
+                    organisation.RevenueNok = accounts?.Revenue;
+                    organisation.RevenueYear = accounts?.Revenue == null ? null : accounts.Year;
+                }
+                catch (Exception ex) when (ex is HttpRequestException or System.Text.Json.JsonException)
+                {
+                    organisation.RevenueNok = null;
+                }
             }
             return organisation;
         }
