@@ -1,26 +1,24 @@
 # Example requests for the API. In VS Code, the "REST Client" extension adds a "Send Request" link above each one.
 # Or use the test page instead: http://localhost:5080/scalar
+# The search needs a login: log in first (the REST Client keeps the cookie for the requests below).
 @api = http://localhost:5080/api
 
-### All municipalities
-GET {{api}}/municipalities
-
-### Start a search (no product description = no AI ranking, so it costs nothing)
-POST {{api}}/searches
+### Log in
+POST {{api}}/auth/login
 Content-Type: application/json
 
 {
-  "municipalityNumber": "0301",
-  "minEmployees": 10,
-  "maxResults": 5,
-  "productDescription": ""
+  "email": "you@example.com",
+  "password": "your password"
 }
 
-### Progress and results: paste the searchId from the answer above
-GET {{api}}/searches/PASTE-SEARCH-ID-HERE
+### The search for a rental firm: what they rent, depot address(es), radius in km (null = the depot's whole county)
+POST {{api}}/leads
+Content-Type: application/json
 
-### Download as Excel / CSV
-GET {{api}}/searches/PASTE-SEARCH-ID-HERE/excel
-
-###
-GET {{api}}/searches/PASTE-SEARCH-ID-HERE/csv
+{
+  "rents": ["scaffolding", "lifts"],
+  "depots": ["Storgata 1, 6413 Molde"],
+  "radiusKm": 50,
+  "includeBigContractors": false
+}

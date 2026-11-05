@@ -1,27 +1,22 @@
 using ProspectResearch.Api.Auth;
 using ProspectResearch.Api.Collector;
 using ProspectResearch.Api.Endpoints;
-using ProspectResearch.Api.Searches;
-using ProspectResearch.Core.AI;
 using ProspectResearch.Core.Brreg;
 using ProspectResearch.Core.Collector;
 using ProspectResearch.Core.Data;
 using ProspectResearch.Core.Doffin;
-using ProspectResearch.Core.Enrichment;
 using ProspectResearch.Core.Events;
 using ProspectResearch.Core.Geo;
-using ProspectResearch.Core.History;
 using ProspectResearch.Core.Leads;
 using ProspectResearch.Core.Nav;
 using ProspectResearch.Core.Organisations;
 using ProspectResearch.Core.Overview;
-using ProspectResearch.Core.Search;
 using ProspectResearch.Core.Ted;
-using ProspectResearch.Core.Usage;
 using Scalar.AspNetCore;
 
 // The web API for the website. Like the console app, this is only a "screen": it receives requests,
-// hands them to Core's ProspectSearchService, and sends back JSON. No search logic lives here.
+// hands them to Core (LeadSearch for the search, Accounts for logging in), and sends back JSON. No search
+// logic lives here. It also runs the event collector in the background (Collector/CollectorWorker.cs).
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -36,38 +31,6 @@ builder.Services.AddSingleton(new CompanyRepository(databasePath));
 
 // User accounts and logging in with a secure cookie (see Auth/AuthSetup.cs).
 builder.AddCookieLogin(databasePath);
-
-builder.Services.AddSingleton<BrregClient>();
-builder.Services.AddSingleton<BrregAccountsClient>();
-builder.Services.AddSingleton<PoliteWebClient>();
-builder.Services.AddSingleton<WebsiteFinder>();
-builder.Services.AddSingleton<EmailFinder>();
-
-// The AI ranking is only switched on if a Claude API key is set. Configuration also reads environment
-// variables, so this finds the same ANTHROPIC_API_KEY the console app uses. The key stays on the server:
-// the website never sees it.
-var apiKey = builder.Configuration["ANTHROPIC_API_KEY"];
-if (!string.IsNullOrEmpty(apiKey))
-{
-    builder.Services.AddSingleton(new ProspectRanker(apiKey));
-}
-
-// ProspectSearchService's ranker parameter is optional, so without a registered ProspectRanker it gets null.
-builder.Services.AddSingleton<ProspectSearchService>();
-
-// Saved searches ("My searches"): every search and its result, kept in the database.
-var searchHistory = new SearchHistory(databasePath);
-builder.Services.AddSingleton(searchHistory);
-
-// The AI limit for the free test period: how many searches with AI each user may start per month
-// ("Limits:MonthlyAiSearches" in appsettings.json, 100 if it's missing). Admins have no limit.
-var monthlyAiSearches = builder.Configuration.GetValue("Limits:MonthlyAiSearches", 100);
-builder.Services.AddSingleton(new AiUsageService(searchHistory, monthlyAiSearches));
-
-// Background searches: where running ones are kept, the queue, and the worker that runs them.
-builder.Services.AddSingleton<SearchJobStore>();
-builder.Services.AddSingleton<SearchQueue>();
-builder.Services.AddHostedService<SearchWorker>();
 
 // The event collector: fetches TED, Doffin, NAV and new companies in the background every few hours into the TriggerEvents
 // table ("Collector" in appsettings.json; see Collector/CollectorWorker.cs). Each source is registered as an
@@ -108,9 +71,6 @@ builder.Services.AddHostedService<CollectorWorker>();
 builder.Services.AddSingleton(kartverket);
 builder.Services.AddSingleton(new LeadSearch(new EventOverview(eventStore, organisationStore, municipalityPoints)));
 
-// A small in-memory cache (used for the municipality list).
-builder.Services.AddMemoryCache();
-
 // OpenAPI describes all endpoints in a standard format; Scalar turns that into a test page.
 builder.Services.AddOpenApi();
 
@@ -130,23 +90,6 @@ var app = builder.Build();
 
 // Make sure the database exists and has the latest layout before the first request comes in.
 await app.Services.GetRequiredService<CompanyRepository>().MigrateDatabaseAsync();
-
-// Searches only run while the API runs, so any search the database still calls "waiting" or "running"
-// was cut off by the last restart (or a crash). Mark them as failed, so they don't look stuck forever.
-var interrupted = await app.Services.GetRequiredService<SearchHistory>().MarkInterruptedAsync();
-if (interrupted > 0)
-{
-    app.Logger.LogWarning("{Count} searches were cut off by a restart and marked as failed.", interrupted);
-}
-
-if (string.IsNullOrEmpty(apiKey))
-{
-    app.Logger.LogWarning("ANTHROPIC_API_KEY is not set: searches will skip the AI ranking.");
-}
-else
-{
-    app.Logger.LogInformation("AI ranking is on ({Model}).", ProspectRanker.ModelId);
-}
 
 if (string.IsNullOrWhiteSpace(doffinKey))
 {
@@ -178,7 +121,6 @@ app.UseRateLimiter();    // turn away too many login attempts
 app.UseAuthentication(); // read the login cookie: who is calling?
 app.UseAuthorization();  // check what they're allowed to do
 
-app.MapProspectEndpoints();
 app.MapLeadEndpoints();
 app.MapAuthEndpoints();
 app.MapAccountEndpoints();
