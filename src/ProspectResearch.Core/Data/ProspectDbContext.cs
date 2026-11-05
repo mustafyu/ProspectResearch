@@ -3,6 +3,7 @@ using Microsoft.EntityFrameworkCore;
 using ProspectResearch.Core.Accounts;
 using ProspectResearch.Core.Collector;
 using ProspectResearch.Core.Events;
+using ProspectResearch.Core.Geo;
 using ProspectResearch.Core.History;
 using ProspectResearch.Core.Models;
 using ProspectResearch.Core.Nav;
@@ -12,7 +13,7 @@ namespace ProspectResearch.Core.Data;
 
 /// <summary>
 /// Describes our database for Entity Framework (EF) Core: which tables exist and where the file is.
-/// Only code in the Data, Accounts, History, Events, Organisations, Nav and Collector folders should use this class directly.
+/// Only code in the Data, Accounts, History, Events, Organisations, Nav, Collector and Geo folders should use this class directly.
 /// </summary>
 // ": IdentityUserContext<AppUser>" builds on EF's DbContext and adds the tables ASP.NET Core Identity
 // needs for user accounts (AspNetUsers and a few small helper tables). We add our own tables below.
@@ -60,6 +61,9 @@ public class ProspectDbContext : IdentityUserContext<AppUser>
 
     // The "FeedCursors" table: where each change feed was read up to (see Collector/).
     public DbSet<FeedCursor> FeedCursors => Set<FeedCursor>();
+
+    // The "MunicipalityPoints" table: a point inside each municipality, for distances (see Geo/).
+    public DbSet<MunicipalityPoint> MunicipalityPoints => Set<MunicipalityPoint>();
 
     /// <summary>
     /// The settings for our SQLite file. An empty path means the default location above.
@@ -176,6 +180,11 @@ public class ProspectDbContext : IdentityUserContext<AppUser>
             l.HasKey(x => x.OrgNumber);
             l.Property(x => x.CheckedAt)
                 .HasConversion(time => time, time => DateTime.SpecifyKind(time, DateTimeKind.Utc));
+        });
+
+        modelBuilder.Entity<MunicipalityPoint>(p =>
+        {
+            p.HasKey(x => x.Number);
         });
 
         modelBuilder.Entity<FeedCursor>(c =>

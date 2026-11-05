@@ -31,6 +31,7 @@ public class BrregOrganisationClientTests
         Assert.Equal(25, organisation.EmployeeCount);
         // Both pages read; each county once, sorted; Svalbard (2111) isn't a county.
         Assert.Equal("03,33,46", organisation.SubUnitCounties);
+        Assert.Equal("0301,3303,4601", organisation.SubUnitMunicipalities);
         Assert.Null(organisation.RevenueNok); // FakeBrreg has no accounts for it (404)
     }
 

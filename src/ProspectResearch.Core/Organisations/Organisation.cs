@@ -70,6 +70,12 @@ public class Organisation
     /// </summary>
     public string SubUnitCounties { get; set; } = "";
 
+    /// <summary>
+    /// The municipalities where the organisation has sub-units (branches), as "1506,4601": the "Ny i området"
+    /// rule measures the distance from these to the work. Only looked up for contractors; empty for others.
+    /// </summary>
+    public string SubUnitMunicipalities { get; set; } = "";
+
     /// <summary>When we last asked Brønnøysund (UTC).</summary>
     public DateTime FetchedAt { get; set; }
 

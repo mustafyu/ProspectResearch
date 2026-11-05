@@ -310,6 +310,26 @@ namespace ProspectResearch.Core.Data.Migrations
                     b.ToTable("TriggerEvents");
                 });
 
+            modelBuilder.Entity("ProspectResearch.Core.Geo.MunicipalityPoint", b =>
+                {
+                    b.Property<string>("Number")
+                        .HasColumnType("TEXT");
+
+                    b.Property<double>("Latitude")
+                        .HasColumnType("REAL");
+
+                    b.Property<double>("Longitude")
+                        .HasColumnType("REAL");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Number");
+
+                    b.ToTable("MunicipalityPoints");
+                });
+
             modelBuilder.Entity("ProspectResearch.Core.History.SavedSearch", b =>
                 {
                     b.Property<Guid>("Id")
@@ -549,6 +569,10 @@ namespace ProspectResearch.Core.Data.Migrations
                         .HasColumnType("INTEGER");
 
                     b.Property<string>("SubUnitCounties")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("SubUnitMunicipalities")
                         .IsRequired()
                         .HasColumnType("TEXT");
 

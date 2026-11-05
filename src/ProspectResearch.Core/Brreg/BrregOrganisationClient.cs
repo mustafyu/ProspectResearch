@@ -47,7 +47,9 @@ public class BrregOrganisationClient
             var organisation = FromUnit(orgNumber, unit, unit.BusinessAddress, isSubUnit: false);
             if (organisation.IsContractor)
             {
-                organisation.SubUnitCounties = string.Join(",", await SubUnitCountiesAsync(orgNumber));
+                var branches = await SubUnitMunicipalitiesAsync(orgNumber);
+                organisation.SubUnitMunicipalities = string.Join(",", branches);
+                organisation.SubUnitCounties = string.Join(",", branches.Select(Counties.OfMunicipality).OfType<string>().Distinct().Order());
 
                 // The latest accounts: revenue for the "big contractor" rule (Fit/BigContractors), profit and
                 // last year's revenue for the risk flag (Leads/RiskRule). If the accounts
@@ -91,10 +93,10 @@ public class BrregOrganisationClient
         return await response.Content.ReadFromJsonAsync<BrregUnit>();
     }
 
-    // The counties of all of a company's sub-units, sorted, each once: e.g. ["15", "46"].
-    private async Task<List<string>> SubUnitCountiesAsync(string orgNumber)
+    // The municipalities of all of a company's sub-units, sorted, each once: e.g. ["1506", "4601"].
+    private async Task<List<string>> SubUnitMunicipalitiesAsync(string orgNumber)
     {
-        var counties = new SortedSet<string>(); // a SortedSet keeps each value once, in order
+        var municipalities = new SortedSet<string>(); // a SortedSet keeps each value once, in order
         for (var page = 0; page < MaxSubUnitPages; page++)
         {
             var url = $"{BaseUrl}/underenheter?overordnetEnhet={Uri.EscapeDataString(orgNumber)}&size={SubUnitPageSize}&page={page}";
@@ -104,9 +106,10 @@ public class BrregOrganisationClient
 
             foreach (var subUnit in answer?.Embedded?.SubUnits ?? [])
             {
-                if (Counties.OfMunicipality(subUnit.LocationAddress?.MunicipalityNumber) is { } county)
+                // Only branches in Norway's counties (not Svalbard or abroad).
+                if (subUnit.LocationAddress?.MunicipalityNumber is { } municipality && Counties.OfMunicipality(municipality) != null)
                 {
-                    counties.Add(county);
+                    municipalities.Add(municipality);
                 }
             }
 
@@ -117,7 +120,7 @@ public class BrregOrganisationClient
             }
         }
 
-        return counties.ToList();
+        return municipalities.ToList();
     }
 
     // Brønnøysund's format → our Organisation. "address" is the business address of a main unit, or the
