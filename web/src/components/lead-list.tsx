@@ -1,0 +1,179 @@
+import { Badge } from "@/components/ui/badge";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import type { LeadTexts } from "@/i18n/dictionaries";
+import { fill } from "@/i18n/fill";
+import { intlLocales, type Locale } from "@/i18n/locales";
+import type { Lead, LeadEvent, LeadSearchResponse, RiskLevel } from "@/lib/api";
+import { formatName, formatNok } from "@/lib/format";
+import { cn } from "@/lib/utils";
+
+type Props = { result: LeadSearchResponse; lang: Locale; text: LeadTexts };
+
+/**
+ * The results of the new search ("Søkeresultat v2", PRODUCT_DIRECTION.md): one straight list in the order the
+ * API sends (by timing), with four columns: Firma / prosjekt · Hva skjedde · Hvor · Status. Every fact shows
+ * its source; the status is a fact with a date, never an instruction. Under the list: what the filter hid.
+ * The side panel with all details comes later (U3).
+ */
+export function LeadList({ result, lang, text }: Props) {
+  // "14. nov." (Norwegian) or "14 Nov" (English). The API sends days as "2026-11-14".
+  const day = (iso: string) =>
+    new Intl.DateTimeFormat(intlLocales[lang], { day: "numeric", month: "short" }).format(new Date(`${iso}T12:00:00`));
+
+  return (
+    <section className="grid gap-4">
+      <div className="grid gap-1">
+        <h2 className="text-lg font-semibold">{fill(text.resultCount, { count: result.leads.length })}</h2>
+        {result.depots.map((depot) => (
+          <p key={depot.name} className="text-sm text-muted-foreground">
+            {fill(text.depotFound, { name: depot.name, municipality: depot.municipality })}
+          </p>
+        ))}
+      </div>
+
+      {result.leads.length === 0 ? (
+        <p className="text-muted-foreground">{text.empty}</p>
+      ) : (
+        <Table>
+          <TableHeader>
+            <TableRow>
+              <TableHead>{text.columns.name}</TableHead>
+              <TableHead>{text.columns.what}</TableHead>
+              <TableHead>{text.columns.where}</TableHead>
+              <TableHead>{text.columns.status}</TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            {result.leads.map((lead) => (
+              <LeadRow key={`${lead.category}-${lead.orgNumber ?? lead.name}-${lead.events[0].sources[0]?.url}`}
+                lead={lead} day={day} lang={lang} text={text} />
+            ))}
+          </TableBody>
+        </Table>
+      )}
+
+      {result.hidden.length > 0 && (
+        <div className="grid gap-1 text-sm text-muted-foreground">
+          <h3 className="font-medium text-foreground">{text.hiddenTitle}</h3>
+          <ul className="list-inside list-disc">
+            {result.hidden.map((h) => (
+              <li key={h.reason}>{fill(text.hidden[h.reason], { events: h.events, companies: h.companies })}</li>
+            ))}
+          </ul>
+        </div>
+      )}
+    </section>
+  );
+}
+
+type RowProps = { lead: Lead; day: (iso: string) => string; lang: Locale; text: LeadTexts };
+
+// One lead. A project (open tender) is named by its title; a contractor by its name, with its main event's title under it.
+function LeadRow({ lead, day, lang, text }: RowProps) {
+  const main = lead.events[0];
+  const isProject = lead.category === "openTender";
+  const others = lead.events.slice(1);
+  const newInArea = lead.events.find((e) => e.newInArea)?.newInArea;
+
+  // The small grey line: buyer, value, org number.
+  const details = [
+    main.buyerName && (main.type === "openTender" || main.type === "contractWon") ? fill(text.buyer, { name: main.buyerName }) : null,
+    main.valueNok ? formatNok(main.valueNok, lang) : null,
+    lead.orgNumber ? fill(text.orgNumber, { number: lead.orgNumber }) : null,
+  ].filter(Boolean);
+
+  return (
+    <TableRow className="align-top">
+      <TableCell className="max-w-md whitespace-normal">
+        <div className="flex items-center gap-2">
+          {!isProject && <RiskDot level={lead.risk.level} reason={lead.risk.reason} text={text} />}
+          <span className="font-medium">{isProject ? lead.name : formatName(lead.name)}</span>
+        </div>
+        {!isProject && main.title && <div className="text-sm">{main.title}</div>}
+        {details.length > 0 && <div className="text-xs text-muted-foreground">{details.join(" · ")}</div>}
+        <Sources event={main} />
+        {newInArea && (
+          <div className="mt-1 flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
+            <Badge variant="secondary">{text.newInArea}</Badge>
+            {newInArea}
+          </div>
+        )}
+        {others.length > 0 && (
+          <div className="mt-1 text-xs text-muted-foreground">
+            {fill(text.moreEvents, { count: others.length, list: others.map((e) => text.types[e.type]).join(", ") })}
+          </div>
+        )}
+        {!isProject && lead.risk.reason && <div className="text-xs text-muted-foreground">{lead.risk.reason}</div>}
+      </TableCell>
+      <TableCell>
+        <Badge variant="outline">{text.types[main.type]}</Badge>
+      </TableCell>
+      <TableCell className="whitespace-normal">
+        <Place event={main} text={text} />
+      </TableCell>
+      <TableCell>{status(main, day, text)}</TableCell>
+    </TableRow>
+  );
+}
+
+// The "Hvor" column: the municipality and km from the nearest depot, or the county; and where it comes from.
+function Place({ event, text }: { event: LeadEvent; text: LeadTexts }) {
+  if (event.place && event.distanceKm !== null) {
+    const basis = { source: text.place.basisSource, buyer: text.place.basisBuyer, company: text.place.basisCompany, none: "" }[
+      event.placeBasis
+    ];
+    return (
+      <>
+        <div>{fill(text.place.km, { place: event.place, km: Math.round(event.distanceKm) })}</div>
+        <div className="text-xs text-muted-foreground">{basis}</div>
+      </>
+    );
+  }
+  return (
+    <>
+      <div>{event.county ?? text.place.unknown}</div>
+      {event.county && <div className="text-xs text-muted-foreground">{text.place.unknownDistance}</div>}
+    </>
+  );
+}
+
+// The "Status" column: a fact with a date.
+function status(e: LeadEvent, day: (iso: string) => string, text: LeadTexts): string {
+  switch (e.type) {
+    case "openTender":
+      return e.deadline ? fill(text.status.deadline, { date: day(e.deadline) }) : text.status.noDeadline;
+    case "contractWon":
+      return fill(text.status.awarded, { date: day(e.publishedOn) });
+    case "jobAd":
+      return e.deadline ? fill(text.status.applyBy, { date: day(e.deadline) }) : fill(text.status.published, { date: day(e.publishedOn) });
+    case "newLeader":
+      return fill(text.status.leaderFrom, { date: day(e.publishedOn) });
+    case "newCompany":
+      return fill(text.status.registered, { date: day(e.publishedOn) });
+    default:
+      return day(e.publishedOn);
+  }
+}
+
+// Links to every source of the main event ("Doffin ↗ · TED ↗"), so each fact can be checked.
+function Sources({ event }: { event: LeadEvent }) {
+  return (
+    <div className="text-xs">
+      {event.sources.map((s, i) => (
+        <span key={s.url}>
+          {i > 0 && " · "}
+          <a href={s.url} target="_blank" rel="noreferrer" className="underline underline-offset-2 hover:text-foreground">
+            {s.source} ↗
+          </a>
+        </span>
+      ))}
+    </div>
+  );
+}
+
+// The risk flag as a coloured dot; it never changes the order. The words are for screen readers and hovering.
+function RiskDot({ level, reason, text }: { level: RiskLevel; reason: string | null; text: LeadTexts }) {
+  const colour = { green: "bg-green-600", yellow: "bg-yellow-500", red: "bg-red-600", unknown: "bg-muted-foreground/30" }[level];
+  const label = `${text.risk.label}: ${text.risk[level]}${reason ? ` – ${reason}` : ""}`;
+  return <span className={cn("inline-block size-2.5 shrink-0 rounded-full", colour)} title={label} aria-label={label} role="img" />;
+}
