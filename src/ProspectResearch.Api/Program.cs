@@ -9,6 +9,7 @@ using ProspectResearch.Core.Data;
 using ProspectResearch.Core.Doffin;
 using ProspectResearch.Core.Enrichment;
 using ProspectResearch.Core.Events;
+using ProspectResearch.Core.Geo;
 using ProspectResearch.Core.History;
 using ProspectResearch.Core.Nav;
 using ProspectResearch.Core.Organisations;
@@ -94,6 +95,7 @@ builder.Services.AddSingleton<IEventCollector>(new NewCompanyCollector(brregChan
 // After the sources, the worker looks up new winners and buyers in Brønnøysund (see Organisations/), and
 // then checks the followed contractors for a new daglig leder.
 builder.Services.AddSingleton(new OrganisationUpdater(new BrregOrganisationClient(), organisationStore, eventStore));
+builder.Services.AddSingleton(new MunicipalityPointUpdater(new KartverketClient(), new MunicipalityPointStore(databasePath)));
 builder.Services.AddSingleton(new LeaderWatcher(brregChanges, organisationStore, eventStore, new FeedCursorStore(databasePath)));
 builder.Services.AddHostedService<CollectorWorker>();
 

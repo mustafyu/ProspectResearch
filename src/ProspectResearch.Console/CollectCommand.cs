@@ -3,6 +3,7 @@ using ProspectResearch.Core.Collector;
 using ProspectResearch.Core.Data;
 using ProspectResearch.Core.Doffin;
 using ProspectResearch.Core.Events;
+using ProspectResearch.Core.Geo;
 using ProspectResearch.Core.Nav;
 using ProspectResearch.Core.Organisations;
 using ProspectResearch.Core.Ted;
@@ -102,6 +103,22 @@ public static class CollectCommand
                 break;
             }
             await RunOneAsync(collector, stop.Token);
+        }
+
+        // The municipality points from Kartverket (only missing ones; the first time about 357, under a minute).
+        if (onlySource is null or "brreg" or "organisations" && !stop.IsCancellationRequested)
+        {
+            Console.WriteLine();
+            Console.WriteLine("Fetching missing municipality points (Kartverket)...");
+            try
+            {
+                await new MunicipalityPointUpdater(new KartverketClient(), new MunicipalityPointStore(databasePath))
+                    .UpdateAsync(new PrintProgress(), stop.Token);
+            }
+            catch (HttpRequestException ex)
+            {
+                Console.WriteLine($"Kartverket failed: {ex.Message}. Distances wait until the next run.");
+            }
         }
 
         // Then the Brønnøysund facts about the (new) winners and buyers.

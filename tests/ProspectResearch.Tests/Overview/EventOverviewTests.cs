@@ -1,4 +1,5 @@
 using ProspectResearch.Core.Events;
+using ProspectResearch.Core.Geo;
 using ProspectResearch.Core.Models;
 using ProspectResearch.Core.Organisations;
 using ProspectResearch.Core.Overview;
@@ -7,7 +8,8 @@ namespace ProspectResearch.Tests.Overview;
 
 /// <summary>
 /// Tests for EventOverview: the county comes from the source, or else from a LOCAL buyer's address (never a
-/// national buyer's), and only contract-won events can get "Ny i området".
+/// national buyer's); the work's municipality is a local buyer's (tenders, contracts) or the company's (job ads,
+/// new companies, new leaders), only when it's in the work's county; only contract-won events can get "Ny i området".
 /// </summary>
 public class EventOverviewTests
 {
@@ -75,5 +77,54 @@ public class EventOverviewTests
         var row = EventOverview.RowFor(Event(EventType.OpenTender, "15", Municipality.OrgNumber, ContractorFromKongsberg.OrgNumber), Known);
 
         Assert.Null(row.NewInAreaReason);
+    }
+
+    // ---- The work's municipality (for distances) ----
+
+    private static readonly Dictionary<string, MunicipalityPoint> Points = new[]
+    {
+        new MunicipalityPoint { Number = "1563", Name = "Sunndal", Latitude = 62.67, Longitude = 8.56 },
+        new MunicipalityPoint { Number = "3303", Name = "Kongsberg", Latitude = 59.668, Longitude = 9.650 },
+    }.ToDictionary(p => p.Number);
+
+    private static Dictionary<string, Organisation> WithMunicipalities()
+    {
+        var sunndal = new Organisation { OrgNumber = "964983003", Found = true, OrganisationForm = "KOMM", CountyNumber = "15", MunicipalityNumber = "1563" };
+        var builder = new Organisation { OrgNumber = "914366240", Found = true, IndustryCode = "41.200", CountyNumber = "33", MunicipalityNumber = "3303" };
+        return new[] { sunndal, builder }.ToDictionary(o => o.OrgNumber);
+    }
+
+    [Fact]
+    public void WorkPlace_OfATender_IsTheLocalBuyersMunicipality()
+    {
+        var row = EventOverview.RowFor(Event(EventType.OpenTender, "15", "964983003"), WithMunicipalities(), Points);
+
+        Assert.Equal(("1563", "Sunndal", WorkPlaceBasis.Buyer), (row.WorkMunicipalityNumber, row.WorkPlaceName, row.WorkPlaceBasis));
+        Assert.Equal(Points["1563"].Point, row.WorkPoint);
+    }
+
+    [Fact]
+    public void WorkPlace_FromABuyerInAnotherCounty_IsNotUsed()
+    {
+        // The source says Vestland; the buyer is in Møre og Romsdal: its municipality says nothing about the work.
+        var row = EventOverview.RowFor(Event(EventType.OpenTender, "46", "964983003"), WithMunicipalities(), Points);
+
+        Assert.Equal((null, WorkPlaceBasis.None), (row.WorkPoint, row.WorkPlaceBasis));
+    }
+
+    [Fact]
+    public void WorkPlace_OfAJobAd_IsTheCompanysMunicipality()
+    {
+        var row = EventOverview.RowFor(Event(EventType.JobAd, "33", "964983003", contractor: "914366240"), WithMunicipalities(), Points);
+
+        Assert.Equal(("Kongsberg", WorkPlaceBasis.Company), (row.WorkPlaceName, row.WorkPlaceBasis));
+    }
+
+    [Fact]
+    public void WorkPlace_WithoutAPointForTheMunicipality_IsUnknown()
+    {
+        var row = EventOverview.RowFor(Event(EventType.OpenTender, "15", "964983003"), WithMunicipalities()); // no points
+
+        Assert.Equal((null, null, WorkPlaceBasis.None), (row.WorkPoint, row.WorkMunicipalityNumber, row.WorkPlaceBasis));
     }
 }

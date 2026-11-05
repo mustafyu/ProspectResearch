@@ -1,4 +1,5 @@
 using ProspectResearch.Core.Collector;
+using ProspectResearch.Core.Geo;
 using ProspectResearch.Core.Organisations;
 
 namespace ProspectResearch.Api.Collector;
@@ -8,7 +9,7 @@ namespace ProspectResearch.Api.Collector;
 /// start, then every few hours ("Collector:EveryHours" in appsettings.json, 6 by default). Searches then only
 /// read the stored events (see PRODUCT_DIRECTION.md). Switch it off with "Collector:Enabled": false.
 /// The sources run one after another; if one fails (e.g. Doffin is down), the others still run.
-/// After them, OrganisationUpdater looks up the new winners and buyers in Brønnøysund, and LeaderWatcher
+/// After them, MunicipalityPointUpdater fills in missing municipality points (Kartverket), OrganisationUpdater looks up the new winners and buyers in Brønnøysund, and LeaderWatcher
 /// checks the followed contractors for a new daglig leder (it needs OrganisationUpdater's facts).
 /// Like SearchWorker, it's only a "screen": all collecting logic is in Core's collectors.
 /// </summary>
@@ -17,6 +18,7 @@ public class CollectorWorker : BackgroundService
     private readonly IReadOnlyList<IEventCollector> _collectors;
     private readonly OrganisationUpdater _organisations;
     private readonly LeaderWatcher _leaders;
+    private readonly MunicipalityPointUpdater _points;
     private readonly ILogger<CollectorWorker> _logger;
     private readonly bool _enabled;
     private readonly TimeSpan _interval;
@@ -24,11 +26,12 @@ public class CollectorWorker : BackgroundService
     // ASP.NET Core hands in what the worker needs (dependency injection): every registered IEventCollector
     // the OrganisationUpdater and the LeaderWatcher (see Program.cs), the settings and a logger.
     public CollectorWorker(IEnumerable<IEventCollector> collectors, OrganisationUpdater organisations, LeaderWatcher leaders,
-        IConfiguration configuration, ILogger<CollectorWorker> logger)
+        MunicipalityPointUpdater points, IConfiguration configuration, ILogger<CollectorWorker> logger)
     {
         _collectors = collectors.ToList();
         _organisations = organisations;
         _leaders = leaders;
+        _points = points;
         _logger = logger;
         _enabled = configuration.GetValue("Collector:Enabled", true);
 
@@ -56,6 +59,7 @@ public class CollectorWorker : BackgroundService
                 {
                     await RunStepAsync(collector.Source, progress => collector.CollectAsync(progress, stoppingToken), stoppingToken);
                 }
+                await RunStepAsync("Kartverket", progress => _points.UpdateAsync(progress, stoppingToken), stoppingToken);
                 await RunStepAsync("Brønnøysund", progress => _organisations.UpdateAsync(progress, stoppingToken), stoppingToken);
                 await RunStepAsync("Brønnøysund leaders", progress => _leaders.UpdateAsync(progress, stoppingToken), stoppingToken);
             }

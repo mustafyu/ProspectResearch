@@ -19,8 +19,11 @@ public static class EventMerger
     public const int AwardDaysApart = 30;
 
     /// <summary>The events as lead events, with TED/Doffin duplicates merged.</summary>
-    public static List<LeadEvent> Merge(IEnumerable<EventRow> rows)
+    /// <param name="rows">The events.</param>
+    /// <param name="toLeadEvent">How to turn one event into a lead event (default: LeadEvent.From without a distance).</param>
+    public static List<LeadEvent> Merge(IEnumerable<EventRow> rows, Func<EventRow, LeadEvent>? toLeadEvent = null)
     {
+        toLeadEvent ??= row => LeadEvent.From(row);
         var all = rows.ToList();
         var merged = new List<LeadEvent>();
         var used = new HashSet<EventRow>();
@@ -30,7 +33,7 @@ public static class EventMerger
                      .Where(r => r.Event.Type == EventType.OpenTender && r.Event.BuyerOrgNumber != null && r.Event.Deadline != null)
                      .GroupBy(r => (r.Event.BuyerOrgNumber, r.Event.Deadline)))
         {
-            if (TryMerge(group.ToList()) is { } pair)
+            if (TryMerge(group.ToList(), toLeadEvent) is { } pair)
             {
                 merged.Add(pair.Merged);
                 used.UnionWith(pair.Rows);
@@ -43,7 +46,7 @@ public static class EventMerger
                      .GroupBy(r => (r.Event.BuyerOrgNumber, r.Event.ContractorOrgNumber)))
         {
             var candidates = group.ToList();
-            if (TryMerge(candidates) is { } pair
+            if (TryMerge(candidates, toLeadEvent) is { } pair
                 && Math.Abs(pair.Rows[0].Event.PublishedOn.DayNumber - pair.Rows[1].Event.PublishedOn.DayNumber) <= AwardDaysApart)
             {
                 merged.Add(pair.Merged);
@@ -52,12 +55,12 @@ public static class EventMerger
         }
 
         // Everything not merged stays as it is.
-        merged.AddRange(all.Where(r => !used.Contains(r)).Select(LeadEvent.From));
+        merged.AddRange(all.Where(r => !used.Contains(r)).Select(toLeadEvent));
         return merged;
     }
 
     // Two rows from two different sources, one each: merged, with Doffin's facts (Norwegian title) first.
-    private static (LeadEvent Merged, List<EventRow> Rows)? TryMerge(List<EventRow> rows)
+    private static (LeadEvent Merged, List<EventRow> Rows)? TryMerge(List<EventRow> rows, Func<EventRow, LeadEvent> toLeadEvent)
     {
         var bySource = rows.GroupBy(r => r.Event.Source).ToList();
         if (rows.Count != 2 || bySource.Count != 2)
@@ -66,15 +69,19 @@ public static class EventMerger
         }
 
         var ordered = rows.OrderBy(r => r.Event.Source == DataSources.Doffin ? 0 : 1).ToList();
-        var main = LeadEvent.From(ordered[0]);
-        var other = ordered[1];
+        var main = toLeadEvent(ordered[0]);
+        var other = toLeadEvent(ordered[1]);
         return (main with
         {
-            ValueNok = main.ValueNok ?? other.Event.ValueNok,
+            ValueNok = main.ValueNok ?? other.ValueNok,
             CountyNumber = main.CountyNumber ?? other.CountyNumber,
             CountyFromBuyer = main.CountyNumber == null ? other.CountyFromBuyer : main.CountyFromBuyer,
             NewInAreaReason = main.NewInAreaReason ?? other.NewInAreaReason,
-            Sources = [.. main.Sources, new EventSource(other.Event.Source, other.Event.SourceUrl)],
+            PlaceName = main.PlaceName ?? other.PlaceName,
+            PlaceBasis = main.PlaceName == null ? other.PlaceBasis : main.PlaceBasis,
+            DistanceKm = main.DistanceKm ?? other.DistanceKm,
+            NearestDepot = main.NearestDepot ?? other.NearestDepot,
+            Sources = [.. main.Sources, .. other.Sources],
         }, ordered);
     }
 }

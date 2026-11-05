@@ -1,5 +1,6 @@
 using ProspectResearch.Core.Events;
 using ProspectResearch.Core.Fit;
+using ProspectResearch.Core.Geo;
 using ProspectResearch.Core.Leads;
 using ProspectResearch.Core.Models;
 using ProspectResearch.Core.Organisations;
@@ -23,7 +24,8 @@ public class LeadSearchTests : IAsyncLifetime
     private static readonly CustomerProfile ScaffoldingInMoreOgRomsdal = new()
     {
         Rents = new HashSet<RentalCategory> { RentalCategory.Scaffolding },
-        Counties = new HashSet<string> { "15" },
+        Depots = [new Depot("Storgata 1, 6413 MOLDE", "1506", new GeoPoint(62.737, 7.159))],
+        RadiusKm = 50,
     };
 
     public async ValueTask InitializeAsync()
@@ -63,7 +65,7 @@ public class LeadSearchTests : IAsyncLifetime
     };
 
     private async Task<LeadSearchResult> Search() =>
-        await new LeadSearch(new EventOverview(_events, _organisations)).SearchAsync(ScaffoldingInMoreOgRomsdal, Today);
+        await new LeadSearch(new EventOverview(_events, _organisations, new MunicipalityPointStore(_db.DatabasePath))).SearchAsync(ScaffoldingInMoreOgRomsdal, Today);
 
     [Fact]
     public async Task Leads_AreTendersByDeadline_ThenContractors()
@@ -111,6 +113,6 @@ public class LeadSearchTests : IAsyncLifetime
         var empty = ScaffoldingInMoreOgRomsdal with { Rents = new HashSet<RentalCategory>() };
 
         await Assert.ThrowsAsync<ArgumentException>(() =>
-            new LeadSearch(new EventOverview(_events, _organisations)).SearchAsync(empty, Today));
+            new LeadSearch(new EventOverview(_events, _organisations, new MunicipalityPointStore(_db.DatabasePath))).SearchAsync(empty, Today));
     }
 }

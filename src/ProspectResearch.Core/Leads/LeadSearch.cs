@@ -60,10 +60,15 @@ public class LeadSearch
             .ToDictionary(g => g.Key, g => (g.Count(), g.Select(c => c.Row.Event.ContractorOrgNumber).OfType<string>().Distinct().Count()));
         var fitting = checkedRows.Where(c => c.Fit.Fits).Select(c => c.Row).ToList();
 
+        // Each event with its distance from the fit filter. (A record row is its own key: two rows are only
+        // equal if they hold the very same saved event.)
+        var fits = checkedRows.Where(c => c.Fit.Fits).ToDictionary(c => c.Row, c => c.Fit);
+        LeadEvent ToLeadEvent(EventRow row) => LeadEvent.From(row, fits[row]);
+
         // 3.–4. Merge TED/Doffin duplicates, then make leads: projects and contractors.
         var leads = new List<Lead>();
         var tenders = fitting.Where(r => r.Event.Type == EventType.OpenTender);
-        foreach (var tender in EventMerger.Merge(tenders))
+        foreach (var tender in EventMerger.Merge(tenders, ToLeadEvent))
         {
             leads.Add(new Lead
             {
@@ -78,7 +83,7 @@ public class LeadSearch
         var contractorRows = fitting.Where(r => r.Event.Type != EventType.OpenTender && r.Event.ContractorKey != "");
         foreach (var contractor in contractorRows.GroupBy(r => r.Event.ContractorKey))
         {
-            var events = EventMerger.Merge(contractor)
+            var events = EventMerger.Merge(contractor, ToLeadEvent)
                 .OrderBy(e => CategoryOf(e.Type))
                 .ThenByDescending(e => e.PublishedOn)
                 .ToList();

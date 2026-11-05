@@ -1,6 +1,7 @@
 using System.Globalization;
 using ProspectResearch.Core.Events;
 using ProspectResearch.Core.Fit;
+using ProspectResearch.Core.Geo;
 using ProspectResearch.Core.Leads;
 using ProspectResearch.Core.Models;
 using ProspectResearch.Core.Organisations;
@@ -13,8 +14,10 @@ using ProspectResearch.Core.Regions;
 /// The "leads" command: runs the new search (Core's LeadSearch) for a rental firm and prints the list the
 /// website will show ("Søkeresultat v2", PRODUCT_DIRECTION.md): one row per lead with the four columns
 /// Firma / prosjekt · Hva skjedde · Hvor · Status, the risk flag and the sources, then what was hidden.
-///   dotnet run --project src/ProspectResearch.Console -- leads --counties 15 --rents scaffolding,lifts
-///   dotnet run --project src/ProspectResearch.Console -- leads --counties 15,46 --rents toilets --include-big
+///   dotnet run --project src/ProspectResearch.Console -- leads --depot "Storgata 1, 6413 Molde" --radius 50 --rents scaffolding,lifts
+///   dotnet run --project src/ProspectResearch.Console -- leads --depot "Storgata 1, 6413 Molde; Kongens gate 1, 7011 Trondheim" --radius county --rents toilets --include-big
+/// --depot: one or more addresses, separated by ";" (found with Kartverket; check the address it prints).
+/// --radius: km in a straight line (e.g. 15, 30, 50) or "county" (the whole county of each depot); default 50.
 /// --rents: lifts, site-huts, scaffolding, dehumidifiers, toilets, lighting-towers. Add "--database &lt;path&gt;"
 /// for another database file. Run "collect" first. The texts are Norwegian, as on the website.
 /// </summary>
@@ -34,7 +37,9 @@ public static class LeadsCommand
 
     public static async Task RunAsync(string[] args)
     {
-        var counties = (OptionValue(args, "--counties") ?? "").Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+        var depotTexts = (OptionValue(args, "--depot") ?? "").Split(';', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+        var radiusText = OptionValue(args, "--radius") ?? "50";
+        int? radius = radiusText.Equals("county", StringComparison.OrdinalIgnoreCase) ? null : int.TryParse(radiusText, out var km) ? km : -1;
         var rents = (OptionValue(args, "--rents") ?? "").Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
         if (rents.Any(name => !RentalNames.ContainsKey(name.ToLowerInvariant())))
         {
@@ -42,27 +47,50 @@ public static class LeadsCommand
             return;
         }
 
+        // Find each depot address with Kartverket, and say what was found (it may pick a neighbouring address).
+        var kartverket = new KartverketClient();
+        var depots = new List<Depot>();
+        foreach (var text in depotTexts)
+        {
+            if (await kartverket.FindAddressAsync(text) is not { } found)
+            {
+                Console.WriteLine($"Kartverket found no address for \"{text}\". Try e.g. \"Storgata 1, 6413 Molde\".");
+                return;
+            }
+            Console.WriteLine($"Depot: {found.Text} ({found.MunicipalityName})");
+            depots.Add(new Depot(found.Text, found.MunicipalityNumber, found.Point));
+        }
+
         var profile = new CustomerProfile
         {
             Rents = rents.Select(name => RentalNames[name.ToLowerInvariant()]).ToHashSet(),
-            Counties = counties.ToHashSet(),
+            Depots = depots,
+            RadiusKm = radius,
             IncludeBigContractors = args.Contains("--include-big"),
         };
         if (profile.Validate() is { Count: > 0 } problems)
         {
-            Console.WriteLine($"The setup isn't complete ({string.Join(", ", problems)}). Example: leads --counties 15 --rents scaffolding,lifts");
-            Console.WriteLine("Counties: " + string.Join(", ", Counties.Numbers.Select(n => $"{n} {Counties.NameOf(n)}")));
+            Console.WriteLine($"The setup isn't complete ({string.Join(", ", problems)}). Example: leads --depot \"Storgata 1, 6413 Molde\" --radius 50 --rents scaffolding,lifts");
             return;
         }
 
         var databasePath = OptionValue(args, "--database");
         // Make sure the database has the latest tables and columns (a new version may have added some).
         await new ProspectResearch.Core.Data.CompanyRepository(databasePath).MigrateDatabaseAsync();
-        var search = new LeadSearch(new EventOverview(new EventStore(databasePath), new OrganisationStore(databasePath)));
+        // The municipality points (for distances) are fetched once; the first time takes under a minute.
+        var points = new MunicipalityPointStore(databasePath);
+        if ((await points.GetAllAsync()).Count == 0)
+        {
+            Console.WriteLine("Fetching the municipality points from Kartverket (once, under a minute)...");
+            await new MunicipalityPointUpdater(kartverket, points).UpdateAsync();
+        }
+
+        var search = new LeadSearch(new EventOverview(new EventStore(databasePath), new OrganisationStore(databasePath), points));
         var today = DateOnly.FromDateTime(DateTime.Now);
         var result = await search.SearchAsync(profile, today);
 
-        Console.WriteLine($"{string.Join(", ", profile.Counties.Select(Counties.NameOf))} · utleie: {string.Join(", ", rents)} · {result.Leads.Count} leads ({today:yyyy-MM-dd})");
+        var area = radius is { } r ? $"{r} km fra depot (luftlinje)" : "hele fylket rundt depot";
+        Console.WriteLine($"{area} · utleie: {string.Join(", ", rents)} · {result.Leads.Count} leads ({today:yyyy-MM-dd})");
         Console.WriteLine($"{"Firma / prosjekt",-44} {"Hva skjedde",-16} {"Hvor",-22} {"Status",-22} Risiko");
 
         foreach (var group in result.Leads.GroupBy(lead => lead.Category))
@@ -87,8 +115,7 @@ public static class LeadsCommand
     private static void PrintLead(Lead lead)
     {
         var main = lead.Main;
-        var place = Counties.NameOf(main.CountyNumber) ?? "sted ikke kjent";
-        Console.WriteLine($"  {Shorten(lead.Name, 42),-42} {Tag(main.Type),-16} {Shorten(place, 22),-22} {Shorten(Status(main), 22),-22} {Risk(lead.Risk)}");
+        Console.WriteLine($"  {Shorten(lead.Name, 42),-42} {Tag(main.Type),-16} {Shorten(Place(main), 22),-22} {Shorten(Status(main), 22),-22} {Risk(lead.Risk)}");
 
         var details = new List<string>();
         if (main.Type is EventType.OpenTender or EventType.ContractWon && !string.IsNullOrEmpty(main.BuyerName))
@@ -99,10 +126,7 @@ public static class LeadsCommand
         {
             details.Add(MoneyText.Format((long)value));
         }
-        if (main.CountyFromBuyer)
-        {
-            details.Add("sted: oppdragsgivers adresse");
-        }
+        details.Add(PlaceDetail(main));
         details.Add("kilde: " + string.Join(" + ", main.Sources.Select(s => s.Source)));
         Console.WriteLine($"      {string.Join(" · ", details)}");
 
@@ -123,6 +147,20 @@ public static class LeadsCommand
             Console.WriteLine($"      risiko: {lead.Risk.Reason}");
         }
     }
+
+    // The "Hvor" column: the municipality and km from the nearest depot, or the county.
+    private static string Place(LeadEvent e) => e.PlaceName != null && e.DistanceKm is { } km
+        ? $"{e.PlaceName} · {Math.Round(km):0} km"
+        : Counties.NameOf(e.CountyNumber) ?? "sted ikke kjent";
+
+    // Where the place comes from, and that distances are straight lines.
+    private static string PlaceDetail(LeadEvent e) => e.PlaceBasis switch
+    {
+        WorkPlaceBasis.Source when e.DistanceKm != null => $"luftlinje fra depot {e.NearestDepot?.Name}",
+        WorkPlaceBasis.Buyer => $"sted: oppdragsgivers kommune, luftlinje fra depot {e.NearestDepot?.Name}",
+        WorkPlaceBasis.Company => $"sted: firmaets adresse, luftlinje fra depot {e.NearestDepot?.Name}",
+        _ => e.CountyFromBuyer ? "fylke: oppdragsgivers adresse, avstand ikke kjent" : "avstand ikke kjent",
+    };
 
     private static string Heading(LeadCategory category) => category switch
     {

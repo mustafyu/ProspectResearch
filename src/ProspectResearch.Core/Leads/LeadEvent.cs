@@ -1,4 +1,5 @@
 using ProspectResearch.Core.Events;
+using ProspectResearch.Core.Fit;
 using ProspectResearch.Core.Overview;
 
 namespace ProspectResearch.Core.Leads;
@@ -24,14 +25,22 @@ public record LeadEvent
     public string? CountyNumber { get; init; }
     public bool CountyFromBuyer { get; init; }
 
+    /// <summary>The work's municipality name (e.g. "Molde") and where that guess comes from; null if only the county is known.</summary>
+    public string? PlaceName { get; init; }
+    public WorkPlaceBasis PlaceBasis { get; init; }
+
+    /// <summary>Straight-line km from the customer's nearest depot, and that depot; null if only the county is known.</summary>
+    public double? DistanceKm { get; init; }
+    public Depot? NearestDepot { get; init; }
+
     /// <summary>The "Ny i området" fact line for a contract won, or null.</summary>
     public string? NewInAreaReason { get; init; }
 
     /// <summary>Every source that has it, main one first (e.g. Doffin, then TED).</summary>
     public required IReadOnlyList<EventSource> Sources { get; init; }
 
-    /// <summary>A lead event from one event row (one source).</summary>
-    public static LeadEvent From(EventRow row)
+    /// <summary>A lead event from one event row (one source), with the distance the fit filter worked out (if any).</summary>
+    public static LeadEvent From(EventRow row, FitResult? fit = null)
     {
         var e = row.Event;
         return new LeadEvent
@@ -45,6 +54,10 @@ public record LeadEvent
             CountyNumber = row.CountyNumber,
             CountyFromBuyer = row.CountyFromBuyer,
             NewInAreaReason = row.NewInAreaReason,
+            PlaceName = row.WorkPlaceName,
+            PlaceBasis = row.WorkPlaceBasis,
+            DistanceKm = fit?.DistanceKm,
+            NearestDepot = fit?.NearestDepot,
             Sources = [new EventSource(e.Source, e.SourceUrl)],
         };
     }

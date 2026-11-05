@@ -1,5 +1,5 @@
 using ProspectResearch.Core.Events;
-using ProspectResearch.Core.Fit;
+using ProspectResearch.Core.Geo;
 using ProspectResearch.Core.Models;
 using ProspectResearch.Core.Organisations;
 using ProspectResearch.Core.Overview;
@@ -14,28 +14,15 @@ using ProspectResearch.Core.Regions;
 /// new contractor companies and new daglig leder.
 ///   dotnet run --project src/ProspectResearch.Console -- events --county 15
 ///   dotnet run --project src/ProspectResearch.Console -- events --county 15 --days 60
-///   dotnet run --project src/ProspectResearch.Console -- events --county 15 --rents lifts,scaffolding
 /// --days: how far back (publication day), default 28. Add "--database &lt;path&gt;" for another database file.
-/// --rents: show only what fits a rental firm in that county that rents these (the fit filter, Fit/FitFilter):
-/// lifts, site-huts, scaffolding, dehumidifiers, toilets, lighting-towers. Big contractors are hidden then,
-/// unless "--include-big" is added; what was hidden is counted at the end.
+/// It shows everything collected; what fits one rental firm (depots, radius, what it rents) is the "leads"
+/// command (the search).
 /// Run "collect" first: without it there are no events, and without its Brønnøysund step the counties from
 /// buyers' addresses and the "Ny i området" tags are missing.
 /// </summary>
 public static class EventsCommand
 {
     private const int DefaultDays = 28;
-
-    // The --rents names → what the firm rents.
-    private static readonly Dictionary<string, RentalCategory> RentalNames = new()
-    {
-        ["lifts"] = RentalCategory.Lifts,
-        ["site-huts"] = RentalCategory.SiteHuts,
-        ["scaffolding"] = RentalCategory.Scaffolding,
-        ["dehumidifiers"] = RentalCategory.Dehumidifiers,
-        ["toilets"] = RentalCategory.Toilets,
-        ["lighting-towers"] = RentalCategory.LightingTowers,
-    };
 
     public static async Task RunAsync(string[] args)
     {
@@ -57,38 +44,14 @@ public static class EventsCommand
             return;
         }
 
-        // --rents: the customer's setup for the fit filter (null = show everything).
-        CustomerProfile? profile = null;
-        if (OptionValue(args, "--rents") is { } rentsText)
-        {
-            var names = rentsText.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
-            var unknown = names.Where(name => !RentalNames.ContainsKey(name.ToLowerInvariant())).ToList();
-            if (names.Length == 0 || unknown.Count > 0)
-            {
-                Console.WriteLine($"--rents takes these, separated by commas: {string.Join(", ", RentalNames.Keys)}.");
-                return;
-            }
-            profile = new CustomerProfile
-            {
-                Rents = names.Select(name => RentalNames[name.ToLowerInvariant()]).ToHashSet(),
-                Counties = new HashSet<string> { county! }, // "!": checked above (a known county)
-                IncludeBigContractors = args.Contains("--include-big"),
-            };
-        }
-
         var databasePath = OptionValue(args, "--database");
         // Make sure the database has the latest tables and columns (a new version may have added some).
         await new ProspectResearch.Core.Data.CompanyRepository(databasePath).MigrateDatabaseAsync();
-        var overview = new EventOverview(new EventStore(databasePath), new OrganisationStore(databasePath));
+        var overview = new EventOverview(new EventStore(databasePath), new OrganisationStore(databasePath), new MunicipalityPointStore(databasePath));
         var today = DateOnly.FromDateTime(DateTime.Now);
-        var allRows = await overview.ListAsync(today.AddDays(-days), county);
+        var rows = await overview.ListAsync(today.AddDays(-days), county);
 
-        // The fit filter: keep what fits, count what doesn't (by reason).
-        var results = allRows.Select(row => (Row: row, Fit: profile == null ? new FitResult(FitReason.Fits) : FitFilter.Check(row, profile))).ToList();
-        var rows = results.Where(r => r.Fit.Fits).Select(r => r.Row).ToList();
-
-        Console.WriteLine($"{countyName}: events published in the last {days} days"
-            + (profile == null ? "" : $", that fit a firm renting {string.Join(", ", profile.Rents)}"));
+        Console.WriteLine($"{countyName}: events published in the last {days} days");
 
         // Open tenders: the deadline hasn't passed (or isn't given), earliest deadline first.
         var tenders = rows
@@ -139,18 +102,6 @@ public static class EventsCommand
         // New companies and new daglig leder (Brønnøysund): newest first.
         PrintBrregSection("New contractor companies", rows.Where(r => r.Event.Type == EventType.NewCompany));
         PrintBrregSection("New daglig leder at followed contractors", rows.Where(r => r.Event.Type == EventType.NewLeader));
-
-        // What the fit filter hid, by reason (PRODUCT_DIRECTION.md: "how many big contractors were hidden").
-        if (profile != null)
-        {
-            Console.WriteLine();
-            Console.WriteLine("Hidden by the fit filter:");
-            foreach (var reason in results.Where(r => !r.Fit.Fits).GroupBy(r => r.Fit.Reason))
-            {
-                var companies = reason.Select(r => r.Row.Event.ContractorOrgNumber).Distinct().Count();
-                Console.WriteLine($"  {reason.Key}: {reason.Count()} events ({companies} companies)");
-            }
-        }
 
         var notLookedUp = awards.Count(r => r.Event.ContractorOrgNumber != null && r.Contractor == null);
         if (notLookedUp > 0)

@@ -1,39 +1,70 @@
 using ProspectResearch.Core.Events;
+using ProspectResearch.Core.Geo;
 using ProspectResearch.Core.Organisations;
+using ProspectResearch.Core.Regions;
 
 namespace ProspectResearch.Core.Overview;
 
+/// <summary>Where the best guess of the work's place comes from (shown next to it, so the user knows).</summary>
+public enum WorkPlaceBasis
+{
+    /// <summary>No municipality known: at most the county.</summary>
+    None,
+
+    /// <summary>The source gave the municipality (e.g. a new company's address).</summary>
+    Source,
+
+    /// <summary>The buyer's municipality (a local buyer: municipality, county authority, ...).</summary>
+    Buyer,
+
+    /// <summary>The company's own municipality (job ads, new companies, new leaders: the lead is the company).</summary>
+    Company,
+}
+
 /// <summary>
-/// One event as it's shown: the event exactly as the source wrote it, plus what Brønnøysund adds.
+/// One event as it's shown: the event exactly as the source wrote it, plus what Brønnøysund and Kartverket add.
 /// </summary>
 /// <param name="Event">The saved event (source, title, dates, buyer, contractor, ...).</param>
 /// <param name="CountyNumber">The county of the work: the source's, or else the local buyer's (see CountyFromBuyer).</param>
 /// <param name="CountyFromBuyer">True if the source gave no county and it comes from the buyer's address.</param>
 /// <param name="Contractor">What Brønnøysund says about the winner, if it's looked up (null otherwise).</param>
 /// <param name="NewInAreaReason">The "Ny i området" fact line, or null if the tag doesn't apply.</param>
+/// <param name="WorkMunicipalityNumber">The best guess of the work's municipality, or null (see WorkPlaceBasis).</param>
+/// <param name="WorkPlaceName">That municipality's name, e.g. "Molde".</param>
+/// <param name="WorkPoint">A point in that municipality, for distances (null if not known).</param>
+/// <param name="WorkPlaceBasis">Where the municipality comes from.</param>
 public record EventRow(
     TriggerEvent Event,
     string? CountyNumber,
     bool CountyFromBuyer,
     Organisation? Contractor,
-    string? NewInAreaReason);
+    string? NewInAreaReason,
+    string? WorkMunicipalityNumber = null,
+    string? WorkPlaceName = null,
+    GeoPoint? WorkPoint = null,
+    WorkPlaceBasis WorkPlaceBasis = WorkPlaceBasis.None);
 
 /// <summary>
-/// Reads events together with the Brønnøysund facts about their buyers and winners, and works out what
-/// needs both: the county when the source didn't give one (from the buyer's address, only for local buyers
-/// like municipalities), and the "Ny i området" tag (NewInAreaRule). Nothing here is saved: the events stay
-/// as the sources wrote them, so the next collection run can't overwrite these facts. The console's
-/// "events" command uses it now; the search (E6) will use it later.
+/// Reads events together with the Brønnøysund facts about their buyers and winners and Kartverket's
+/// municipality points, and works out what needs them:
+/// - the county when the source didn't give one (from the buyer's address, only for local buyers);
+/// - the best guess of the work's municipality: the source's; for tenders and contracts a local buyer's (if in
+///   the work's county); for job ads, new companies and new leaders the company's own (if in that county);
+/// - the "Ny i området" tag (NewInAreaRule), by distance when the work's municipality is known.
+/// Nothing here is saved: the events stay as the sources wrote them, so the next collection run can't
+/// overwrite these facts. LeadSearch and the console's "events" command use it.
 /// </summary>
 public class EventOverview
 {
     private readonly EventStore _events;
     private readonly OrganisationStore _organisations;
+    private readonly MunicipalityPointStore _points;
 
-    public EventOverview(EventStore events, OrganisationStore organisations)
+    public EventOverview(EventStore events, OrganisationStore organisations, MunicipalityPointStore points)
     {
         _events = events;
         _organisations = organisations;
+        _points = points;
     }
 
     /// <summary>
@@ -49,14 +80,20 @@ public class EventOverview
             .SelectMany(e => new[] { e.BuyerOrgNumber, e.ContractorOrgNumber })
             .OfType<string>(); // drops the nulls
         var organisations = await _organisations.GetManyAsync(orgNumbers);
+        var points = await _points.GetAllAsync();
 
-        var rows = events.Select(e => RowFor(e, organisations));
+        var rows = events.Select(e => RowFor(e, organisations, points));
         return countyNumber == null ? rows.ToList() : rows.Where(r => r.CountyNumber == countyNumber).ToList();
     }
 
-    /// <summary>One event's row, given the Brønnøysund facts about its organisations (by org number).</summary>
-    public static EventRow RowFor(TriggerEvent e, IReadOnlyDictionary<string, Organisation> organisations)
+    /// <summary>
+    /// One event's row, given the Brønnøysund facts about its organisations (by org number) and the
+    /// municipality points (by municipality number; may be empty).
+    /// </summary>
+    public static EventRow RowFor(TriggerEvent e, IReadOnlyDictionary<string, Organisation> organisations,
+        IReadOnlyDictionary<string, MunicipalityPoint>? points = null)
     {
+        points ??= new Dictionary<string, MunicipalityPoint>();
         var buyer = e.BuyerOrgNumber != null ? organisations.GetValueOrDefault(e.BuyerOrgNumber) : null;
         var contractor = e.ContractorOrgNumber != null ? organisations.GetValueOrDefault(e.ContractorOrgNumber) : null;
 
@@ -69,7 +106,39 @@ public class EventOverview
             fromBuyer = true;
         }
 
-        var reason = e.Type == EventType.ContractWon ? NewInAreaRule.Reason(county, contractor) : null;
-        return new EventRow(e, county, fromBuyer, contractor, reason);
+        var (municipality, basis) = WorkMunicipality(e, county, buyer, contractor);
+        var point = municipality != null ? points.GetValueOrDefault(municipality) : null;
+
+        var reason = e.Type == EventType.ContractWon ? NewInAreaRule.Reason(county, point?.Point, contractor, points) : null;
+        return new EventRow(e, county, fromBuyer, contractor, reason,
+            point != null ? municipality : null, point?.Name, point?.Point, point != null ? basis : WorkPlaceBasis.None);
+    }
+
+    // The best guess of the work's municipality, and where it comes from. A guess from the buyer or the
+    // company is only used if it's in the work's county (or the county isn't known): a national company's
+    // head office in Oslo says nothing about a job ad in Bergen.
+    private static (string? Municipality, WorkPlaceBasis Basis) WorkMunicipality(
+        TriggerEvent e, string? county, Organisation? buyer, Organisation? contractor)
+    {
+        if (e.MunicipalityNumber != null)
+        {
+            return (e.MunicipalityNumber, WorkPlaceBasis.Source);
+        }
+
+        bool InCounty(Organisation o) => county == null || Counties.OfMunicipality(o.MunicipalityNumber) == county;
+
+        if (e.Type is EventType.OpenTender or EventType.ContractWon
+            && buyer is { Found: true, IsLocalPublicBody: true, MunicipalityNumber: not null } && InCounty(buyer))
+        {
+            return (buyer.MunicipalityNumber, WorkPlaceBasis.Buyer);
+        }
+
+        if (e.Type is EventType.JobAd or EventType.NewCompany or EventType.NewLeader
+            && contractor is { Found: true, MunicipalityNumber: not null } && InCounty(contractor))
+        {
+            return (contractor.MunicipalityNumber, WorkPlaceBasis.Company);
+        }
+
+        return (null, WorkPlaceBasis.None);
     }
 }
