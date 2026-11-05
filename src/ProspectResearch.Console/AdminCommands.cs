@@ -156,7 +156,8 @@ public static class AdminCommands
         }
     }
 
-    private static void PrintHelp()
+    /// <summary>Prints every command the console app has. Also shown when it's run without a command.</summary>
+    public static void PrintHelp()
     {
         Console.WriteLine("Admin commands:");
         Console.WriteLine("  create-admin    create an admin account");
@@ -168,7 +169,7 @@ public static class AdminCommands
         Console.WriteLine("                  new daglig leder (Brønnøysund), then the Brønnøysund facts");
         Console.WriteLine("                  (or: collect ted, doffin, nav, brreg or organisations; add --from-scratch to read everything again)");
         Console.WriteLine("  events          list the collected events in one county, e.g. events --county 15 (add --days 60)");
-        Console.WriteLine("  leads           the new search for a rental firm, e.g. leads --depot \"Storgata 1, 6413 Molde\" --radius 50 --rents scaffolding,lifts");
+        Console.WriteLine("  leads           the search for a rental firm, e.g. leads --depot \"Storgata 1, 6413 Molde\" --radius 50 --rents scaffolding,lifts");
         Console.WriteLine("Example: dotnet run --project src/ProspectResearch.Console -- create-invite");
         Console.WriteLine("Add --database <path> to use another database file (e.g. for testing).");
     }
