@@ -124,6 +124,8 @@ The rule (see PRODUCT_DIRECTION.md): a contractor winner (main industry 41/42/43
 
 The naive check ("head office outside the county") would have tagged 10 TED winners, 9 of them wrongly. Found: **BMO Elektro AS** (Bergen), **Stenseth Maskin AS** (Orkland), **Minel Land Elektriske AS** (Nordre Land).
 
+**All of Norway, 12 months, with the real winners (2026-11-05, code: `Overview/NewInAreaRule`, Brønnøysund facts for 1,206 winners and buyers):** 296 of 1,522 award events (19 %) get the tag (TED and Doffin counted separately, so a project on both counts twice). Møre og Romsdal: 4 = exactly the three companies above (BMO Elektro twice: on both TED and Doffin). **But neighbouring counties inflate it:** Oslo 89 of 299 (46 of them contractors from Akershus, 14 from Buskerud) and Akershus 66 of 178 (23 from Oslo, 17 from Buskerud). A contractor from Lillestrøm working in Oslo isn't new in the area, so the county test is too rough around Oslo; a distance test (head office → the work, with Kartverket) would fix it. Elsewhere it's 4–23 per county.
+
 *Correction (2026-11-04): the TED column counted every bidder as a winner (see "TED winners" above). From the award files, the same period has 20 real TED winners in Møre og Romsdal, not 28; the breakdown above isn't recounted yet. BMO Elektro AS is confirmed as a real TED winner (418579-2026), so the TED "Ny i området" result stands. The Doffin column is not affected: Doffin names the winner per lot.*
 
 ## NAV job feed (pam-stilling-feed)
