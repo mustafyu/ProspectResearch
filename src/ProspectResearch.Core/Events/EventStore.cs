@@ -186,8 +186,9 @@ public class EventStore
     }
 
     /// <summary>
-    /// The org numbers Brønnøysund should be asked about (see OrganisationUpdater): every award winner, and
-    /// every buyer of an event whose county the source didn't give (the buyer's address may tell it).
+    /// The org numbers Brønnøysund should be asked about (see OrganisationUpdater): every contractor in the
+    /// events, and every buyer of a tender or award (a local buyer's address tells where the work is: the
+    /// county if the source didn't give one, and the municipality for distances).
     /// </summary>
     public async Task<List<string>> ListOrgNumbersToLookUpAsync()
     {
@@ -198,7 +199,7 @@ public class EventStore
             .Distinct()
             .ToListAsync();
         var buyers = await db.TriggerEvents
-            .Where(e => e.CountyNumber == null && e.BuyerOrgNumber != null)
+            .Where(e => (e.Type == EventType.OpenTender || e.Type == EventType.ContractWon) && e.BuyerOrgNumber != null)
             .Select(e => e.BuyerOrgNumber!)
             .Distinct()
             .ToListAsync();

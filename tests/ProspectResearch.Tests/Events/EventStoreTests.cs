@@ -188,7 +188,7 @@ public class EventStoreTests : IAsyncLifetime
     // ---- Org numbers for Brønnøysund ----
 
     [Fact]
-    public async Task OrgNumbersToLookUp_AreTheWinners_AndTheBuyersOfEventsWithoutACounty()
+    public async Task OrgNumbersToLookUp_AreTheWinners_AndTheBuyersOfTendersAndAwards()
     {
         var withCounty = Tender("2026-101");
         withCounty.CountyNumber = "15";
@@ -197,7 +197,8 @@ public class EventStoreTests : IAsyncLifetime
         withoutCounty.BuyerOrgNumber = "964983003";
         await _store.SaveAsync([withCounty, withoutCounty, Award("723841-2025", "959870373", "Aursnes Bygg AS")]);
 
-        Assert.Equal(["959870373", "964983003"], await _store.ListOrgNumbersToLookUpAsync());
+        // Every buyer of a tender or award: a local buyer's municipality is where the work probably is.
+        Assert.Equal(["959870373", "964983003", "971278374"], await _store.ListOrgNumbersToLookUpAsync());
     }
 
     [Fact]

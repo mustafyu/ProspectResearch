@@ -28,8 +28,8 @@ public class OrganisationUpdaterTests : IAsyncLifetime
         _events = new EventStore(_db.DatabasePath, _clock);
         _organisations = new OrganisationStore(_db.DatabasePath);
 
-        // In the events: an award won by a contractor, a tender without a county (its buyer is needed), and a
-        // tender with a county (its buyer isn't needed). Only the winner and the first buyer are known.
+        // In the events: an award won by a contractor, and two tenders. Every buyer and winner is looked up
+        // (a local buyer's municipality tells where the work is). FakeBrreg only knows the winner and one buyer.
         _brreg = new FakeBrreg()
             .Answer($"{Api}/enheter/914366240", FakeBrreg.Unit("914366240", "EKSEMPEL BYGG AS", "AS", "41.200", "3303", "KONGSBERG"))
             .Answer($"{Api}/underenheter?overordnetEnhet=914366240&size=1000&page=0", FakeBrreg.SubUnitPage(0, 1, "3303"))
@@ -66,13 +66,14 @@ public class OrganisationUpdaterTests : IAsyncLifetime
     }
 
     [Fact]
-    public async Task Update_LooksUpTheWinners_AndTheBuyersOfEventsWithoutACounty()
+    public async Task Update_LooksUpTheWinners_AndTheBuyersOfTendersAndAwards()
     {
         var summary = await Updater().UpdateAsync(cancellationToken: TestContext.Current.CancellationToken);
 
-        Assert.Equal((3, 2, 1, 0), (summary.Due, summary.Found, summary.NotFound, summary.Failed));
+        // 2 winners + 3 buyers; FakeBrreg only knows the contractor and the municipality.
+        Assert.Equal((5, 2, 3, 0), (summary.Due, summary.Found, summary.NotFound, summary.Failed));
         var saved = await _organisations.GetManyAsync(["914366240", "964983003", "959870373", "971278374", "940101808"]);
-        Assert.Equal(["914366240", "959870373", "964983003"], saved.Keys.Order()); // not the two buyers of events with a county
+        Assert.Equal(["914366240", "940101808", "959870373", "964983003", "971278374"], saved.Keys.Order());
         Assert.Equal("33", saved["914366240"].SubUnitCounties);
         Assert.False(saved["959870373"].Found);
         Assert.Equal(_clock.Now.UtcDateTime, saved["964983003"].FetchedAt);
@@ -90,6 +91,6 @@ public class OrganisationUpdaterTests : IAsyncLifetime
         var eightDaysLater = await Updater().UpdateAsync(cancellationToken: TestContext.Current.CancellationToken);
 
         Assert.Equal(0, threeDaysLater.Due);
-        Assert.Equal(2, eightDaysLater.Due); // the two that were found; the unknown number waits a month
+        Assert.Equal(2, eightDaysLater.Due); // the two that were found; the unknown numbers wait a month
     }
 }
