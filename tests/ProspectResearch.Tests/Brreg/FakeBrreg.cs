@@ -60,6 +60,29 @@ internal class FakeBrreg : HttpMessageHandler
             """;
     }
 
+    /// <summary>
+    /// A company's roles (/enheter/{n}/roller) with one daglig leder, as Brønnøysund sends them (with a birth
+    /// date, which our code must never read). Made-up names.
+    /// </summary>
+    public static string Roles(string firstName, string lastName, string lastChanged)
+    {
+        return $$$"""
+            {"rollegrupper": [
+              {"type": {"kode": "DAGL", "beskrivelse": "Daglig leder"}, "sistEndret": "{{{lastChanged}}}",
+               "roller": [{"type": {"kode": "DAGL", "beskrivelse": "Daglig leder"}, "avregistrert": false,
+                           "person": {"fodselsdato": "1980-01-01", "navn": {"fornavn": "{{{firstName}}}", "etternavn": "{{{lastName}}}" } } }]},
+              {"type": {"kode": "STYR", "beskrivelse": "Styre"}, "sistEndret": "2020-01-01", "roller": []}
+            ]}
+            """;
+    }
+
+    /// <summary>One page of the role change feed: these org numbers, changed at these times (oldest first).</summary>
+    public static string RoleChanges(params (string OrgNumber, string Time)[] changes)
+    {
+        var items = changes.Select((c, i) => $$$"""{"id": "{{{i + 1}}}", "time": "{{{c.Time}}}", "data": {"organisasjonsnummer": "{{{c.OrgNumber}}}"}, "type": "no.brreg.enhetsregisteret.rolle.oppdatert"}""");
+        return "[" + string.Join(",", items) + "]";
+    }
+
     /// <summary>A page of a company's sub-units (underenheter), each in one municipality.</summary>
     public static string SubUnitPage(int pageNumber, int totalPages, params string[] municipalityNumbers)
     {

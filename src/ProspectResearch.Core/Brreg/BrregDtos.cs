@@ -13,6 +13,10 @@ internal class BrregSearchResponse
     // Missing from the JSON when the search finds nothing, so it can be null (the "?").
     [JsonPropertyName("_embedded")]
     public BrregEmbedded? Embedded { get; set; }
+
+    // Which page this is, and how many there are (for searches that need more than one page).
+    [JsonPropertyName("page")]
+    public BrregPage? Page { get; set; }
 }
 
 internal class BrregEmbedded
@@ -67,6 +71,10 @@ internal class BrregUnit
 
     [JsonPropertyName("overordnetEnhet")]
     public string? ParentOrgNumber { get; set; }
+
+    // The day it was registered in Enhetsregisteret, e.g. "2026-10-29": when a company is new.
+    [JsonPropertyName("registreringsdatoEnhetsregisteret")]
+    public DateOnly? RegisteredOn { get; set; }
 }
 
 internal class BrregOrganisationForm
@@ -178,15 +186,43 @@ internal class BrregRole
     [JsonPropertyName("avregistrert")]
     public bool Deregistered { get; set; }
 
+    // True if the person has stepped down from the role (fratrådt).
+    [JsonPropertyName("fratraadt")]
+    public bool? Resigned { get; set; }
+
     // Null when the role is held by a company instead of a person.
     [JsonPropertyName("person")]
     public BrregPerson? Person { get; set; }
 }
 
+// Only the name is read. Brønnøysund also sends the person's birth date: on purpose it has no property
+// here, so it can never be stored.
 internal class BrregPerson
 {
     [JsonPropertyName("navn")]
     public BrregPersonName Name { get; set; } = new();
+}
+
+// ---- Role change feed (/oppdateringer/roller) ----
+// One line per organisation whose roles changed (any role, any industry): about 3,000 a day.
+
+internal class BrregRoleChange
+{
+    [JsonPropertyName("id")]
+    public string? Id { get; set; }
+
+    // When the change was registered: "2026-11-04T01:30:20.305Z".
+    [JsonPropertyName("time")]
+    public DateTimeOffset Time { get; set; }
+
+    [JsonPropertyName("data")]
+    public BrregRoleChangeData? Data { get; set; }
+}
+
+internal class BrregRoleChangeData
+{
+    [JsonPropertyName("organisasjonsnummer")]
+    public string? OrgNumber { get; set; }
 }
 
 internal class BrregPersonName

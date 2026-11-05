@@ -19,6 +19,9 @@ public enum EventType
     /// <summary>A contractor advertised a job (NAV).</summary>
     JobAd,
 
-    /// <summary>A new company, or a new daglig leder (Brønnøysund).</summary>
+    /// <summary>A contractor got a new daglig leder (Brønnøysund, see Organisations/LeaderWatcher).</summary>
     NewLeader,
+
+    /// <summary>A new contractor company was registered (Brønnøysund, see Collector/NewCompanyCollector).</summary>
+    NewCompany,
 }
