@@ -11,8 +11,10 @@ using ProspectResearch.Core.Enrichment;
 using ProspectResearch.Core.Events;
 using ProspectResearch.Core.Geo;
 using ProspectResearch.Core.History;
+using ProspectResearch.Core.Leads;
 using ProspectResearch.Core.Nav;
 using ProspectResearch.Core.Organisations;
+using ProspectResearch.Core.Overview;
 using ProspectResearch.Core.Search;
 using ProspectResearch.Core.Ted;
 using ProspectResearch.Core.Usage;
@@ -95,9 +97,16 @@ builder.Services.AddSingleton<IEventCollector>(new NewCompanyCollector(brregChan
 // After the sources, the worker looks up new winners and buyers in Brønnøysund (see Organisations/), and
 // then checks the followed contractors for a new daglig leder.
 builder.Services.AddSingleton(new OrganisationUpdater(new BrregOrganisationClient(), organisationStore, eventStore));
-builder.Services.AddSingleton(new MunicipalityPointUpdater(new KartverketClient(), new MunicipalityPointStore(databasePath)));
+var kartverket = new KartverketClient();
+var municipalityPoints = new MunicipalityPointStore(databasePath);
+builder.Services.AddSingleton(new MunicipalityPointUpdater(kartverket, municipalityPoints));
 builder.Services.AddSingleton(new LeaderWatcher(brregChanges, organisationStore, eventStore, new FeedCursorStore(databasePath)));
 builder.Services.AddHostedService<CollectorWorker>();
+
+// The new search (POST /api/leads, see Endpoints/LeadEndpoints.cs): reads the collected events, and finds the
+// users' depot addresses with Kartverket.
+builder.Services.AddSingleton(kartverket);
+builder.Services.AddSingleton(new LeadSearch(new EventOverview(eventStore, organisationStore, municipalityPoints)));
 
 // A small in-memory cache (used for the municipality list).
 builder.Services.AddMemoryCache();
@@ -170,6 +179,7 @@ app.UseAuthentication(); // read the login cookie: who is calling?
 app.UseAuthorization();  // check what they're allowed to do
 
 app.MapProspectEndpoints();
+app.MapLeadEndpoints();
 app.MapAuthEndpoints();
 app.MapAccountEndpoints();
 

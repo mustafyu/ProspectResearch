@@ -1,0 +1,57 @@
+namespace ProspectResearch.Api.Contracts;
+
+// The JSON shapes of the new search (POST /api/leads, E6c): the customer's setup in, the leads out.
+// Mirrored in web/src/lib/api.ts: change both together. Kinds of things (event types, risk levels, ...)
+// are sent as camelCase codes ("openTender", "green") that the website translates; facts with a source
+// (risk reason, "Ny i området") are Norwegian sentences from Core, shown as they are.
+
+/// <summary>
+/// What the website sends: what the firm rents (codes: lifts, siteHuts, scaffolding, dehumidifiers, toilets,
+/// lightingTowers), its depot addresses (found with Kartverket), the radius in km (null = the whole county of
+/// each depot) and whether to show the big contractors.
+/// </summary>
+public record LeadSearchRequest(List<string>? Rents, List<string>? Depots, int? RadiusKm, bool IncludeBigContractors = false);
+
+/// <summary>The answer: the depots as Kartverket found them, the leads in order, and what the filter hid.</summary>
+public record LeadSearchResponse(DateOnly Today, List<DepotDto> Depots, List<LeadDto> Leads, List<HiddenDto> Hidden);
+
+/// <summary>A depot as Kartverket found it, e.g. "Storgata 1, 6413 MOLDE" in "MOLDE".</summary>
+public record DepotDto(string Name, string Municipality);
+
+/// <summary>
+/// One row: a project (an open tender) or a contractor. Category = "openTender", "contractWon",
+/// "approvedProject" or "opener" (job ads, new companies, new leaders). The first event is the row's main one.
+/// </summary>
+public record LeadDto(string Category, string Name, string? OrgNumber, RiskDto Risk, List<LeadEventDto> Events);
+
+/// <summary>The risk flag: Level = "unknown", "green", "yellow" or "red"; Reason = the fact behind it, with its source.</summary>
+public record RiskDto(string Level, string? Reason);
+
+/// <summary>
+/// One thing that happened. Type = "openTender", "contractWon", "approvedProject", "jobAd", "newLeader" or
+/// "newCompany". Place = the work's municipality if known (PlaceBasis = "source", "buyer" or "company" says
+/// where that comes from; "none" = only the county), DistanceKm = straight line from the nearest depot.
+/// </summary>
+public record LeadEventDto(
+    string Type,
+    string Title,
+    DateOnly PublishedOn,
+    DateOnly? Deadline,
+    decimal? ValueNok,
+    string BuyerName,
+    string? County,
+    string? Place,
+    string PlaceBasis,
+    double? DistanceKm,
+    string? Depot,
+    string? NewInArea,
+    List<SourceDto> Sources);
+
+/// <summary>Where a fact comes from, with a link to check it.</summary>
+public record SourceDto(string Source, string Url);
+
+/// <summary>
+/// What the fit filter hid: Reason = "outsideArea", "placeUnknown", "bankrupt", "bigContractor" or
+/// "workNotRented"; how many events and how many companies.
+/// </summary>
+public record HiddenDto(string Reason, int Events, int Companies);
