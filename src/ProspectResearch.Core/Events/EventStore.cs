@@ -110,16 +110,30 @@ public class EventStore
     }
 
     /// <summary>
-    /// The publication day of the newest saved event from one source, or null if none is saved yet.
-    /// The collector uses it to know where to continue (see TedCollector).
+    /// The publication day of the newest saved event from one source (and of one type, if given), or null if
+    /// none is saved yet. The collectors use it to know where to continue (see CollectionPlan).
     /// </summary>
-    public async Task<DateOnly?> LatestPublishedOnAsync(string source)
+    public async Task<DateOnly?> LatestPublishedOnAsync(string source, EventType? type = null)
     {
         using var db = CreateDb();
         // "(DateOnly?)" makes Max return null for an empty table, instead of throwing an error.
         return await db.TriggerEvents
-            .Where(e => e.Source == source)
+            .Where(e => e.Source == source && (type == null || e.Type == type))
             .MaxAsync(e => (DateOnly?)e.PublishedOn);
+    }
+
+    /// <summary>
+    /// The org numbers of every company in the events as a contractor (winners, job-ad employers, new
+    /// companies): the companies LeaderWatcher follows, if Brønnøysund says they're contractors.
+    /// </summary>
+    public async Task<List<string>> ListContractorOrgNumbersAsync()
+    {
+        using var db = CreateDb();
+        return await db.TriggerEvents
+            .Where(e => e.ContractorOrgNumber != null && e.Type != EventType.NewLeader)
+            .Select(e => e.ContractorOrgNumber!)
+            .Distinct()
+            .ToListAsync();
     }
 
     /// <summary>
