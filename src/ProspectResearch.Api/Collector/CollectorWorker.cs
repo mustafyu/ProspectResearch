@@ -1,4 +1,5 @@
 using ProspectResearch.Core.Collector;
+using ProspectResearch.Core.Organisations;
 
 namespace ProspectResearch.Api.Collector;
 
@@ -7,20 +8,24 @@ namespace ProspectResearch.Api.Collector;
 /// start, then every few hours ("Collector:EveryHours" in appsettings.json, 6 by default). Searches then only
 /// read the stored events (see PRODUCT_DIRECTION.md). Switch it off with "Collector:Enabled": false.
 /// The sources run one after another; if one fails (e.g. Doffin is down), the others still run.
+/// After them, OrganisationUpdater looks up the new winners and buyers in Brønnøysund.
 /// Like SearchWorker, it's only a "screen": all collecting logic is in Core's collectors.
 /// </summary>
 public class CollectorWorker : BackgroundService
 {
     private readonly IReadOnlyList<IEventCollector> _collectors;
+    private readonly OrganisationUpdater _organisations;
     private readonly ILogger<CollectorWorker> _logger;
     private readonly bool _enabled;
     private readonly TimeSpan _interval;
 
     // ASP.NET Core hands in what the worker needs (dependency injection): every registered IEventCollector
-    // (see Program.cs), the settings and a logger.
-    public CollectorWorker(IEnumerable<IEventCollector> collectors, IConfiguration configuration, ILogger<CollectorWorker> logger)
+    // and the OrganisationUpdater (see Program.cs), the settings and a logger.
+    public CollectorWorker(IEnumerable<IEventCollector> collectors, OrganisationUpdater organisations,
+        IConfiguration configuration, ILogger<CollectorWorker> logger)
     {
         _collectors = collectors.ToList();
+        _organisations = organisations;
         _logger = logger;
         _enabled = configuration.GetValue("Collector:Enabled", true);
 
@@ -46,8 +51,9 @@ public class CollectorWorker : BackgroundService
             {
                 foreach (var collector in _collectors)
                 {
-                    await CollectAsync(collector, stoppingToken);
+                    await RunStepAsync(collector.Source, progress => collector.CollectAsync(progress, stoppingToken), stoppingToken);
                 }
+                await RunStepAsync("Brønnøysund", progress => _organisations.UpdateAsync(progress, stoppingToken), stoppingToken);
             }
             while (await timer.WaitForNextTickAsync(stoppingToken));
         }
@@ -57,16 +63,19 @@ public class CollectorWorker : BackgroundService
         }
     }
 
-    private async Task CollectAsync(IEventCollector collector, CancellationToken stoppingToken)
+    // Runs one step (a source, or the Brønnøysund lookups) and logs what it did. "step" is a function that
+    // gets a progress reporter and returns the step's summary. "<TSummary>" (a generic type) lets it take
+    // either kind of summary: CollectionSummary from a source, OrganisationUpdateSummary from Brønnøysund.
+    private async Task RunStepAsync<TSummary>(string source, Func<IProgress<string>, Task<TSummary>> step, CancellationToken stoppingToken)
     {
-        _logger.LogInformation("Collecting from {Source}...", collector.Source);
+        _logger.LogInformation("Collecting from {Source}...", source);
 
-        // Each month's line goes to the log, so a long first run (24 months) shows it's moving.
+        // Each progress line goes to the log, so a long first run (24 months) shows it's moving.
         var progress = new LogProgress(_logger);
 
         try
         {
-            var summary = await collector.CollectAsync(progress, stoppingToken);
+            var summary = await step(progress);
             _logger.LogInformation("Collected {Summary}", summary);
         }
         // "when (...)" only catches while the API isn't shutting down; a shutdown's cancel goes up to ExecuteAsync.
@@ -77,13 +86,13 @@ public class CollectorWorker : BackgroundService
             // and then. Try again at the next tick. (DoffinTooManyHitsException only gets here if a single
             // day has over 1,000 notices.)
             _logger.LogWarning("Collecting from {Source} failed, trying again in {Hours} hours: {Message}",
-                collector.Source, _interval.TotalHours, ex.Message);
+                source, _interval.TotalHours, ex.Message);
         }
         catch (Exception ex) when (!stoppingToken.IsCancellationRequested)
         {
             // Anything else is a bug. Log every detail, but keep the worker running: an error that escaped
             // from here would stop the whole API.
-            _logger.LogError(ex, "Collecting from {Source} crashed", collector.Source);
+            _logger.LogError(ex, "Collecting from {Source} crashed", source);
         }
     }
 

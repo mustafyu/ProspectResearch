@@ -10,6 +10,7 @@ using ProspectResearch.Core.Doffin;
 using ProspectResearch.Core.Enrichment;
 using ProspectResearch.Core.Events;
 using ProspectResearch.Core.History;
+using ProspectResearch.Core.Organisations;
 using ProspectResearch.Core.Search;
 using ProspectResearch.Core.Ted;
 using ProspectResearch.Core.Usage;
@@ -77,6 +78,9 @@ if (!string.IsNullOrWhiteSpace(doffinKey))
 {
     builder.Services.AddSingleton<IEventCollector>(new DoffinCollector(new DoffinClient(doffinKey), eventStore));
 }
+
+// After the sources, the worker looks up new winners and buyers in Brønnøysund (see Organisations/).
+builder.Services.AddSingleton(new OrganisationUpdater(new BrregOrganisationClient(), new OrganisationStore(databasePath), eventStore));
 builder.Services.AddHostedService<CollectorWorker>();
 
 // A small in-memory cache (used for the municipality list).
