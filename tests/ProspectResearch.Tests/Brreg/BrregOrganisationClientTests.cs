@@ -60,6 +60,7 @@ public class BrregOrganisationClientTests
 
         Assert.True(organisation.Found);
         Assert.True(organisation.IsSubUnit);
+        Assert.Equal("914366240", organisation.ParentOrgNumber); // the company the branch belongs to
         Assert.Equal(("1506", "15"), (organisation.MunicipalityNumber, organisation.CountyNumber));
         Assert.Equal([$"{Api}/enheter/976101286", $"{Api}/underenheter/976101286"], brreg.Requests);
     }

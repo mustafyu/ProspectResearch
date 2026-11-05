@@ -26,6 +26,10 @@ public class Organisation
     /// <summary>True if the number is a sub-unit (underenhet, a branch), not a main unit.</summary>
     public bool IsSubUnit { get; set; }
 
+    /// <summary>For a sub-unit: the org number of the company it belongs to. NAV's job ads give the branch's
+    /// number, so this links an ad to the same company as its contracts.</summary>
+    public string? ParentOrgNumber { get; set; }
+
     public string? Name { get; set; }
 
     /// <summary>Brønnøysund's code for the kind of organisation: "AS", "ENK", "KOMM", "FYLK", ...</summary>

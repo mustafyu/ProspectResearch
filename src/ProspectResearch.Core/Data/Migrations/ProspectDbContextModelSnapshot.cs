@@ -442,6 +442,24 @@ namespace ProspectResearch.Core.Data.Migrations
                     b.ToTable("Companies");
                 });
 
+            modelBuilder.Entity("ProspectResearch.Core.Nav.SeenJobAd", b =>
+                {
+                    b.Property<string>("Uuid")
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime>("FeedModifiedAt")
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime>("SeenAt")
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Uuid");
+
+                    b.HasIndex("FeedModifiedAt");
+
+                    b.ToTable("SeenJobAds");
+                });
+
             modelBuilder.Entity("ProspectResearch.Core.Organisations.Organisation", b =>
                 {
                     b.Property<string>("OrgNumber")
@@ -481,6 +499,9 @@ namespace ProspectResearch.Core.Data.Migrations
                         .HasColumnType("TEXT");
 
                     b.Property<string>("OrganisationForm")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("ParentOrgNumber")
                         .HasColumnType("TEXT");
 
                     b.Property<string>("SubUnitCounties")

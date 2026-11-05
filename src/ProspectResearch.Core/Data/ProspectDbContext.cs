@@ -4,13 +4,14 @@ using ProspectResearch.Core.Accounts;
 using ProspectResearch.Core.Events;
 using ProspectResearch.Core.History;
 using ProspectResearch.Core.Models;
+using ProspectResearch.Core.Nav;
 using ProspectResearch.Core.Organisations;
 
 namespace ProspectResearch.Core.Data;
 
 /// <summary>
 /// Describes our database for Entity Framework (EF) Core: which tables exist and where the file is.
-/// Only code in the Data, Accounts, History, Events and Organisations folders should use this class directly.
+/// Only code in the Data, Accounts, History, Events, Organisations and Nav folders should use this class directly.
 /// </summary>
 // ": IdentityUserContext<AppUser>" builds on EF's DbContext and adds the tables ASP.NET Core Identity
 // needs for user accounts (AspNetUsers and a few small helper tables). We add our own tables below.
@@ -49,6 +50,9 @@ public class ProspectDbContext : IdentityUserContext<AppUser>
 
     // The "Organisations" table: what Brønnøysund says about the winners and buyers (see Organisations/).
     public DbSet<Organisation> Organisations => Set<Organisation>();
+
+    // The "SeenJobAds" table: the NAV job ads the collector has already checked (see Nav/).
+    public DbSet<SeenJobAd> SeenJobAds => Set<SeenJobAd>();
 
     /// <summary>
     /// The settings for our SQLite file. An empty path means the default location above.
@@ -146,6 +150,17 @@ public class ProspectDbContext : IdentityUserContext<AppUser>
             // The org number is unique for every organisation, so it's the key (like Company's).
             o.HasKey(x => x.OrgNumber);
             o.Property(x => x.FetchedAt)
+                .HasConversion(time => time, time => DateTime.SpecifyKind(time, DateTimeKind.Utc));
+        });
+
+        modelBuilder.Entity<SeenJobAd>(a =>
+        {
+            // NAV's ad ID is unique, so it's the key. The other index makes "where did we get to?" fast.
+            a.HasKey(x => x.Uuid);
+            a.HasIndex(x => x.FeedModifiedAt);
+            a.Property(x => x.FeedModifiedAt)
+                .HasConversion(time => time, time => DateTime.SpecifyKind(time, DateTimeKind.Utc));
+            a.Property(x => x.SeenAt)
                 .HasConversion(time => time, time => DateTime.SpecifyKind(time, DateTimeKind.Utc));
         });
     }

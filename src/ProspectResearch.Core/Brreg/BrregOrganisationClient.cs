@@ -109,6 +109,7 @@ public class BrregOrganisationClient
             OrgNumber = orgNumber,
             Found = true,
             IsSubUnit = isSubUnit,
+            ParentOrgNumber = isSubUnit ? unit.ParentOrgNumber : null,
             Name = string.IsNullOrWhiteSpace(unit.Name) ? null : unit.Name,
             OrganisationForm = unit.OrganisationForm?.Code,
             IndustryCode = string.IsNullOrWhiteSpace(unit.IndustryCode?.Code) ? null : unit.IndustryCode.Code,

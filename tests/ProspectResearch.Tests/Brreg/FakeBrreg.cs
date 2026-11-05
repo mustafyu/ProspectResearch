@@ -49,6 +49,17 @@ internal class FakeBrreg : HttpMessageHandler
             """;
     }
 
+    /// <summary>A sub-unit (underenhet, a branch) as Brønnøysund sends it, with only the fields we read.</summary>
+    public static string SubUnit(string orgNumber, string name, string parentOrgNumber, string industryCode,
+        string municipalityNumber, string municipalityName)
+    {
+        return $$$"""
+            {"organisasjonsnummer": "{{{orgNumber}}}", "navn": "{{{name}}}", "overordnetEnhet": "{{{parentOrgNumber}}}",
+             "naeringskode1": {"kode": "{{{industryCode}}}"},
+             "beliggenhetsadresse": {"kommune": "{{{municipalityName}}}", "kommunenummer": "{{{municipalityNumber}}}"}}
+            """;
+    }
+
     /// <summary>A page of a company's sub-units (underenheter), each in one municipality.</summary>
     public static string SubUnitPage(int pageNumber, int totalPages, params string[] municipalityNumbers)
     {
