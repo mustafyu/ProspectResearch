@@ -13,7 +13,7 @@ namespace ProspectResearch.Tests;
 /// It's deleted again when the test is done, and it never touches the real database.
 /// Usage in a test class: create it in InitializeAsync, dispose it in DisposeAsync, and use NewScope()
 /// to get services like AccountService, UserManager or ProspectDbContext. Classes that take a database
-/// path (like SearchHistory) get DatabasePath.
+/// path (like EventStore) get DatabasePath.
 /// </summary>
 public sealed class TestDatabase : IAsyncDisposable
 {
@@ -26,7 +26,7 @@ public sealed class TestDatabase : IAsyncDisposable
         _services = services;
     }
 
-    /// <summary>The test database file, for classes that take a database path, e.g. new SearchHistory(path).</summary>
+    /// <summary>The test database file, for classes that take a database path, e.g. new EventStore(path).</summary>
     public string DatabasePath => _path;
 
     /// <summary>Creates a new, empty database file with all the app's tables.</summary>

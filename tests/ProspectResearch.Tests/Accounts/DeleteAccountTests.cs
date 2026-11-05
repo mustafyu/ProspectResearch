@@ -3,25 +3,21 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using ProspectResearch.Core.Accounts;
 using ProspectResearch.Core.Data;
-using ProspectResearch.Core.History;
-using ProspectResearch.Core.Search;
 
 namespace ProspectResearch.Tests.Accounts;
 
 /// <summary>
-/// Tests for AccountService.DeleteAccountAsync (the "delete my account" button, GDPR): the user and all
-/// their searches are gone, the invite code stays used but forgets who used it, and other users are untouched.
+/// Tests for AccountService.DeleteAccountAsync (the "delete my account" button, GDPR): the user is gone,
+/// the invite code stays used but forgets who used it, and other users are untouched.
 /// Each test gets its own empty test database.
 /// </summary>
 public class DeleteAccountTests : IAsyncLifetime
 {
     private TestDatabase _db = null!;
-    private SearchHistory _history = null!;
 
     public async ValueTask InitializeAsync()
     {
         _db = await TestDatabase.CreateAsync();
-        _history = new SearchHistory(_db.DatabasePath);
     }
 
     public async ValueTask DisposeAsync()
@@ -43,13 +39,6 @@ public class DeleteAccountTests : IAsyncLifetime
             .RegisterAsync(code, email, "Test User", "correct horse battery");
         Assert.True(result.Succeeded);
         return result.User!.Id;
-    }
-
-    private async Task<Guid> AddSearchAsync(string ownerId)
-    {
-        var id = Guid.NewGuid();
-        await _history.AddAsync(id, ownerId, new SearchOptions { MunicipalityNumber = "0301" });
-        return id;
     }
 
     // Deletes the account in its own scope, like one request to the API.
@@ -75,20 +64,14 @@ public class DeleteAccountTests : IAsyncLifetime
     // ---- Tests ----
 
     [Fact]
-    public async Task Delete_RemovesTheUser_AndAllTheirSearches()
+    public async Task Delete_RemovesTheUser()
     {
         var kari = await SignUpAsync("kari@firma.no", "AAAA-AAAA-AAAA");
-        var first = await AddSearchAsync(kari);
-        var second = await AddSearchAsync(kari);
 
         var problems = await DeleteAsync(kari);
 
         Assert.Empty(problems);
         Assert.Null(await FindUserAsync(kari));
-        Assert.Empty(await _history.ListOwnedAsync(kari));
-        // Even with the ID, the searches can't be found any more: they're really gone, not just hidden.
-        Assert.Null(await _history.GetOwnedAsync(first, kari));
-        Assert.Null(await _history.GetOwnedAsync(second, kari));
     }
 
     [Fact]
@@ -108,12 +91,10 @@ public class DeleteAccountTests : IAsyncLifetime
     {
         var kari = await SignUpAsync("kari@firma.no", "AAAA-AAAA-AAAA");
         var ola = await SignUpAsync("ola@firma.no", "BBBB-BBBB-BBBB");
-        var olasSearch = await AddSearchAsync(ola);
 
         await DeleteAsync(kari);
 
         Assert.NotNull(await FindUserAsync(ola));
-        Assert.NotNull(await _history.GetOwnedAsync(olasSearch, ola));
         Assert.Equal(ola, (await FindInviteAsync("BBBB-BBBB-BBBB")).UsedByUserId);
     }
 

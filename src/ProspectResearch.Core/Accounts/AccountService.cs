@@ -83,9 +83,9 @@ public class AccountService
     }
 
     /// <summary>
-    /// Deletes a user's account for good (GDPR). With the user, the database also deletes all their saved
-    /// searches by itself (the "cascade" set up in ProspectDbContext). The invite code they used stays
-    /// "used", so nobody can use it again, but it no longer points to them.
+    /// Deletes a user's account for good (GDPR). The invite code they used stays "used", so nobody can use it
+    /// again, but it no longer points to them. (When users get data of their own again, e.g. U1's setup or
+    /// "Prosjekter jeg følger", give it a foreign key to AspNetUsers with cascade delete, so it goes too.)
     /// Returns Identity's error codes if it failed (then nothing was deleted), or an empty list if it worked.
     /// </summary>
     public async Task<List<string>> DeleteAccountAsync(AppUser user)
