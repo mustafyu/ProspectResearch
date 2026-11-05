@@ -3,118 +3,6 @@
     "name": "Prospect Research",
     "description": "Find construction companies worth contacting, with the reasons and sources behind each one."
   },
-  "search": {
-    "newSearch": {
-      "title": "New search",
-      "subtitle": "Find construction companies worth contacting, with the reasons and sources behind each one."
-    },
-    "form": {
-      "municipality": "Municipality",
-      "chooseMunicipality": "Choose a municipality…",
-      "searchMunicipality": "Search municipality or number…",
-      "noMunicipality": "No municipality found.",
-      "minEmployees": "Minimum employees",
-      "maxEmployees": "Maximum employees",
-      "noMax": "No limit",
-      "employeesInvalid": "Maximum employees can't be lower than minimum employees.",
-      "maxResults": "How many companies",
-      "product": "What are you selling?",
-      "productPlaceholder": "e.g. project-management software for construction companies with 20–200 employees",
-      "productHelp": "Used by the AI to rank companies and write the reasons. Leave it empty to skip the AI (free).",
-      "submit": "Find prospects",
-      "submitting": "Starting the search…",
-      "loadError": "Couldn't load municipalities: {error}",
-      "loggedOut": "You're no longer logged in. Log in again to start a search.",
-      "aiRemaining": "{left} of {limit} AI searches left this month.",
-      "aiNoneLeft": "You've used all {limit} AI searches this month. You can still search without AI: leave \"What are you selling?\" empty. New AI searches from {date}.",
-      "aiLimitReached": "You've used all your AI searches this month. Leave \"What are you selling?\" empty to search without AI.",
-      "productCount": "{count} / {max} characters",
-      "tooManyActive": "You already have two searches waiting or running. Wait for one of them to finish, and try again."
-    },
-    "progress": {
-      "queued": "Waiting for another search to finish",
-      "starting": "Starting",
-      "steps": {
-        "fetchingCompanies": "Fetching companies from Brønnøysund",
-        "contactInfo": "Looking up contact info",
-        "accounts": "Looking up accounts",
-        "saving": "Saving",
-        "aiRanking": "AI is ranking the best prospects (usually takes 10–30 seconds)",
-        "done": "Done"
-      },
-      "note": "The first search in an area takes a minute or two: we visit company websites to find contact details. Repeat searches are much faster.",
-      "elapsed": "{seconds} s"
-    },
-    "results": {
-      "title": "Search results",
-      "newSearch": "New search",
-      "failedTitle": "The search didn't work",
-      "loggedOutTitle": "You're not logged in",
-      "loggedOut": "Log in again to see this search.",
-      "notFoundTitle": "Search not found",
-      "notFound": "This search doesn't exist, or it belongs to another user.",
-      "noMatches": "No companies matched. Try another municipality or a lower minimum number of employees.",
-      "companies": "Companies",
-      "contactPerson": "Contact person",
-      "website": "Website",
-      "email": "Email",
-      "revenue": "Revenue",
-      "aiUsage": "Ranked by AI ({model}): {input} input and {output} output tokens, about ${cost}.",
-      "warningsTitle": "Some things didn't work"
-    },
-    "table": {
-      "filterPlaceholder": "Search by company name…",
-      "hideWeakFits": "Hide weak fits",
-      "onlyWithEmail": "Only with email",
-      "onlyWithWebsite": "Only with website",
-      "onlyWithContact": "Only with contact person",
-      "onlyGrowing": "Only growing companies",
-      "resetFilters": "Reset filters",
-      "showing": "Showing {visible} of {total}",
-      "rank": "#",
-      "company": "Company",
-      "score": "Score",
-      "ai": "AI",
-      "revenue": "Revenue",
-      "growth": "Growth",
-      "employees": "Employees",
-      "contact": "Contact",
-      "notRegistered": "Not registered",
-      "noMatch": "No companies match the filter."
-    },
-    "confidence": {
-      "high": "High",
-      "medium": "Medium",
-      "low": "Low",
-      "weakFit": "Weak fit"
-    },
-    "details": {
-      "orgNr": "Org.nr",
-      "rank": "Rank #{rank}",
-      "score": "Score {score}",
-      "whyTitle": "Why they're a good prospect (AI)",
-      "source": "Source: {sources}",
-      "contactTitle": "Contact",
-      "person": "Person",
-      "role": "Role",
-      "roleUpdated": "{role} (Brønnøysund, updated {year})",
-      "email": "Email",
-      "website": "Website",
-      "notFound": "Not found",
-      "notRegistered": "Not registered",
-      "linkedIn": "Search on LinkedIn",
-      "brreg": "Brønnøysund page",
-      "companyTitle": "Company",
-      "employees": "Employees",
-      "founded": "Founded",
-      "address": "Address",
-      "revenue": "Revenue",
-      "profit": "Profit",
-      "amountInYear": "{amount} ({year})",
-      "amountWithGrowth": "{amount} ({year}, {growth} from {previousYear})",
-      "signalsTitle": "Signals (our rules)"
-    }
-  },
   "nav": {
     "search": "Search",
     "about": "About",
@@ -122,7 +10,6 @@
     "login": "Log in",
     "signup": "Sign up",
     "logout": "Log out",
-    "mySearches": "My searches",
     "settings": "Settings",
     "language": "Language"
   },
@@ -172,28 +59,6 @@
       }
     }
   },
-  "searches": {
-    "title": "My searches",
-    "subtitle": "Your searches, newest first. Opening an old search is free: the result is saved.",
-    "newSearch": "New search",
-    "loading": "Loading your searches…",
-    "loadError": "Couldn't load your searches: {error}",
-    "loggedOut": "You're no longer logged in. Log in again to see your searches.",
-    "empty": "You don't have any searches yet.",
-    "startSearch": "Start a search",
-    "date": "Date",
-    "municipality": "Municipality",
-    "product": "What you sell",
-    "withoutAi": "Without AI",
-    "status": "Status",
-    "companies": "Companies",
-    "statuses": {
-      "queued": "Waiting",
-      "running": "Running",
-      "completed": "Done",
-      "failed": "Failed"
-    }
-  },
   "settings": {
     "title": "Settings",
     "subtitle": "Your password and your account.",
@@ -217,7 +82,7 @@
     },
     "delete": {
       "title": "Delete account",
-      "text": "Deletes your account and all your searches for good. This can't be undone.",
+      "text": "Deletes your account for good. This can't be undone.",
       "password": "Your password, to confirm",
       "submit": "Delete my account",
       "submitting": "Deleting…",

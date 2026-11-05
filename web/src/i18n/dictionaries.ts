@@ -11,14 +11,9 @@ const dictionaries = {
 // TypeScript reports an error if en.json is missing a text that no.json has (or the other way round).
 export type Dictionary = Awaited<ReturnType<(typeof dictionaries)["no"]>>;
 
-// The texts for the search screens. Client components import this type to describe their "text" prop.
-export type SearchTexts = Dictionary["search"];
-
-// The texts for the new search (setup form and lead list).
+// The texts for the search (setup form and lead list). Client components import types like this one to
+// describe their "text" prop.
 export type LeadTexts = Dictionary["leads"];
-
-// The texts for the "My searches" page.
-export type SearchListTexts = Dictionary["searches"];
 
 // The texts for the settings page (change password, delete account).
 export type SettingsTexts = Dictionary["settings"];

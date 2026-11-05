@@ -1,130 +1,11 @@
 // Talks to our C# web API (src/ProspectResearch.Api).
-// The types below mirror the API's JSON shapes in src/ProspectResearch.Api/Contracts/ApiContracts.cs.
-// If you change one side, change the other too.
+// The types below mirror the API's JSON shapes in src/ProspectResearch.Api/Contracts/ (AuthContracts.cs,
+// LeadContracts.cs). If you change one side, change the other too.
 
 // All requests go to this website's own /api/... addresses, which Next.js forwards to the C# API
-// (see "rewrites" in next.config.ts). So the address is empty: "/api/searches" means "on this same site".
+// (see "rewrites" in next.config.ts). So the address is empty: "/api/leads" means "on this same site".
 // That keeps the login cookie working without any extra setup.
 const API_URL = "";
-
-// ---- JSON shapes ----
-
-export type Municipality = { number: string; name: string };
-
-export type StartSearchRequest = {
-  municipalityNumber: string;
-  minEmployees: number;
-  maxEmployees: number | null; // null = no upper limit
-  maxResults: number;
-  productDescription: string;
-  industryCodes?: string[]; // e.g. ["41"]; left out = contractors (41 + 42), which is what the website does
-  language: "no" | "en"; // the language the AI writes its reasons in: the page's language
-};
-
-export type SearchStatus = "queued" | "running" | "completed" | "failed";
-
-// "step" is a code like "contactInfo" that the website translates; "stage" is the same in English.
-export type SearchProgress = { step: string; stage: string; done: number; total: number };
-
-export type SearchStatusResponse = {
-  searchId: string;
-  status: SearchStatus;
-  progress: SearchProgress;
-  error: string | null; // a message for the user when status is "failed"
-  result: SearchResult | null; // only when status is "completed"
-};
-
-// One row in "My searches", newest first. Mirrors SearchSummaryDto in ApiContracts.cs.
-export type SearchSummary = {
-  searchId: string;
-  createdAt: string; // UTC time as text, e.g. "2026-10-21T09:30:00.123Z"
-  status: SearchStatus;
-  municipalityNumber: string;
-  municipalityName: string; // e.g. "OSLO"; "" if the API couldn't load the municipality list
-  productDescription: string; // "" = searched without AI
-  prospectCount: number;
-};
-
-export type SearchResult = {
-  prospects: Prospect[]; // best first
-  warnings: string[];
-  coverage: Coverage;
-  ai: AiUsage | null; // null if the AI ranking didn't run
-};
-
-export type Coverage = {
-  total: number;
-  withContactPerson: number;
-  withWebsite: number;
-  websitesFoundOnWeb: number;
-  withEmail: number;
-  withRevenue: number;
-};
-
-export type AiUsage = {
-  model: string;
-  inputTokens: number;
-  outputTokens: number;
-  estimatedCostUsd: number;
-};
-
-export type Confidence = "high" | "medium" | "low" | "";
-
-export type Prospect = {
-  rank: number;
-  orgNumber: string;
-  name: string;
-  score: number;
-  confidence: Confidence; // "" if the AI ranking didn't run
-  goodFit: boolean | null; // null if the AI ranking didn't run
-  industryCode: string;
-  industryDescription: string;
-  employeeCount: number;
-  foundedYear: number | null;
-  address: string;
-  municipality: string;
-  contact: Contact;
-  accounts: Accounts | null;
-  reasons: Reason[];
-  signals: Signal[];
-  links: Links;
-};
-
-export type Contact = {
-  name: string;
-  role: string;
-  roleUpdatedYear: number | null;
-  email: string;
-  emailSource: string;
-  website: string;
-  websiteSource: string;
-};
-
-export type Accounts = {
-  year: number;
-  revenue: number | null;
-  previousRevenue: number | null;
-  growthPercent: number | null;
-  profit: number | null;
-};
-
-export type Reason = { text: string; sources: string[] };
-
-// One fact about a company. Mirrors SignalDto in ApiContracts.cs. Build the text from code + values
-// (in the page's language); use "text" (English) when code is "" (searches saved before facts had codes).
-export type Signal = {
-  text: string;
-  points: number;
-  source: string;
-  kind: "fit" | "timing" | "reach" | "risk" | "";
-  code: string; // e.g. "growth.fast"
-  values: Record<string, string>; // e.g. { percent: "25", fromYear: "2024", toYear: "2025" }
-  date: string | null; // e.g. "2025-12-31"
-  url: string | null; // a page where the fact can be checked
-  reliability: "confirmed" | "registry" | "outdated" | "";
-};
-
-export type Links = { brreg: string; linkedIn: string; website: string | null };
 
 // ---- Errors ----
 
@@ -232,7 +113,7 @@ export function changePassword(currentPassword: string, newPassword: string): Pr
 }
 
 /**
- * Deletes the logged-in user's account and all their searches, then logs them out (the API deletes the cookie).
+ * Deletes the logged-in user's account, then logs them out (the API deletes the cookie).
  * The password confirms it. On failure: ApiError with code "PasswordMismatch", or status 429.
  */
 export function deleteAccount(password: string): Promise<void> {
@@ -255,21 +136,7 @@ export async function getMe(): Promise<Me | null> {
   }
 }
 
-// ---- The API's endpoints ----
-
-export function getMunicipalities(): Promise<Municipality[]> {
-  return request<Municipality[]>("/api/municipalities");
-}
-
-export function startSearch(body: StartSearchRequest): Promise<{ searchId: string }> {
-  return request<{ searchId: string }>("/api/searches", {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(body),
-  });
-}
-
-// ---- The new search (POST /api/leads) ----
+// ---- The search (POST /api/leads) ----
 // Mirrors src/ProspectResearch.Api/Contracts/LeadContracts.cs. Kinds of things come as codes this website
 // translates ("openTender", "green"); facts with a source (risk reason, "Ny i området") come as Norwegian sentences.
 
@@ -332,67 +199,13 @@ export function searchLeads(body: LeadSearchRequest): Promise<LeadSearchResponse
   });
 }
 
-// How many AI searches the user has used this month. Mirrors UsageDto in ApiContracts.cs.
-export type Usage = {
-  aiSearchesUsed: number;
-  aiSearchLimit: number | null; // null = no limit (admins)
-  resetsAt: string; // UTC time when the count starts again (midnight on the 1st, Norwegian time)
-};
-
-/** The user's AI searches this month and their limit. */
-export function getUsage(): Promise<Usage> {
-  return request<Usage>("/api/searches/usage", { cache: "no-store" });
-}
-
-/** The user's own searches, newest first (the API sends at most 100). */
-export function listSearches(): Promise<SearchSummary[]> {
-  return request<SearchSummary[]>("/api/searches", { cache: "no-store" });
-}
-
-export async function getSearch(searchId: string): Promise<SearchStatusResponse> {
-  try {
-    // "no-store": always ask the server, never reuse an old answer (we poll this every second).
-    return await request<SearchStatusResponse>(`/api/searches/${searchId}`, { cache: "no-store" });
-  } catch (e) {
-    // 404: no such search, or it's someone else's (the API answers the same for both, on purpose).
-    if (e instanceof ApiError && e.status === 404) {
-      throw new ApiError("This search wasn't found.", 404);
-    }
-    throw e;
-  }
-}
-
-// Plain links: the browser downloads these files by itself.
-export function excelDownloadUrl(searchId: string): string {
-  return `${API_URL}/api/searches/${searchId}/excel`;
-}
-
-export function csvDownloadUrl(searchId: string): string {
-  return `${API_URL}/api/searches/${searchId}/csv`;
-}
-
 // Turns any caught error into a message for the user.
 export function errorMessage(error: unknown): string {
   return error instanceof Error ? error.message : "Something went wrong.";
 }
 
-// True if the API said "401: you're not logged in". The searches need a login, so this happens when the
+// True if the API said "401: you're not logged in". The search needs a login, so this happens when the
 // login cookie has run out, or the user logged out in another tab. Pages show their own translated text then.
 export function isNotLoggedIn(error: unknown): boolean {
   return error instanceof ApiError && error.status === 401;
-}
-
-// True if the API refused to start a search with AI because this month's AI searches are used up.
-export function isAiLimitReached(error: unknown): boolean {
-  return error instanceof ApiError && error.codes.includes("monthlyLimitReached");
-}
-
-// True if the API refused to start a search because the user already has too many waiting or running.
-export function isTooManyActiveSearches(error: unknown): boolean {
-  return error instanceof ApiError && error.codes.includes("tooManyActiveSearches");
-}
-
-// True if the API said "404: not found", e.g. a search that doesn't exist or belongs to someone else.
-export function isNotFound(error: unknown): boolean {
-  return error instanceof ApiError && error.status === 404;
 }

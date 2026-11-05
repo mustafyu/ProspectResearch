@@ -3,118 +3,6 @@
     "name": "Prospect Research",
     "description": "Finn byggefirmaer det er verdt å kontakte, med begrunnelse og kilder for hvert enkelt."
   },
-  "search": {
-    "newSearch": {
-      "title": "Nytt søk",
-      "subtitle": "Finn byggefirmaer det er verdt å kontakte, med begrunnelse og kilder for hvert enkelt."
-    },
-    "form": {
-      "municipality": "Kommune",
-      "chooseMunicipality": "Velg en kommune…",
-      "searchMunicipality": "Søk etter kommune eller nummer…",
-      "noMunicipality": "Fant ingen kommune.",
-      "minEmployees": "Minst antall ansatte",
-      "maxEmployees": "Maks antall ansatte",
-      "noMax": "Ingen grense",
-      "employeesInvalid": "Maks antall ansatte kan ikke være lavere enn minst antall ansatte.",
-      "maxResults": "Antall firmaer",
-      "product": "Hva selger du?",
-      "productPlaceholder": "f.eks. prosjektstyringsverktøy for byggefirmaer med 20–200 ansatte",
-      "productHelp": "Brukes av AI-en til å rangere firmaene og skrive begrunnelsene. La feltet stå tomt for å hoppe over AI (gratis).",
-      "submit": "Finn kandidater",
-      "submitting": "Starter søket…",
-      "loadError": "Klarte ikke å hente kommunene: {error}",
-      "loggedOut": "Du er ikke logget inn lenger. Logg inn igjen for å starte et søk.",
-      "aiRemaining": "{left} av {limit} AI-søk igjen denne måneden.",
-      "aiNoneLeft": "Du har brukt alle {limit} AI-søkene denne måneden. Du kan fortsatt søke uten AI: la «Hva selger du?» stå tomt. Nye AI-søk fra {date}.",
-      "aiLimitReached": "Du har brukt alle AI-søkene denne måneden. La «Hva selger du?» stå tomt for å søke uten AI.",
-      "productCount": "{count} / {max} tegn",
-      "tooManyActive": "Du har allerede to søk som venter eller pågår. Vent til ett av dem er ferdig, og prøv igjen."
-    },
-    "progress": {
-      "queued": "Venter på at et annet søk blir ferdig",
-      "starting": "Starter",
-      "steps": {
-        "fetchingCompanies": "Henter firmaer fra Brønnøysund",
-        "contactInfo": "Finner kontaktinfo",
-        "accounts": "Henter regnskap",
-        "saving": "Lagrer",
-        "aiRanking": "AI rangerer de beste kandidatene (tar vanligvis 10–30 sekunder)",
-        "done": "Ferdig"
-      },
-      "note": "Første søk i et område tar et minutt eller to: vi besøker firmaenes nettsider for å finne kontaktinfo. Senere søk går mye raskere.",
-      "elapsed": "{seconds} sek"
-    },
-    "results": {
-      "title": "Søkeresultat",
-      "newSearch": "Nytt søk",
-      "failedTitle": "Søket fungerte ikke",
-      "loggedOutTitle": "Du er ikke logget inn",
-      "loggedOut": "Logg inn igjen for å se dette søket.",
-      "notFoundTitle": "Fant ikke søket",
-      "notFound": "Søket finnes ikke, eller det tilhører en annen bruker.",
-      "noMatches": "Ingen firmaer passet. Prøv en annen kommune eller et lavere minimum antall ansatte.",
-      "companies": "Firmaer",
-      "contactPerson": "Kontaktperson",
-      "website": "Nettside",
-      "email": "E-post",
-      "revenue": "Omsetning",
-      "aiUsage": "Rangert av AI ({model}): {input} input- og {output} output-tokens, ca. ${cost}.",
-      "warningsTitle": "Noe fungerte ikke helt"
-    },
-    "table": {
-      "filterPlaceholder": "Søk etter firmanavn…",
-      "hideWeakFits": "Skjul svake treff",
-      "onlyWithEmail": "Bare med e-post",
-      "onlyWithWebsite": "Bare med nettside",
-      "onlyWithContact": "Bare med kontaktperson",
-      "onlyGrowing": "Bare voksende firmaer",
-      "resetFilters": "Nullstill filtre",
-      "showing": "Viser {visible} av {total}",
-      "rank": "#",
-      "company": "Firma",
-      "score": "Poeng",
-      "ai": "AI",
-      "revenue": "Omsetning",
-      "growth": "Vekst",
-      "employees": "Ansatte",
-      "contact": "Kontakt",
-      "notRegistered": "Ikke registrert",
-      "noMatch": "Ingen firmaer passer filteret."
-    },
-    "confidence": {
-      "high": "Høy",
-      "medium": "Middels",
-      "low": "Lav",
-      "weakFit": "Svakt treff"
-    },
-    "details": {
-      "orgNr": "Org.nr",
-      "rank": "Rangering #{rank}",
-      "score": "Poeng {score}",
-      "whyTitle": "Hvorfor de er gode kandidater (AI)",
-      "source": "Kilde: {sources}",
-      "contactTitle": "Kontakt",
-      "person": "Person",
-      "role": "Rolle",
-      "roleUpdated": "{role} (Brønnøysund, oppdatert {year})",
-      "email": "E-post",
-      "website": "Nettside",
-      "notFound": "Ikke funnet",
-      "notRegistered": "Ikke registrert",
-      "linkedIn": "Søk på LinkedIn",
-      "brreg": "Side i Brønnøysund",
-      "companyTitle": "Firma",
-      "employees": "Ansatte",
-      "founded": "Stiftet",
-      "address": "Adresse",
-      "revenue": "Omsetning",
-      "profit": "Resultat",
-      "amountInYear": "{amount} ({year})",
-      "amountWithGrowth": "{amount} ({year}, {growth} fra {previousYear})",
-      "signalsTitle": "Signaler (våre regler)"
-    }
-  },
   "nav": {
     "search": "Søk",
     "about": "Om oss",
@@ -122,7 +10,6 @@
     "login": "Logg inn",
     "signup": "Registrer deg",
     "logout": "Logg ut",
-    "mySearches": "Mine søk",
     "settings": "Innstillinger",
     "language": "Språk"
   },
@@ -172,28 +59,6 @@
       }
     }
   },
-  "searches": {
-    "title": "Mine søk",
-    "subtitle": "Søkene dine, nyeste først. Å åpne et gammelt søk er gratis: resultatet er lagret.",
-    "newSearch": "Nytt søk",
-    "loading": "Henter søkene…",
-    "loadError": "Klarte ikke å hente søkene: {error}",
-    "loggedOut": "Du er ikke logget inn lenger. Logg inn igjen for å se søkene dine.",
-    "empty": "Du har ingen søk ennå.",
-    "startSearch": "Start et søk",
-    "date": "Dato",
-    "municipality": "Kommune",
-    "product": "Hva du selger",
-    "withoutAi": "Uten AI",
-    "status": "Status",
-    "companies": "Firmaer",
-    "statuses": {
-      "queued": "Venter",
-      "running": "Pågår",
-      "completed": "Ferdig",
-      "failed": "Feilet"
-    }
-  },
   "settings": {
     "title": "Innstillinger",
     "subtitle": "Passordet og kontoen din.",
@@ -217,7 +82,7 @@
     },
     "delete": {
       "title": "Slett konto",
-      "text": "Sletter kontoen din og alle søkene dine for godt. Det kan ikke angres.",
+      "text": "Sletter kontoen din for godt. Det kan ikke angres.",
       "password": "Passordet ditt, for å bekrefte",
       "submit": "Slett kontoen min",
       "submitting": "Sletter…",
