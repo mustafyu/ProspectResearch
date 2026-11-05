@@ -323,5 +323,93 @@
         "text": "Du kan be om innsyn i, retting av og sletting av opplysninger om deg, og du kan slette kontoen din. Du kan også klage til Datatilsynet."
       }
     ]
+  },
+  "leads": {
+    "title": "Finn leads",
+    "subtitle": "Entreprenører i ditt område som nettopp har fått jobb, eller er i ferd med å få det.",
+    "rentsLabel": "Hva leier du ut?",
+    "rentals": {
+      "lifts": "Lift og arbeidsplattformer",
+      "siteHuts": "Brakkerigg",
+      "scaffolding": "Stillas",
+      "dehumidifiers": "Byggtørkere og avfuktere",
+      "toilets": "Anleggstoaletter",
+      "lightingTowers": "Lysmaster"
+    },
+    "depotsLabel": "Depot (adresse)",
+    "depotPlaceholder": "f.eks. Storgata 1, 6413 Molde",
+    "addDepot": "Legg til depot",
+    "removeDepot": "Fjern",
+    "radiusLabel": "Leveringsavstand (luftlinje)",
+    "radiusKm": "{km} km",
+    "radiusCounty": "Hele fylket",
+    "includeBig": "Vis også de store entreprenørene",
+    "includeBigHelp": "Skjult som standard: de har ofte rammeavtaler med de store utleiekjedene.",
+    "submit": "Søk",
+    "submitting": "Søker…",
+    "depotFound": "Depot: {name} ({municipality})",
+    "resultCount": "{count} leads",
+    "empty": "Ingen leads akkurat nå med dette oppsettet. Prøv en større avstand eller flere typer utstyr.",
+    "columns": {
+      "name": "Firma / prosjekt",
+      "what": "Hva skjedde",
+      "where": "Hvor",
+      "status": "Status"
+    },
+    "types": {
+      "openTender": "Åpent anbud",
+      "contractWon": "Vant kontrakt",
+      "approvedProject": "Godkjent prosjekt",
+      "jobAd": "Lyser ut stilling",
+      "newLeader": "Ny leder",
+      "newCompany": "Ny bedrift"
+    },
+    "status": {
+      "deadline": "Anbudsfrist {date}",
+      "noDeadline": "Frist ikke kjent",
+      "awarded": "Tildelt {date}",
+      "applyBy": "Søknadsfrist {date}",
+      "published": "Publisert {date}",
+      "leaderFrom": "Fra {date}",
+      "registered": "Registrert {date}"
+    },
+    "place": {
+      "km": "{place} · {km} km",
+      "basisSource": "luftlinje fra depot",
+      "basisBuyer": "oppdragsgivers kommune, luftlinje",
+      "basisCompany": "firmaets adresse, luftlinje",
+      "unknownDistance": "avstand ikke kjent",
+      "unknown": "Sted ikke kjent"
+    },
+    "buyer": "Oppdragsgiver: {name}",
+    "orgNumber": "Org.nr. {number}",
+    "newInArea": "Ny i området",
+    "moreEvents": "+ {count} til: {list}",
+    "risk": {
+      "label": "Risiko",
+      "green": "Grønn",
+      "yellow": "Gul",
+      "red": "Rød",
+      "unknown": "Ikke kjent"
+    },
+    "hiddenTitle": "Skjult av filteret",
+    "hidden": {
+      "outsideArea": "{events} hendelser utenfor området",
+      "placeUnknown": "{events} hendelser der stedet ikke er kjent",
+      "bankrupt": "{events} hendelser fra {companies} firma som er konkurs eller under avvikling",
+      "bigContractor": "{events} hendelser fra {companies} store entreprenører",
+      "workNotRented": "{events} hendelser fra {companies} firma med arbeid som ikke bruker det du leier ut"
+    },
+    "errors": {
+      "noRentals": "Velg minst én type utstyr.",
+      "noDepots": "Skriv inn minst én depotadresse.",
+      "tooManyDepots": "Du kan ha høyst 5 depoter.",
+      "depotNotFound": "Fant ikke adressen. Sjekk skrivemåten, f.eks. «Storgata 1, 6413 Molde».",
+      "depotOutsideCounties": "Depotet må ligge i et av fylkene i Norge.",
+      "badRadius": "Velg en leveringsavstand.",
+      "unknownRental": "Ukjent type utstyr.",
+      "mapServiceDown": "Kartverket svarer ikke akkurat nå. Prøv igjen om litt.",
+      "loggedOut": "Du er ikke logget inn lenger. Logg inn igjen for å søke."
+    }
   }
 }

@@ -14,6 +14,9 @@ export type Dictionary = Awaited<ReturnType<(typeof dictionaries)["no"]>>;
 // The texts for the search screens. Client components import this type to describe their "text" prop.
 export type SearchTexts = Dictionary["search"];
 
+// The texts for the new search (setup form and lead list).
+export type LeadTexts = Dictionary["leads"];
+
 // The texts for the "My searches" page.
 export type SearchListTexts = Dictionary["searches"];
 

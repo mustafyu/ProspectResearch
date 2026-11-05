@@ -323,5 +323,93 @@
         "text": "You can ask to see, correct and delete data about you, and you can delete your account. You can also complain to the Norwegian Data Protection Authority (Datatilsynet)."
       }
     ]
+  },
+  "leads": {
+    "title": "Find leads",
+    "subtitle": "Contractors in your area that just got work, or are about to.",
+    "rentsLabel": "What do you rent out?",
+    "rentals": {
+      "lifts": "Lifts and work platforms",
+      "siteHuts": "Site huts",
+      "scaffolding": "Scaffolding",
+      "dehumidifiers": "Building dryers and dehumidifiers",
+      "toilets": "Site toilets",
+      "lightingTowers": "Lighting towers"
+    },
+    "depotsLabel": "Depot (address)",
+    "depotPlaceholder": "e.g. Storgata 1, 6413 Molde",
+    "addDepot": "Add depot",
+    "removeDepot": "Remove",
+    "radiusLabel": "Delivery distance (straight line)",
+    "radiusKm": "{km} km",
+    "radiusCounty": "Whole county",
+    "includeBig": "Also show the big contractors",
+    "includeBigHelp": "Hidden by default: they often have framework deals with the big rental chains.",
+    "submit": "Search",
+    "submitting": "Searching…",
+    "depotFound": "Depot: {name} ({municipality})",
+    "resultCount": "{count} leads",
+    "empty": "No leads right now with this setup. Try a larger distance or more kinds of equipment.",
+    "columns": {
+      "name": "Company / project",
+      "what": "What happened",
+      "where": "Where",
+      "status": "Status"
+    },
+    "types": {
+      "openTender": "Open tender",
+      "contractWon": "Won a contract",
+      "approvedProject": "Approved project",
+      "jobAd": "Hiring",
+      "newLeader": "New CEO",
+      "newCompany": "New company"
+    },
+    "status": {
+      "deadline": "Deadline {date}",
+      "noDeadline": "Deadline not known",
+      "awarded": "Awarded {date}",
+      "applyBy": "Apply by {date}",
+      "published": "Published {date}",
+      "leaderFrom": "Since {date}",
+      "registered": "Registered {date}"
+    },
+    "place": {
+      "km": "{place} · {km} km",
+      "basisSource": "straight line from depot",
+      "basisBuyer": "the buyer's municipality, straight line",
+      "basisCompany": "the company's address, straight line",
+      "unknownDistance": "distance not known",
+      "unknown": "Place not known"
+    },
+    "buyer": "Buyer: {name}",
+    "orgNumber": "Org. no. {number}",
+    "newInArea": "New in the area",
+    "moreEvents": "+ {count} more: {list}",
+    "risk": {
+      "label": "Risk",
+      "green": "Green",
+      "yellow": "Yellow",
+      "red": "Red",
+      "unknown": "Not known"
+    },
+    "hiddenTitle": "Hidden by the filter",
+    "hidden": {
+      "outsideArea": "{events} events outside the area",
+      "placeUnknown": "{events} events where the place isn't known",
+      "bankrupt": "{events} events from {companies} companies that are bankrupt or being wound up",
+      "bigContractor": "{events} events from {companies} big contractors",
+      "workNotRented": "{events} events from {companies} companies whose work doesn't use what you rent"
+    },
+    "errors": {
+      "noRentals": "Choose at least one kind of equipment.",
+      "noDepots": "Enter at least one depot address.",
+      "tooManyDepots": "You can have at most 5 depots.",
+      "depotNotFound": "Couldn't find the address. Check the spelling, e.g. \"Storgata 1, 6413 Molde\".",
+      "depotOutsideCounties": "The depot must be in one of Norway's counties.",
+      "badRadius": "Choose a delivery distance.",
+      "unknownRental": "Unknown kind of equipment.",
+      "mapServiceDown": "Kartverket isn't answering right now. Try again in a moment.",
+      "loggedOut": "You're not logged in anymore. Log in again to search."
+    }
   }
 }
