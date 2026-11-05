@@ -16,6 +16,18 @@ public class CountiesTests
         Assert.Null(Counties.NameOf(null));
     }
 
+    [Theory]
+    [InlineData("MØRE OG ROMSDAL", "15")] // as NAV writes it
+    [InlineData("Akershus", "32")]
+    [InlineData(" oslo ", "03")]
+    [InlineData("VIKEN", null)]          // before 2024
+    [InlineData("", null)]
+    [InlineData(null, null)]
+    public void NumberOf_FindsTheCountyByName_InAnyLetterCase(string? name, string? expected)
+    {
+        Assert.Equal(expected, Counties.NumberOf(name));
+    }
+
     [Fact]
     public void Numbers_AreAll15Counties()
     {

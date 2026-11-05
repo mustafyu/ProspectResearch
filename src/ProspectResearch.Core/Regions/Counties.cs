@@ -36,6 +36,22 @@ public static class Counties
     }
 
     /// <summary>
+    /// The county number for a county name, in any letter case: "MØRE OG ROMSDAL" → "15" (NAV writes them
+    /// in capitals). Null for a name that isn't one of today's counties (e.g. "VIKEN" from before 2024).
+    /// </summary>
+    public static string? NumberOf(string? countyName)
+    {
+        if (string.IsNullOrWhiteSpace(countyName))
+        {
+            return null;
+        }
+
+        var name = countyName.Trim();
+        // FirstOrDefault gives a (key, value) pair; when nothing matches it's the empty pair, whose key is null.
+        return NameByNumber.FirstOrDefault(pair => string.Equals(pair.Value, name, StringComparison.OrdinalIgnoreCase)).Key;
+    }
+
+    /// <summary>
     /// The county a municipality number belongs to: its first 2 digits, e.g. "3303" Kongsberg → "33".
     /// Null if it isn't a 4-digit number of one of today's counties (e.g. Svalbard, or an address abroad).
     /// </summary>

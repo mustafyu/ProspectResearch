@@ -22,4 +22,7 @@ public static class DataSources
 
     // Norway's national tender database, including the smaller jobs that TED doesn't have.
     public const string Doffin = "Doffin";
+
+    // NAV's job ad feed (arbeidsplassen.nav.no): contractors that are hiring.
+    public const string Nav = "NAV";
 }
