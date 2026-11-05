@@ -66,7 +66,7 @@ builder.Services.AddSingleton<SearchJobStore>();
 builder.Services.AddSingleton<SearchQueue>();
 builder.Services.AddHostedService<SearchWorker>();
 
-// The event collector: fetches TED, Doffin and NAV in the background every few hours into the TriggerEvents
+// The event collector: fetches TED, Doffin, NAV and new companies in the background every few hours into the TriggerEvents
 // table ("Collector" in appsettings.json; see Collector/CollectorWorker.cs). Each source is registered as an
 // IEventCollector; the worker gets all of them and runs them in this order.
 var eventStore = new EventStore(databasePath);
@@ -87,8 +87,14 @@ var navToken = builder.Configuration["NAV_API_TOKEN"];
 builder.Services.AddSingleton<IEventCollector>(new NavCollector(
     new NavClient(navToken), new BrregOrganisationClient(), eventStore, organisationStore, new SeenJobAdStore(databasePath)));
 
-// After the sources, the worker looks up new winners and buyers in Brønnøysund (see Organisations/).
+// Newly registered contractor companies (Brønnøysund), as "Ny bedrift" events.
+var brregChanges = new BrregChangesClient();
+builder.Services.AddSingleton<IEventCollector>(new NewCompanyCollector(brregChanges, eventStore));
+
+// After the sources, the worker looks up new winners and buyers in Brønnøysund (see Organisations/), and
+// then checks the followed contractors for a new daglig leder.
 builder.Services.AddSingleton(new OrganisationUpdater(new BrregOrganisationClient(), organisationStore, eventStore));
+builder.Services.AddSingleton(new LeaderWatcher(brregChanges, organisationStore, eventStore, new FeedCursorStore(databasePath)));
 builder.Services.AddHostedService<CollectorWorker>();
 
 // A small in-memory cache (used for the municipality list).
