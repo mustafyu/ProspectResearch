@@ -7,6 +7,8 @@ namespace ProspectResearch.Core.Brreg;
 /// <summary>
 /// Talks to Brønnøysund's Enhetsregisteret API and turns its answers into Company objects.
 /// This is the only class that knows the API's web address and JSON format.
+/// Written for the earlier direction's search; not used since E6c. Kept because the side panel's contact
+/// section (U3: daglig leder, phone, website) will need its contact lookup, together with Enrichment/.
 /// </summary>
 public class BrregClient
 {

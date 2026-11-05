@@ -330,70 +330,6 @@ namespace ProspectResearch.Core.Data.Migrations
                     b.ToTable("MunicipalityPoints");
                 });
 
-            modelBuilder.Entity("ProspectResearch.Core.History.SavedSearch", b =>
-                {
-                    b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("TEXT");
-
-                    b.Property<decimal?>("AiCostUsd")
-                        .HasColumnType("TEXT");
-
-                    b.Property<DateTime>("CreatedAt")
-                        .HasColumnType("TEXT");
-
-                    b.Property<string>("Error")
-                        .HasColumnType("TEXT");
-
-                    b.Property<DateTime?>("FinishedAt")
-                        .HasColumnType("TEXT");
-
-                    b.PrimitiveCollection<string>("IndustryCodes")
-                        .IsRequired()
-                        .HasColumnType("TEXT");
-
-                    b.Property<string>("Language")
-                        .IsRequired()
-                        .HasColumnType("TEXT");
-
-                    b.Property<int?>("MaxEmployees")
-                        .HasColumnType("INTEGER");
-
-                    b.Property<int>("MaxResults")
-                        .HasColumnType("INTEGER");
-
-                    b.Property<int>("MinEmployees")
-                        .HasColumnType("INTEGER");
-
-                    b.Property<string>("MunicipalityNumber")
-                        .IsRequired()
-                        .HasColumnType("TEXT");
-
-                    b.Property<string>("OwnerUserId")
-                        .IsRequired()
-                        .HasColumnType("TEXT");
-
-                    b.Property<string>("ProductDescription")
-                        .IsRequired()
-                        .HasColumnType("TEXT");
-
-                    b.Property<int>("ProspectCount")
-                        .HasColumnType("INTEGER");
-
-                    b.Property<string>("ResultJson")
-                        .HasColumnType("TEXT");
-
-                    b.Property<string>("Status")
-                        .IsRequired()
-                        .HasColumnType("TEXT");
-
-                    b.HasKey("Id");
-
-                    b.HasIndex("OwnerUserId", "CreatedAt");
-
-                    b.ToTable("SavedSearches");
-                });
-
             modelBuilder.Entity("ProspectResearch.Core.Models.Company", b =>
                 {
                     b.Property<string>("OrgNumber")
@@ -604,15 +540,6 @@ namespace ProspectResearch.Core.Data.Migrations
                     b.HasOne("ProspectResearch.Core.Accounts.AppUser", null)
                         .WithMany()
                         .HasForeignKey("UserId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-                });
-
-            modelBuilder.Entity("ProspectResearch.Core.History.SavedSearch", b =>
-                {
-                    b.HasOne("ProspectResearch.Core.Accounts.AppUser", null)
-                        .WithMany()
-                        .HasForeignKey("OwnerUserId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
                 });

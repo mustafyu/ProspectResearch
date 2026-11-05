@@ -9,7 +9,7 @@ namespace ProspectResearch.Core.Events;
 /// Each source is read again and again (every 6 hours), so saving must never make duplicates: an event is
 /// identified by its source, the source's ID and (for awards with several winners) the contractor. Seeing a
 /// known event again updates it (e.g. a changed deadline) instead of adding a new row.
-/// Like SearchHistory, every method opens its own short-lived database connection, so one EventStore can be
+/// Like CompanyRepository, every method opens its own short-lived database connection, so one EventStore can be
 /// shared by the whole app.
 /// </summary>
 public class EventStore

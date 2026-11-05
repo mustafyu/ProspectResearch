@@ -11,7 +11,8 @@ namespace ProspectResearch.Core.Brreg;
 /// contractors the counties of its sub-units (branches), which the "Ny i området" rule needs, and the latest
 /// revenue (Regnskapsregisteret), which the "big contractor" rule needs.
 /// OrganisationUpdater calls it for every org number in the events. Brønnøysund is open (no key).
-/// Separate from BrregClient (the old search for the earlier direction) so each class has one job.
+/// Separate from BrregClient (contact person and company search, kept for the side panel's contact section, U3)
+/// so each class has one job.
 /// </summary>
 public class BrregOrganisationClient
 {
