@@ -10,13 +10,15 @@ using ProspectResearch.Core.Ted;
 // No "namespace" line on purpose (see AdminCommands.cs).
 
 /// <summary>
-/// The "collect" command: runs the event collectors once by hand, printing one line per month, and then
-/// looks up the new winners and buyers in Brønnøysund (OrganisationUpdater).
-///   dotnet run --project src/ProspectResearch.Console -- collect                 (TED, Doffin, NAV, Brønnøysund)
+/// The "collect" command: runs the event collectors once by hand, printing one line per month, then looks
+/// up the new winners and buyers in Brønnøysund (OrganisationUpdater) and checks the followed contractors
+/// for a new daglig leder (LeaderWatcher).
+///   dotnet run --project src/ProspectResearch.Console -- collect                 (everything)
 ///   dotnet run --project src/ProspectResearch.Console -- collect ted             (only TED)
 ///   dotnet run --project src/ProspectResearch.Console -- collect doffin          (only Doffin)
 ///   dotnet run --project src/ProspectResearch.Console -- collect nav             (only NAV job ads)
-///   dotnet run --project src/ProspectResearch.Console -- collect organisations   (only Brønnøysund)
+///   dotnet run --project src/ProspectResearch.Console -- collect brreg           (new companies, facts, leaders)
+///   dotnet run --project src/ProspectResearch.Console -- collect organisations   (only the Brønnøysund facts)
 /// The first time each source fetches 24 months (TED about half an hour: one polite request per award;
 /// Doffin about 5 minutes; NAV 3 weeks of job ads, 1–1.5 hours; Brønnøysund 10–15 minutes); after that, only
 /// what's new. Doffin needs the DOFFIN_API_KEY environment variable; NAV uses NAV_API_TOKEN if it's set,
@@ -35,9 +37,9 @@ public static class CollectCommand
 
         // "collect ted" / "collect doffin": the word after "collect", unless it's an option like "--database".
         var onlySource = args.Length > 1 && !args[1].StartsWith("--") ? args[1].ToLowerInvariant() : null;
-        if (onlySource is not (null or "ted" or "doffin" or "nav" or "organisations"))
+        if (onlySource is not (null or "ted" or "doffin" or "nav" or "brreg" or "organisations"))
         {
-            Console.WriteLine($"Unknown source \"{args[1]}\". Use \"collect\", \"collect ted\", \"collect doffin\", \"collect nav\" or \"collect organisations\".");
+            Console.WriteLine($"Unknown source \"{args[1]}\". Use \"collect\", or \"collect\" + ted, doffin, nav, brreg or organisations.");
             return;
         }
 
@@ -74,6 +76,12 @@ public static class CollectCommand
                 new OrganisationStore(databasePath), new SeenJobAdStore(databasePath), fromScratch: fromScratch));
         }
 
+        var brregChanges = new BrregChangesClient();
+        if (onlySource is null or "brreg")
+        {
+            collectors.Add(new NewCompanyCollector(brregChanges, store, fromScratch: fromScratch));
+        }
+
         // Make sure the database has the latest tables (including TriggerEvents).
         await new CompanyRepository(databasePath).MigrateDatabaseAsync();
 
@@ -97,10 +105,38 @@ public static class CollectCommand
         }
 
         // Then the Brønnøysund facts about the (new) winners and buyers.
-        if (onlySource is null or "organisations" && !stop.IsCancellationRequested)
+        var organisations = new OrganisationStore(databasePath);
+        if (onlySource is null or "brreg" or "organisations" && !stop.IsCancellationRequested)
         {
-            var updater = new OrganisationUpdater(new BrregOrganisationClient(), new OrganisationStore(databasePath), store);
+            var updater = new OrganisationUpdater(new BrregOrganisationClient(), organisations, store);
             await RunOrganisationsAsync(updater, stop.Token);
+        }
+
+        // And last, a new daglig leder at the contractors we follow (needs the facts above).
+        if (onlySource is null or "brreg" && !stop.IsCancellationRequested)
+        {
+            var watcher = new LeaderWatcher(brregChanges, organisations, store, new FeedCursorStore(databasePath));
+            await RunLeadersAsync(watcher, stop.Token);
+        }
+    }
+
+    // Checks the followed contractors for a new daglig leder, and prints what it did.
+    private static async Task RunLeadersAsync(LeaderWatcher watcher, CancellationToken stopToken)
+    {
+        Console.WriteLine();
+        Console.WriteLine("Checking the followed contractors for a new daglig leder (Brønnøysund)...");
+        try
+        {
+            var summary = await watcher.UpdateAsync(new PrintProgress(), stopToken);
+            Console.WriteLine($"Done: {summary}");
+        }
+        catch (OperationCanceledException) when (stopToken.IsCancellationRequested)
+        {
+            Console.WriteLine("Stopped. Run \"collect brreg\" to continue.");
+        }
+        catch (HttpRequestException ex)
+        {
+            Console.WriteLine($"Checking leaders failed: {ex.Message}. Run \"collect brreg\" again later.");
         }
     }
 

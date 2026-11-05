@@ -1,4 +1,5 @@
 using ProspectResearch.Core.Events;
+using ProspectResearch.Core.Fit;
 using ProspectResearch.Core.Models;
 using ProspectResearch.Core.Organisations;
 using ProspectResearch.Core.Overview;
@@ -9,16 +10,32 @@ using ProspectResearch.Core.Regions;
 /// <summary>
 /// The "events" command: lists the collected events in one county, so the data can be checked before the
 /// website shows it. Open tenders first (earliest deadline first), then contracts won (newest first), with
-/// the "Ny i området" tag and where each fact comes from, then contractors' job ads (one line per company).
+/// the "Ny i området" tag and where each fact comes from, then contractors' job ads (one line per company),
+/// new contractor companies and new daglig leder.
 ///   dotnet run --project src/ProspectResearch.Console -- events --county 15
 ///   dotnet run --project src/ProspectResearch.Console -- events --county 15 --days 60
+///   dotnet run --project src/ProspectResearch.Console -- events --county 15 --rents lifts,scaffolding
 /// --days: how far back (publication day), default 28. Add "--database &lt;path&gt;" for another database file.
+/// --rents: show only what fits a rental firm in that county that rents these (the fit filter, Fit/FitFilter):
+/// lifts, site-huts, scaffolding, dehumidifiers, toilets, lighting-towers. Big contractors are hidden then,
+/// unless "--include-big" is added; what was hidden is counted at the end.
 /// Run "collect" first: without it there are no events, and without its Brønnøysund step the counties from
 /// buyers' addresses and the "Ny i området" tags are missing.
 /// </summary>
 public static class EventsCommand
 {
     private const int DefaultDays = 28;
+
+    // The --rents names → what the firm rents.
+    private static readonly Dictionary<string, RentalCategory> RentalNames = new()
+    {
+        ["lifts"] = RentalCategory.Lifts,
+        ["site-huts"] = RentalCategory.SiteHuts,
+        ["scaffolding"] = RentalCategory.Scaffolding,
+        ["dehumidifiers"] = RentalCategory.Dehumidifiers,
+        ["toilets"] = RentalCategory.Toilets,
+        ["lighting-towers"] = RentalCategory.LightingTowers,
+    };
 
     public static async Task RunAsync(string[] args)
     {
@@ -40,12 +57,36 @@ public static class EventsCommand
             return;
         }
 
+        // --rents: the customer's setup for the fit filter (null = show everything).
+        CustomerProfile? profile = null;
+        if (OptionValue(args, "--rents") is { } rentsText)
+        {
+            var names = rentsText.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+            var unknown = names.Where(name => !RentalNames.ContainsKey(name.ToLowerInvariant())).ToList();
+            if (names.Length == 0 || unknown.Count > 0)
+            {
+                Console.WriteLine($"--rents takes these, separated by commas: {string.Join(", ", RentalNames.Keys)}.");
+                return;
+            }
+            profile = new CustomerProfile
+            {
+                Rents = names.Select(name => RentalNames[name.ToLowerInvariant()]).ToHashSet(),
+                Counties = new HashSet<string> { county! }, // "!": checked above (a known county)
+                IncludeBigContractors = args.Contains("--include-big"),
+            };
+        }
+
         var databasePath = OptionValue(args, "--database");
         var overview = new EventOverview(new EventStore(databasePath), new OrganisationStore(databasePath));
         var today = DateOnly.FromDateTime(DateTime.Now);
-        var rows = await overview.ListAsync(today.AddDays(-days), county);
+        var allRows = await overview.ListAsync(today.AddDays(-days), county);
 
-        Console.WriteLine($"{countyName}: events published in the last {days} days");
+        // The fit filter: keep what fits, count what doesn't (by reason).
+        var results = allRows.Select(row => (Row: row, Fit: profile == null ? new FitResult(FitReason.Fits) : FitFilter.Check(row, profile))).ToList();
+        var rows = results.Where(r => r.Fit.Fits).Select(r => r.Row).ToList();
+
+        Console.WriteLine($"{countyName}: events published in the last {days} days"
+            + (profile == null ? "" : $", that fit a firm renting {string.Join(", ", profile.Rents)}"));
 
         // Open tenders: the deadline hasn't passed (or isn't given), earliest deadline first.
         var tenders = rows
@@ -93,11 +134,40 @@ public static class EventsCommand
             Console.WriteLine($"      {Shorten(titles, 80)} · NAV");
         }
 
+        // New companies and new daglig leder (Brønnøysund): newest first.
+        PrintBrregSection("New contractor companies", rows.Where(r => r.Event.Type == EventType.NewCompany));
+        PrintBrregSection("New daglig leder at followed contractors", rows.Where(r => r.Event.Type == EventType.NewLeader));
+
+        // What the fit filter hid, by reason (PRODUCT_DIRECTION.md: "how many big contractors were hidden").
+        if (profile != null)
+        {
+            Console.WriteLine();
+            Console.WriteLine("Hidden by the fit filter:");
+            foreach (var reason in results.Where(r => !r.Fit.Fits).GroupBy(r => r.Fit.Reason))
+            {
+                var companies = reason.Select(r => r.Row.Event.ContractorOrgNumber).Distinct().Count();
+                Console.WriteLine($"  {reason.Key}: {reason.Count()} events ({companies} companies)");
+            }
+        }
+
         var notLookedUp = awards.Count(r => r.Event.ContractorOrgNumber != null && r.Contractor == null);
         if (notLookedUp > 0)
         {
             Console.WriteLine();
             Console.WriteLine($"{notLookedUp} winners aren't looked up in Brønnøysund yet: run \"collect organisations\" for their tags.");
+        }
+    }
+
+    // A list of Brønnøysund events (new companies or new leaders), newest first.
+    private static void PrintBrregSection(string heading, IEnumerable<EventRow> section)
+    {
+        var rows = section.OrderByDescending(r => r.Event.PublishedOn).ToList();
+        Console.WriteLine();
+        Console.WriteLine($"{heading} ({rows.Count}):");
+        foreach (var row in rows)
+        {
+            Console.WriteLine($"  {row.Event.PublishedOn:yyyy-MM-dd}  {row.Event.ContractorName} ({row.Event.ContractorOrgNumber})");
+            Console.WriteLine($"      {row.Event.Title} · Brønnøysund");
         }
     }
 

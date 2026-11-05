@@ -164,8 +164,9 @@ public static class AdminCommands
         Console.WriteLine("  list-invites    show all invite codes and whether they're used");
         Console.WriteLine("  reset-password  give a user a new password (when they forgot theirs)");
         Console.WriteLine("Other commands:");
-        Console.WriteLine("  collect         fetch new tenders and awards (TED, Doffin), contractors' job ads (NAV), then Brønnøysund facts");
-        Console.WriteLine("                  (or: collect ted, collect doffin, collect nav, collect organisations; add --from-scratch to read everything again)");
+        Console.WriteLine("  collect         fetch tenders and awards (TED, Doffin), contractors' job ads (NAV), new companies and");
+        Console.WriteLine("                  new daglig leder (Brønnøysund), then the Brønnøysund facts");
+        Console.WriteLine("                  (or: collect ted, doffin, nav, brreg or organisations; add --from-scratch to read everything again)");
         Console.WriteLine("  events          list the collected events in one county, e.g. events --county 15 (add --days 60)");
         Console.WriteLine("Example: dotnet run --project src/ProspectResearch.Console -- create-invite");
         Console.WriteLine("Add --database <path> to use another database file (e.g. for testing).");
