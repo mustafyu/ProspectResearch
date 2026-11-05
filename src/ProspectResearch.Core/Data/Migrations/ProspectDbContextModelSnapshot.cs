@@ -189,6 +189,38 @@ namespace ProspectResearch.Core.Data.Migrations
                     b.ToTable("InviteCodes");
                 });
 
+            modelBuilder.Entity("ProspectResearch.Core.Events.TenderBidder", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Name")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("OrgNumber")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Source")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("SourceId")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<bool>("Won")
+                        .HasColumnType("INTEGER");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("OrgNumber");
+
+                    b.HasIndex("Source", "SourceId");
+
+                    b.ToTable("TenderBidders");
+                });
+
             modelBuilder.Entity("ProspectResearch.Core.Events.TriggerEvent", b =>
                 {
                     b.Property<long>("Id")
@@ -408,6 +440,56 @@ namespace ProspectResearch.Core.Data.Migrations
                     b.HasKey("OrgNumber");
 
                     b.ToTable("Companies");
+                });
+
+            modelBuilder.Entity("ProspectResearch.Core.Organisations.Organisation", b =>
+                {
+                    b.Property<string>("OrgNumber")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("CountyNumber")
+                        .HasColumnType("TEXT");
+
+                    b.Property<int?>("EmployeeCount")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<DateTime>("FetchedAt")
+                        .HasColumnType("TEXT");
+
+                    b.Property<bool>("Found")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("IndustryCode")
+                        .HasColumnType("TEXT");
+
+                    b.Property<bool>("IsBankrupt")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<bool>("IsBeingWoundUp")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<bool>("IsSubUnit")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("MunicipalityName")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("MunicipalityNumber")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Name")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("OrganisationForm")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("SubUnitCounties")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("OrgNumber");
+
+                    b.ToTable("Organisations");
                 });
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityUserClaim<string>", b =>

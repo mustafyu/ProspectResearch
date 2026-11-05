@@ -4,12 +4,13 @@ using ProspectResearch.Core.Accounts;
 using ProspectResearch.Core.Events;
 using ProspectResearch.Core.History;
 using ProspectResearch.Core.Models;
+using ProspectResearch.Core.Organisations;
 
 namespace ProspectResearch.Core.Data;
 
 /// <summary>
 /// Describes our database for Entity Framework (EF) Core: which tables exist and where the file is.
-/// Only code in the Data, Accounts, History and Events folders should use this class directly.
+/// Only code in the Data, Accounts, History, Events and Organisations folders should use this class directly.
 /// </summary>
 // ": IdentityUserContext<AppUser>" builds on EF's DbContext and adds the tables ASP.NET Core Identity
 // needs for user accounts (AspNetUsers and a few small helper tables). We add our own tables below.
@@ -42,6 +43,12 @@ public class ProspectDbContext : IdentityUserContext<AppUser>
 
     // The "TriggerEvents" table: tenders, awards and other events the collector found (see Events/).
     public DbSet<TriggerEvent> TriggerEvents => Set<TriggerEvent>();
+
+    // The "TenderBidders" table: everyone who bid on an award, from TED's award files (see Events/).
+    public DbSet<TenderBidder> TenderBidders => Set<TenderBidder>();
+
+    // The "Organisations" table: what Brønnøysund says about the winners and buyers (see Organisations/).
+    public DbSet<Organisation> Organisations => Set<Organisation>();
 
     /// <summary>
     /// The settings for our SQLite file. An empty path means the default location above.
@@ -124,6 +131,21 @@ public class ProspectDbContext : IdentityUserContext<AppUser>
             e.Property(x => x.FirstSeenAt)
                 .HasConversion(time => time, time => DateTime.SpecifyKind(time, DateTimeKind.Utc));
             e.Property(x => x.LastSeenAt)
+                .HasConversion(time => time, time => DateTime.SpecifyKind(time, DateTimeKind.Utc));
+        });
+
+        modelBuilder.Entity<TenderBidder>(b =>
+        {
+            // The bidders of one notice are always read and replaced together: this index makes that fast.
+            b.HasIndex(x => new { x.Source, x.SourceId });
+            b.HasIndex(x => x.OrgNumber);
+        });
+
+        modelBuilder.Entity<Organisation>(o =>
+        {
+            // The org number is unique for every organisation, so it's the key (like Company's).
+            o.HasKey(x => x.OrgNumber);
+            o.Property(x => x.FetchedAt)
                 .HasConversion(time => time, time => DateTime.SpecifyKind(time, DateTimeKind.Utc));
         });
     }
