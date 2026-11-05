@@ -1,0 +1,116 @@
+using ProspectResearch.Core.Events;
+using ProspectResearch.Core.Fit;
+using ProspectResearch.Core.Leads;
+using ProspectResearch.Core.Models;
+using ProspectResearch.Core.Organisations;
+using ProspectResearch.Core.Overview;
+
+namespace ProspectResearch.Tests.Leads;
+
+/// <summary>
+/// Tests for LeadSearch on a test database: only fitting, recent events become leads; a contractor's events
+/// are one lead; the order is tenders by deadline, then contracts won, then the openers; and what the fit
+/// filter hid is counted.
+/// </summary>
+public class LeadSearchTests : IAsyncLifetime
+{
+    private static readonly DateOnly Today = new(2026, 11, 5);
+
+    private TestDatabase _db = null!;
+    private EventStore _events = null!;
+    private OrganisationStore _organisations = null!;
+
+    private static readonly CustomerProfile ScaffoldingInMoreOgRomsdal = new()
+    {
+        Rents = new HashSet<RentalCategory> { RentalCategory.Scaffolding },
+        Counties = new HashSet<string> { "15" },
+    };
+
+    public async ValueTask InitializeAsync()
+    {
+        _db = await TestDatabase.CreateAsync();
+        _events = new EventStore(_db.DatabasePath);
+        _organisations = new OrganisationStore(_db.DatabasePath);
+
+        await _organisations.SaveAsync(
+        [
+            new Organisation { OrgNumber = "914366240", Found = true, Name = "EKSEMPEL BYGG AS", IndustryCode = "41.000", CountyNumber = "15", ProfitNok = 2_000_000, RevenueNok = 40_000_000, RevenueYear = 2025 },
+            new Organisation { OrgNumber = "959870373", Found = true, Name = "GRAVING AS", IndustryCode = "43.120", CountyNumber = "15" },
+        ]);
+        await _events.SaveAsync(
+        [
+            Event("t-late", EventType.OpenTender, "Skole", deadline: new DateOnly(2026, 12, 1)),
+            Event("t-soon", EventType.OpenTender, "Barnehage", deadline: new DateOnly(2026, 11, 20)),
+            Event("t-past", EventType.OpenTender, "Gammel", deadline: new DateOnly(2026, 11, 1)),        // deadline passed
+            Event("t-oslo", EventType.OpenTender, "Oslo", deadline: new DateOnly(2026, 11, 20), county: "03"), // outside the area
+            Event("a-1", EventType.ContractWon, "Bygg", winner: "914366240", published: new DateOnly(2026, 10, 30)),
+            Event("j-1", EventType.JobAd, "Tømrer", winner: "914366240", published: new DateOnly(2026, 11, 3)),
+            Event("j-old", EventType.JobAd, "Snekker", winner: "914366240", published: new DateOnly(2026, 9, 1)), // not recent
+            Event("a-2", EventType.ContractWon, "Grøft", winner: "959870373", published: new DateOnly(2026, 11, 2)), // groundworks: no scaffolding
+        ]);
+    }
+
+    public async ValueTask DisposeAsync()
+    {
+        await _db.DisposeAsync();
+    }
+
+    private static TriggerEvent Event(string id, EventType type, string title, DateOnly? deadline = null, string? winner = null,
+        DateOnly? published = null, string county = "15") => new()
+    {
+        Source = DataSources.Doffin, SourceId = id, Type = type, Title = title, Deadline = deadline, CountyNumber = county,
+        PublishedOn = published ?? new DateOnly(2026, 10, 20), ContractorOrgNumber = winner, BuyerName = "Eksempel kommune",
+    };
+
+    private async Task<LeadSearchResult> Search() =>
+        await new LeadSearch(new EventOverview(_events, _organisations)).SearchAsync(ScaffoldingInMoreOgRomsdal, Today);
+
+    [Fact]
+    public async Task Leads_AreTendersByDeadline_ThenContractors()
+    {
+        var result = await Search();
+
+        Assert.Equal(["Barnehage", "Skole", "EKSEMPEL BYGG AS"], result.Leads.Select(l => l.Name));
+        Assert.Equal([LeadCategory.OpenTender, LeadCategory.OpenTender, LeadCategory.ContractWon], result.Leads.Select(l => l.Category));
+    }
+
+    [Fact]
+    public async Task AContractorsRecentEvents_AreOneLead_ContractWonFirst()
+    {
+        var builder = (await Search()).Leads.Single(l => l.OrgNumber == "914366240");
+
+        Assert.Equal([EventType.ContractWon, EventType.JobAd], builder.Events.Select(e => e.Type)); // the old job ad isn't recent
+        Assert.Equal(RiskLevel.Green, builder.Risk.Level);
+    }
+
+    [Fact]
+    public async Task ALead_IsNamedAsInBrønnøysund_NotAsTheSourceWroteIt()
+    {
+        // A recruiter posted the job ad: the recruiter's name, the client's org number.
+        var byRecruiter = Event("j-2", EventType.JobAd, "Elektriker", winner: "914366240", published: new DateOnly(2026, 11, 4));
+        byRecruiter.ContractorName = "Eksempel Rekruttering AS";
+        await _events.SaveAsync([byRecruiter]);
+
+        var builder = (await Search()).Leads.Single(l => l.OrgNumber == "914366240");
+
+        Assert.Equal("EKSEMPEL BYGG AS", builder.Name);
+    }
+
+    [Fact]
+    public async Task WhatTheFitFilterHid_IsCounted()
+    {
+        var hidden = (await Search()).Hidden;
+
+        Assert.Equal((1, 0), hidden[FitReason.OutsideArea]);   // the Oslo tender (no company)
+        Assert.Equal((1, 1), hidden[FitReason.WorkNotRented]); // the groundworks company
+    }
+
+    [Fact]
+    public async Task AnIncompleteSetup_IsRefused()
+    {
+        var empty = ScaffoldingInMoreOgRomsdal with { Rents = new HashSet<RentalCategory>() };
+
+        await Assert.ThrowsAsync<ArgumentException>(() =>
+            new LeadSearch(new EventOverview(_events, _organisations)).SearchAsync(empty, Today));
+    }
+}
