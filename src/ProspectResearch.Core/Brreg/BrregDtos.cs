@@ -46,6 +46,61 @@ internal class BrregUnit
     // Founding date, sent as text like "2005-03-14". .NET turns it into a DateOnly for us.
     [JsonPropertyName("stiftelsesdato")]
     public DateOnly? FoundedDate { get; set; }
+
+    // The kind of organisation, e.g. "AS" (aksjeselskap) or "KOMM" (kommune).
+    [JsonPropertyName("organisasjonsform")]
+    public BrregOrganisationForm? OrganisationForm { get; set; }
+
+    // Bankrupt, being wound up, or being wound up by force (true/false; missing on sub-units).
+    [JsonPropertyName("konkurs")]
+    public bool IsBankrupt { get; set; }
+
+    [JsonPropertyName("underAvvikling")]
+    public bool IsBeingWoundUp { get; set; }
+
+    [JsonPropertyName("underTvangsavviklingEllerTvangsopplosning")]
+    public bool IsBeingWoundUpByForce { get; set; }
+
+    // Sub-units (underenheter) only: where the branch is, and the org number of its main unit.
+    [JsonPropertyName("beliggenhetsadresse")]
+    public BrregAddress? LocationAddress { get; set; }
+
+    [JsonPropertyName("overordnetEnhet")]
+    public string? ParentOrgNumber { get; set; }
+}
+
+internal class BrregOrganisationForm
+{
+    [JsonPropertyName("kode")]
+    public string Code { get; set; } = "";
+}
+
+// ---- Sub-units of a company (/underenheter?overordnetEnhet={orgnumber}) ----
+// One page of a company's sub-units (branches), with paging information.
+
+internal class BrregSubUnitsResponse
+{
+    [JsonPropertyName("_embedded")]
+    public BrregSubUnitsEmbedded? Embedded { get; set; }
+
+    [JsonPropertyName("page")]
+    public BrregPage? Page { get; set; }
+}
+
+internal class BrregSubUnitsEmbedded
+{
+    [JsonPropertyName("underenheter")]
+    public List<BrregUnit> SubUnits { get; set; } = new();
+}
+
+internal class BrregPage
+{
+    // Which page this is (0 = the first) and how many pages there are.
+    [JsonPropertyName("number")]
+    public int Number { get; set; }
+
+    [JsonPropertyName("totalPages")]
+    public int TotalPages { get; set; }
 }
 
 internal class BrregIndustryCode
@@ -72,6 +127,10 @@ internal class BrregAddress
 
     [JsonPropertyName("kommune")]
     public string Municipality { get; set; } = "";
+
+    // The municipality's 4-digit number, e.g. "3303" (Kongsberg). Missing for addresses abroad.
+    [JsonPropertyName("kommunenummer")]
+    public string? MunicipalityNumber { get; set; }
 }
 
 // ---- Roles API (/enheter/{orgnumber}/roller) ----
