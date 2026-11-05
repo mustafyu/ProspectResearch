@@ -165,6 +165,41 @@ public class EventStoreTests : IAsyncLifetime
         Assert.Equal(["2026-102", "2026-101"], saved.Select(e => e.SourceId));
     }
 
+    // ---- Bidders ----
+
+    [Fact]
+    public async Task SaveBidders_ReplacesANoticesBidders_InsteadOfAddingThemTwice()
+    {
+        var first = new Dictionary<string, List<TenderBidder>>
+        {
+            ["725241-2026"] = [new() { OrgNumber = "976 098 412", Name = "BMO Entreprenør AS", Won = true }, new() { Name = "Eksempel Bygg AS" }],
+        };
+        await _store.SaveBiddersAsync(DataSources.Ted, first);
+
+        // The notice is read again (the collector's overlap): the same two bidders, so still two rows.
+        await _store.SaveBiddersAsync(DataSources.Ted, first);
+
+        var saved = await _store.ListBiddersAsync(DataSources.Ted, "725241-2026");
+        Assert.Equal(2, saved.Count);
+        Assert.Equal(("976098412", true), (saved[0].OrgNumber, saved[0].Won)); // org number cleaned up
+        Assert.Equal((null, false), (saved[1].OrgNumber, saved[1].Won));
+    }
+
+    // ---- Org numbers for Brønnøysund ----
+
+    [Fact]
+    public async Task OrgNumbersToLookUp_AreTheWinners_AndTheBuyersOfEventsWithoutACounty()
+    {
+        var withCounty = Tender("2026-101");
+        withCounty.CountyNumber = "15";
+        withCounty.BuyerOrgNumber = "971278374";
+        var withoutCounty = Tender("2026-102");
+        withoutCounty.BuyerOrgNumber = "964983003";
+        await _store.SaveAsync([withCounty, withoutCounty, Award("723841-2025", "959870373", "Aursnes Bygg AS")]);
+
+        Assert.Equal(["959870373", "964983003"], await _store.ListOrgNumbersToLookUpAsync());
+    }
+
     [Fact]
     public async Task LatestPublishedOn_IsTheNewestDayForThatSource_OrNull()
     {

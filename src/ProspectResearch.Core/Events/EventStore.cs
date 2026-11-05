@@ -122,6 +122,75 @@ public class EventStore
             .MaxAsync(e => (DateOnly?)e.PublishedOn);
     }
 
+    /// <summary>
+    /// Saves who bid on award notices, replacing what was saved before for those notices (a notice read
+    /// again replaces its bidders, never adds them twice). Org numbers are cleaned up like in SaveAsync.
+    /// </summary>
+    /// <param name="source">Which source, e.g. DataSources.Ted.</param>
+    /// <param name="biddersByNotice">The source's notice ID → everyone who bid on it.</param>
+    public async Task SaveBiddersAsync(string source, IReadOnlyDictionary<string, List<TenderBidder>> biddersByNotice)
+    {
+        if (biddersByNotice.Count == 0)
+        {
+            return;
+        }
+
+        using var db = CreateDb();
+        var sourceIds = biddersByNotice.Keys.ToList();
+
+        // Remove the old rows for these notices, then add the new ones; both are written together below.
+        db.TenderBidders.RemoveRange(
+            await db.TenderBidders.Where(b => b.Source == source && sourceIds.Contains(b.SourceId)).ToListAsync());
+
+        foreach (var (sourceId, bidders) in biddersByNotice)
+        {
+            foreach (var bidder in bidders)
+            {
+                db.TenderBidders.Add(new TenderBidder
+                {
+                    Source = source,
+                    SourceId = sourceId,
+                    OrgNumber = OrgNumber.Normalise(bidder.OrgNumber),
+                    Name = bidder.Name,
+                    Won = bidder.Won,
+                });
+            }
+        }
+
+        await db.SaveChangesAsync();
+    }
+
+    /// <summary>The bidders saved for one notice (for tests and, later, "likely bidders").</summary>
+    public async Task<List<TenderBidder>> ListBiddersAsync(string source, string sourceId)
+    {
+        using var db = CreateDb();
+        return await db.TenderBidders
+            .AsNoTracking()
+            .Where(b => b.Source == source && b.SourceId == sourceId)
+            .OrderBy(b => b.Id)
+            .ToListAsync();
+    }
+
+    /// <summary>
+    /// The org numbers Brønnøysund should be asked about (see OrganisationUpdater): every award winner, and
+    /// every buyer of an event whose county the source didn't give (the buyer's address may tell it).
+    /// </summary>
+    public async Task<List<string>> ListOrgNumbersToLookUpAsync()
+    {
+        using var db = CreateDb();
+        var winners = await db.TriggerEvents
+            .Where(e => e.ContractorOrgNumber != null)
+            .Select(e => e.ContractorOrgNumber!)
+            .Distinct()
+            .ToListAsync();
+        var buyers = await db.TriggerEvents
+            .Where(e => e.CountyNumber == null && e.BuyerOrgNumber != null)
+            .Select(e => e.BuyerOrgNumber!)
+            .Distinct()
+            .ToListAsync();
+        return winners.Union(buyers).Order().ToList();
+    }
+
     // Tells the winners of one award apart: the org number if there is one, otherwise the name
     // (upper case, so "Aursnes Bygg AS" and "AURSNES BYGG AS" are the same). Empty without a contractor.
     private static string ContractorKeyOf(TriggerEvent e)
