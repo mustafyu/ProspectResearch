@@ -25,6 +25,13 @@ if (args.Length > 0 && args[0] == "collect")
     return;
 }
 
+// "events" lists the collected events in one county (see EventsCommand.cs).
+if (args.Length > 0 && args[0] == "events")
+{
+    await EventsCommand.RunAsync(args);
+    return;
+}
+
 if (args.Length > 0)
 {
     await AdminCommands.RunAsync(args);
