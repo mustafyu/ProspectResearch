@@ -12,8 +12,18 @@ namespace ProspectResearch.Api.Contracts;
 /// </summary>
 public record LeadSearchRequest(List<string>? Rents, List<string>? Depots, int? RadiusKm, bool IncludeBigContractors = false);
 
-/// <summary>The answer: the depots as Kartverket found them, the leads in order, and what the filter hid.</summary>
-public record LeadSearchResponse(DateOnly Today, List<DepotDto> Depots, List<LeadDto> Leads, List<HiddenDto> Hidden);
+/// <summary>
+/// The answer: the depots as Kartverket found them, the leads in order, what the filter hid, and when each
+/// collection step last ran (so the page can say how fresh the data is).
+/// </summary>
+public record LeadSearchResponse(
+    DateOnly Today, List<DepotDto> Depots, List<LeadDto> Leads, List<HiddenDto> Hidden, List<CollectorRunDto> Collection);
+
+/// <summary>
+/// When one collection step last ran (Core's CollectorRun). Step is a code the website translates ("doffin",
+/// "organisations", ...). SucceededAt (UTC) is when the data from that step is from; null = not yet.
+/// </summary>
+public record CollectorRunDto(string Step, DateTime? SucceededAt, bool IsRunning, bool LastRunFailed);
 
 /// <summary>A depot as Kartverket found it, e.g. "Storgata 1, 6413 MOLDE" in "MOLDE".</summary>
 public record DepotDto(string Name, string Municipality);

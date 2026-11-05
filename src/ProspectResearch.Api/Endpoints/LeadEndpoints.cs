@@ -11,7 +11,8 @@ namespace ProspectResearch.Api.Endpoints;
 /// <summary>
 /// The new search (E6c): POST /api/leads. Logged-in users send their setup (what they rent, depot addresses,
 /// radius, big contractors on/off) and get the leads back at once: the search only reads the events the
-/// collector already stored (Core's LeadSearch), so it takes well under a second and costs nothing.
+/// collector already stored (Core's LeadSearch), so it takes well under a second and costs nothing. The answer
+/// also says when each collection step last ran (CollectorRunStore), so the page can show how fresh the data is.
 /// Errors come as problem details with codes the website translates:
 /// 400 "unknownRental", "noRentals", "noDepots", "tooManyDepots", "depotNotFound", "depotOutsideCounties",
 /// "badRadius"; 503 "mapServiceDown" (Kartverket can't be reached to find a depot).
@@ -28,7 +29,7 @@ public static class LeadEndpoints
     }
 
     private static async Task<IResult> SearchAsync(LeadSearchRequest request, KartverketClient kartverket, LeadSearch search,
-        CancellationToken cancellationToken)
+        CollectorRunStore runs, CancellationToken cancellationToken)
     {
         // What they rent: the website sends the RentalCategory names in camelCase ("siteHuts").
         var rents = new HashSet<RentalCategory>();
@@ -79,12 +80,14 @@ public static class LeadEndpoints
 
         var today = CollectionPlan.TodayInNorway(TimeProvider.System);
         var result = await search.SearchAsync(profile, today);
+        var collection = await runs.ListAsync();
 
         return Results.Ok(new LeadSearchResponse(
             today,
             found.Select(f => new DepotDto(f.Text, NewInAreaRule.Town(f.MunicipalityName))).ToList(),
             result.Leads.Select(ToDto).ToList(),
-            result.Hidden.OrderBy(h => h.Key).Select(h => new HiddenDto(Code(h.Key), h.Value.Events, h.Value.Companies)).ToList()));
+            result.Hidden.OrderBy(h => h.Key).Select(h => new HiddenDto(Code(h.Key), h.Value.Events, h.Value.Companies)).ToList(),
+            collection.Select(r => new CollectorRunDto(r.Step, r.SucceededAt, r.IsRunning, r.LastRunFailed)).ToList()));
     }
 
     private static LeadDto ToDto(Lead lead)
