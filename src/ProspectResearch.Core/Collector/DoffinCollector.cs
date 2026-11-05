@@ -16,13 +16,16 @@ public class DoffinCollector : IEventCollector
     private readonly DoffinClient _doffin;
     private readonly EventStore _store;
     private readonly TimeProvider _time;
+    private readonly bool _fromScratch;
 
     // The TimeProvider is the clock; tests pass a pretend one. Leave it out to use the real clock.
-    public DoffinCollector(DoffinClient doffin, EventStore store, TimeProvider? time = null)
+    // "fromScratch" reads the whole 24 months again, even if newer notices are saved (see CollectionPlan).
+    public DoffinCollector(DoffinClient doffin, EventStore store, TimeProvider? time = null, bool fromScratch = false)
     {
         _doffin = doffin;
         _store = store;
         _time = time ?? TimeProvider.System;
+        _fromScratch = fromScratch;
     }
 
     /// <inheritdoc />
@@ -32,7 +35,7 @@ public class DoffinCollector : IEventCollector
     public async Task<CollectionSummary> CollectAsync(IProgress<string>? progress = null, CancellationToken cancellationToken = default)
     {
         var today = CollectionPlan.TodayInNorway(_time);
-        var from = await CollectionPlan.StartDateAsync(_store, Source, today);
+        var from = await CollectionPlan.StartDateAsync(_store, Source, today, _fromScratch);
         var summary = new CollectionSummary { Source = Source, From = from, To = today };
 
         foreach (var (monthFrom, monthTo) in CollectionPlan.MonthWindows(from, today))

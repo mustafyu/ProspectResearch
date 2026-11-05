@@ -71,5 +71,11 @@ public class TedCollectorTests : IAsyncLifetime
         // 725241: the search lists both bidders' org numbers; the file says only BMO Entreprenør won.
         var bmo = Assert.Single(await _store.ListPublishedSinceAsync(new DateOnly(2026, 1, 1)), e => e.SourceId == "725241-2026");
         Assert.Equal(("976098412", "BMO Entreprenør AS"), (bmo.ContractorOrgNumber, bmo.ContractorName));
+
+        // Both bidders are saved too, and only BMO is marked as the winner.
+        var bidders = await _store.ListBiddersAsync(DataSources.Ted, "725241-2026");
+        Assert.Equal(
+            [("BMO Entreprenør AS", true), ("Consolvo AS", false)],
+            bidders.Select(b => (b.Name, b.Won)).OrderBy(b => b.Name));
     }
 }

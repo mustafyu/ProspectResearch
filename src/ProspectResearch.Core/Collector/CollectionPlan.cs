@@ -29,10 +29,17 @@ public static class CollectionPlan
     /// <summary>
     /// The first publication day to read for one source: 24 months back if nothing from it is saved yet,
     /// otherwise a week before its newest saved notice (but never further back than 24 months).
+    /// "fromScratch" always goes 24 months back, e.g. to fill in data a newer version of the collector
+    /// saves (like TED's bidders); saving again only updates what's there.
     /// </summary>
-    public static async Task<DateOnly> StartDateAsync(EventStore store, string source, DateOnly today)
+    public static async Task<DateOnly> StartDateAsync(EventStore store, string source, DateOnly today, bool fromScratch = false)
     {
         var backfillStart = today.AddMonths(-BackfillMonths);
+        if (fromScratch)
+        {
+            return backfillStart;
+        }
+
         var latest = await store.LatestPublishedOnAsync(source);
         if (latest == null)
         {
