@@ -269,6 +269,69 @@ export function startSearch(body: StartSearchRequest): Promise<{ searchId: strin
   });
 }
 
+// ---- The new search (POST /api/leads) ----
+// Mirrors src/ProspectResearch.Api/Contracts/LeadContracts.cs. Kinds of things come as codes this website
+// translates ("openTender", "green"); facts with a source (risk reason, "Ny i området") come as Norwegian sentences.
+
+// What a rental firm can rent out (Core's RentalCategory, in camelCase).
+export const rentalCodes = ["lifts", "siteHuts", "scaffolding", "dehumidifiers", "toilets", "lightingTowers"] as const;
+export type RentalCode = (typeof rentalCodes)[number];
+
+// radiusKm null = the whole county of each depot.
+export type LeadSearchRequest = {
+  rents: RentalCode[];
+  depots: string[];
+  radiusKm: number | null;
+  includeBigContractors: boolean;
+};
+
+export type LeadEventType = "openTender" | "contractWon" | "approvedProject" | "jobAd" | "newLeader" | "newCompany";
+export type PlaceBasis = "none" | "source" | "buyer" | "company";
+export type RiskLevel = "unknown" | "green" | "yellow" | "red";
+export type HiddenReason = "outsideArea" | "placeUnknown" | "bankrupt" | "bigContractor" | "workNotRented";
+
+// Dates come as "2026-11-14" (a day, no time).
+export type LeadEvent = {
+  type: LeadEventType;
+  title: string;
+  publishedOn: string;
+  deadline: string | null;
+  valueNok: number | null;
+  buyerName: string;
+  county: string | null;
+  place: string | null;
+  placeBasis: PlaceBasis;
+  distanceKm: number | null;
+  depot: string | null;
+  newInArea: string | null;
+  sources: { source: string; url: string }[];
+};
+
+// One row: a project (open tender) or a contractor; the first event is the row's main one.
+export type Lead = {
+  category: "openTender" | "contractWon" | "approvedProject" | "opener";
+  name: string;
+  orgNumber: string | null;
+  risk: { level: RiskLevel; reason: string | null };
+  events: LeadEvent[];
+};
+
+export type LeadSearchResponse = {
+  today: string;
+  depots: { name: string; municipality: string }[];
+  leads: Lead[];
+  hidden: { reason: HiddenReason; events: number; companies: number }[];
+};
+
+// Runs the search. Errors come as ApiError with codes (e.g. "depotNotFound") the page translates.
+export function searchLeads(body: LeadSearchRequest): Promise<LeadSearchResponse> {
+  return request<LeadSearchResponse>("/api/leads", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(body),
+  });
+}
+
 // How many AI searches the user has used this month. Mirrors UsageDto in ApiContracts.cs.
 export type Usage = {
   aiSearchesUsed: number;
