@@ -49,18 +49,21 @@ public class BrregOrganisationClient
             {
                 organisation.SubUnitCounties = string.Join(",", await SubUnitCountiesAsync(orgNumber));
 
-                // The latest revenue, for the "big contractor" rule (see Fit/BigContractors). If the accounts
+                // The latest accounts: revenue for the "big contractor" rule (Fit/BigContractors), profit and
+                // last year's revenue for the risk flag (Leads/RiskRule). If the accounts
                 // register fails or sends something odd, the revenue just stays unknown: the company's other
                 // facts are still right, and the weekly refresh tries again.
                 try
                 {
                     var accounts = await _accounts.GetLatestAccountsAsync(orgNumber);
                     organisation.RevenueNok = accounts?.Revenue;
-                    organisation.RevenueYear = accounts?.Revenue == null ? null : accounts.Year;
+                    organisation.RevenueYear = accounts == null ? null : accounts.Year;
+                    organisation.ProfitNok = accounts?.Profit;
+                    organisation.PreviousRevenueNok = accounts?.PreviousRevenue;
                 }
                 catch (Exception ex) when (ex is HttpRequestException or System.Text.Json.JsonException)
                 {
-                    organisation.RevenueNok = null;
+                    organisation.RevenueNok = null; // the other account numbers stay null too
                 }
             }
             return organisation;

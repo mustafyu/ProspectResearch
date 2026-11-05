@@ -536,6 +536,12 @@ namespace ProspectResearch.Core.Data.Migrations
                     b.Property<string>("ParentOrgNumber")
                         .HasColumnType("TEXT");
 
+                    b.Property<long?>("PreviousRevenueNok")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<long?>("ProfitNok")
+                        .HasColumnType("INTEGER");
+
                     b.Property<long?>("RevenueNok")
                         .HasColumnType("INTEGER");
 

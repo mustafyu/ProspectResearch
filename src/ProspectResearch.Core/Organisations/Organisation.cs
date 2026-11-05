@@ -54,6 +54,11 @@ public class Organisation
     public long? RevenueNok { get; set; }
     public int? RevenueYear { get; set; }
 
+    /// <summary>Contractors only, from the same accounts: profit after tax (negative = a loss), and the
+    /// revenue the year before (null if that year is missing). Used for the risk flag (Leads/RiskRule).</summary>
+    public long? ProfitNok { get; set; }
+    public long? PreviousRevenueNok { get; set; }
+
     public bool IsBankrupt { get; set; }
 
     /// <summary>Being wound up (avvikling), voluntarily or by force.</summary>
