@@ -135,6 +135,10 @@ The naive check ("head office outside the county") would have tagged 10 TED winn
 - **Fields:** `ad_content.employer` (`name`, `orgnr`, `homepage`), `workLocations[]` (`address`, `city`, `postalCode`, `municipal`, `county`), `occupationCategories[]` (`level1`, `level2`), `published`, `expires`, `title`. Inactive ads have no content.
 - **500 active ads from one week:** employer org number 78 %, county 78 %, postal code 72 %, street address 63 %; ~5 % in Møre og Romsdal.
 - **Contractors must be recognised by org number** (matched to Brønnøysund industry 41/42/43): the occupation group "Håndverkere" mixes carpenters with marine mechanics. The same ad can appear more than once: de-duplicate by `uuid`.
+- **The feed only names the business** (`_feed_entry`: `businessName`, `municipal`, `status`); the org number is only in each ad's entry, so every new ad costs one request. `If-Modified-Since` must be a correct HTTP date (a wrong weekday is ignored, and the feed then starts in 2023). The public token comes from `/api/publicToken` as a line of text plus the token.
+- **Collected, 3 weeks, all of Norway (2026-11-05, `Collector/NavCollector`):** 7,237 open ads checked in 50 minutes; **172 (2.4 %) from contractors**, from 127 companies (20 of them also won a contract in the last 24 months). Every one has a county; 76 have a dated application deadline (others say e.g. "Snarest"). Most per county: Vestland 28, Akershus 21, Rogaland 18, Oslo 17; Møre og Romsdal 14 (11 companies, mostly small local builders).
+- **NAV gives the branch's org number** (a sub-unit), so the ad is linked to its parent company (the same number its contracts use).
+- **Why so few:** checked by business name, most "construction-sounding" employers that weren't kept are rightly not contractors (builders' merchants, manufacturers, municipal building departments). A few related trades are registered under other codes: construction staffing (78.200, e.g. Baas Entreprenør), landscaping (81.300, anleggsgartnere), concrete products (23.630). Whether they count is for the fit filter (E5), by what the customer rents.
 
 ## Brønnøysund (already used)
 
