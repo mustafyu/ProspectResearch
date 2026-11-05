@@ -213,6 +213,22 @@
     "submit": "Search",
     "submitting": "Searching…",
     "depotFound": "Depot: {name} ({municipality})",
+    "collection": {
+      "label": "Data collected:",
+      "running": "collecting now",
+      "never": "not collected yet",
+      "failed": "last attempt failed",
+      "unknown": "No collection recorded yet.",
+      "steps": {
+        "doffin": "Doffin",
+        "ted": "TED",
+        "municipalityPoints": "Kartverket",
+        "organisations": "Company facts",
+        "nav": "NAV",
+        "newCompanies": "New companies",
+        "leaders": "General managers"
+      }
+    },
     "resultCount": "{count} leads",
     "empty": "No leads right now with this setup. Try a larger distance or more kinds of equipment.",
     "columns": {

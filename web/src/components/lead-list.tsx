@@ -1,3 +1,4 @@
+import { CollectionStatus } from "@/components/collection-status";
 import { Badge } from "@/components/ui/badge";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import type { LeadTexts } from "@/i18n/dictionaries";
@@ -29,6 +30,7 @@ export function LeadList({ result, lang, text }: Props) {
             {fill(text.depotFound, { name: depot.name, municipality: depot.municipality })}
           </p>
         ))}
+        <CollectionStatus runs={result.collection} lang={lang} text={text.collection} />
       </div>
 
       {result.leads.length === 0 ? (

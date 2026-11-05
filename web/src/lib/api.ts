@@ -183,11 +183,16 @@ export type Lead = {
   events: LeadEvent[];
 };
 
+// When one collection step last ran. "succeededAt" (UTC) is when that step's data is from; null = not yet.
+export type CollectorStep = "doffin" | "ted" | "municipalityPoints" | "organisations" | "nav" | "newCompanies" | "leaders";
+export type CollectorRun = { step: CollectorStep; succeededAt: string | null; isRunning: boolean; lastRunFailed: boolean };
+
 export type LeadSearchResponse = {
   today: string;
   depots: { name: string; municipality: string }[];
   leads: Lead[];
   hidden: { reason: HiddenReason; events: number; companies: number }[];
+  collection: CollectorRun[]; // in the order the steps run
 };
 
 // Runs the search. Errors come as ApiError with codes (e.g. "depotNotFound") the page translates.

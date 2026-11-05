@@ -213,6 +213,22 @@
     "submit": "Søk",
     "submitting": "Søker…",
     "depotFound": "Depot: {name} ({municipality})",
+    "collection": {
+      "label": "Data hentet:",
+      "running": "henter nå",
+      "never": "ikke hentet ennå",
+      "failed": "siste forsøk feilet",
+      "unknown": "Ingen innsamling registrert ennå.",
+      "steps": {
+        "doffin": "Doffin",
+        "ted": "TED",
+        "municipalityPoints": "Kartverket",
+        "organisations": "Firmaopplysninger",
+        "nav": "NAV",
+        "newCompanies": "Nye firma",
+        "leaders": "Daglig leder"
+      }
+    },
     "resultCount": "{count} leads",
     "empty": "Ingen leads akkurat nå med dette oppsettet. Prøv en større avstand eller flere typer utstyr.",
     "columns": {
