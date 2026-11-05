@@ -32,33 +32,37 @@ builder.Services.AddSingleton(new CompanyRepository(databasePath));
 // User accounts and logging in with a secure cookie (see Auth/AuthSetup.cs).
 builder.AddCookieLogin(databasePath);
 
-// The event collector: fetches TED, Doffin, NAV and new companies in the background every few hours into the TriggerEvents
-// table ("Collector" in appsettings.json; see Collector/CollectorWorker.cs). Each source is registered as an
-// IEventCollector; the worker gets all of them and runs them in this order.
+// The event collector: fetches Doffin, TED, NAV and new companies in the background every few hours into the
+// TriggerEvents table ("Collector" in appsettings.json; see Collector/CollectorWorker.cs for the order).
 var eventStore = new EventStore(databasePath);
-builder.Services.AddSingleton<IEventCollector>(new TedCollector(new TedClient(), eventStore));
+var tenderSources = new List<IEventCollector>();
 
 // Doffin needs a key. Configuration also reads environment variables, so this finds DOFFIN_API_KEY.
 // Without it, Doffin is skipped (with a warning below) and TED still runs.
 var doffinKey = builder.Configuration["DOFFIN_API_KEY"];
 if (!string.IsNullOrWhiteSpace(doffinKey))
 {
-    builder.Services.AddSingleton<IEventCollector>(new DoffinCollector(new DoffinClient(doffinKey), eventStore));
+    tenderSources.Add(new DoffinCollector(new DoffinClient(doffinKey), eventStore));
 }
+tenderSources.Add(new TedCollector(new TedClient(), eventStore));
 
 // NAV's job ads: only contractors' ads are kept (each employer is looked up in Brønnøysund). Our own NAV
 // token comes from NAV_API_TOKEN; without it, NAV's public test token is used (a warning below).
 var organisationStore = new OrganisationStore(databasePath);
 var navToken = builder.Configuration["NAV_API_TOKEN"];
-builder.Services.AddSingleton<IEventCollector>(new NavCollector(
-    new NavClient(navToken), new BrregOrganisationClient(), eventStore, organisationStore, new SeenJobAdStore(databasePath)));
+var navCollector = new NavCollector(
+    new NavClient(navToken), new BrregOrganisationClient(), eventStore, organisationStore, new SeenJobAdStore(databasePath));
 
 // Newly registered contractor companies (Brønnøysund), as "Ny bedrift" events.
 var brregChanges = new BrregChangesClient();
-builder.Services.AddSingleton<IEventCollector>(new NewCompanyCollector(brregChanges, eventStore));
+var newCompanyCollector = new NewCompanyCollector(brregChanges, eventStore);
+builder.Services.AddSingleton(new CollectorSources(tenderSources, [navCollector, newCompanyCollector]));
 
-// After the sources, the worker looks up new winners and buyers in Brønnøysund (see Organisations/), and
-// then checks the followed contractors for a new daglig leder.
+// When each step last ran: the worker saves it, and the search shows it (see Collector/CollectorRun).
+builder.Services.AddSingleton(new CollectorRunStore(databasePath));
+
+// Between and after the sources, the worker fetches Kartverket's municipality points, looks up new winners and
+// buyers in Brønnøysund (see Organisations/), and checks the followed contractors for a new daglig leder.
 builder.Services.AddSingleton(new OrganisationUpdater(new BrregOrganisationClient(), organisationStore, eventStore));
 var kartverket = new KartverketClient();
 var municipalityPoints = new MunicipalityPointStore(databasePath);
