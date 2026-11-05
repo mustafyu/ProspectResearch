@@ -58,6 +58,9 @@ public class ProspectDbContext : IdentityUserContext<AppUser>
     // The "FeedCursors" table: where each change feed was read up to (see Collector/).
     public DbSet<FeedCursor> FeedCursors => Set<FeedCursor>();
 
+    // The "CollectorRuns" table: when each collection step last started and ended (see Collector/).
+    public DbSet<CollectorRun> CollectorRuns => Set<CollectorRun>();
+
     // The "MunicipalityPoints" table: a point inside each municipality, for distances (see Geo/).
     public DbSet<MunicipalityPoint> MunicipalityPoints => Set<MunicipalityPoint>();
 
@@ -165,6 +168,21 @@ public class ProspectDbContext : IdentityUserContext<AppUser>
             c.HasKey(x => x.Name);
             c.Property(x => x.Position)
                 .HasConversion(time => time, time => DateTime.SpecifyKind(time, DateTimeKind.Utc));
+        });
+
+        modelBuilder.Entity<CollectorRun>(r =>
+        {
+            r.HasKey(x => x.Step);
+            // IsRunning and LastRunFailed are worked out from the times, not stored.
+            r.Ignore(x => x.IsRunning);
+            r.Ignore(x => x.LastRunFailed);
+            // Mark the times as UTC again when they're read (SQLite forgets it).
+            r.Property(x => x.StartedAt)
+                .HasConversion(time => time, time => DateTime.SpecifyKind(time, DateTimeKind.Utc));
+            r.Property(x => x.FinishedAt)
+                .HasConversion(time => time, time => time == null ? null : DateTime.SpecifyKind(time.Value, DateTimeKind.Utc));
+            r.Property(x => x.SucceededAt)
+                .HasConversion(time => time, time => time == null ? null : DateTime.SpecifyKind(time.Value, DateTimeKind.Utc));
         });
     }
 }

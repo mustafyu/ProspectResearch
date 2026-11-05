@@ -189,6 +189,25 @@ namespace ProspectResearch.Core.Data.Migrations
                     b.ToTable("InviteCodes");
                 });
 
+            modelBuilder.Entity("ProspectResearch.Core.Collector.CollectorRun", b =>
+                {
+                    b.Property<string>("Step")
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime?>("FinishedAt")
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime>("StartedAt")
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime?>("SucceededAt")
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Step");
+
+                    b.ToTable("CollectorRuns");
+                });
+
             modelBuilder.Entity("ProspectResearch.Core.Collector.FeedCursor", b =>
                 {
                     b.Property<string>("Name")
