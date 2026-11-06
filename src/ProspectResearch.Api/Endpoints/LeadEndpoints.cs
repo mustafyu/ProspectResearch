@@ -87,6 +87,7 @@ public static class LeadEndpoints
             found.Select(f => new DepotDto(f.Text, NewInAreaRule.Town(f.MunicipalityName))).ToList(),
             result.Leads.Select(ToDto).ToList(),
             result.Hidden.OrderBy(h => h.Key).Select(h => new HiddenDto(Code(h.Key), h.Value.Events, h.Value.Companies)).ToList(),
+            result.HiddenLeads.Select(ToDto).ToList(),
             collection.Select(r => new CollectorRunDto(r.Step, r.SucceededAt, r.IsRunning, r.LastRunFailed)).ToList()));
     }
 
@@ -102,6 +103,7 @@ public static class LeadEndpoints
             Code(e.Type), e.Title, e.PublishedOn, e.Deadline, e.ValueNok, e.BuyerName,
             Counties.NameOf(e.CountyNumber), e.PlaceName, Code(e.PlaceBasis),
             e.DistanceKm is { } km ? Math.Round(km, 1) : null, e.NearestDepot?.Name, e.NewInAreaReason,
+            e.Work is { } work ? new WorkDto(Code(work.Kind), Code(work.Basis), work.BasisValue, work.IsFrameworkAgreement) : null,
             e.Sources.Select(s => new SourceDto(s.Source, s.Url)).ToList());
     }
 

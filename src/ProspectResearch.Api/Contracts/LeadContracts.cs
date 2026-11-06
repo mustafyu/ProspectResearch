@@ -13,11 +13,13 @@ namespace ProspectResearch.Api.Contracts;
 public record LeadSearchRequest(List<string>? Rents, List<string>? Depots, int? RadiusKm, bool IncludeBigContractors = false);
 
 /// <summary>
-/// The answer: the depots as Kartverket found them, the leads in order, what the filter hid, and when each
-/// collection step last ran (so the page can say how fresh the data is).
+/// The answer: the depots as Kartverket found them, the leads in order, what the filter hid (counted, and the
+/// leads hidden for their kind of work, for "Vis skjulte"), and when each collection step last ran (so the
+/// page can say how fresh the data is).
 /// </summary>
 public record LeadSearchResponse(
-    DateOnly Today, List<DepotDto> Depots, List<LeadDto> Leads, List<HiddenDto> Hidden, List<CollectorRunDto> Collection);
+    DateOnly Today, List<DepotDto> Depots, List<LeadDto> Leads, List<HiddenDto> Hidden, List<LeadDto> HiddenLeads,
+    List<CollectorRunDto> Collection);
 
 /// <summary>
 /// When one collection step last ran (Core's CollectorRun). Step is a code the website translates ("doffin",
@@ -41,6 +43,7 @@ public record RiskDto(string Level, string? Reason);
 /// One thing that happened. Type = "openTender", "contractWon", "approvedProject", "jobAd", "newLeader" or
 /// "newCompany". Place = the work's municipality if known (PlaceBasis = "source", "buyer" or "company" says
 /// where that comes from; "none" = only the county), DistanceKm = straight line from the nearest depot.
+/// Work = the kind of work for tenders and contracts (null for job ads, new companies and new leaders).
 /// </summary>
 public record LeadEventDto(
     string Type,
@@ -55,13 +58,21 @@ public record LeadEventDto(
     double? DistanceKm,
     string? Depot,
     string? NewInArea,
+    WorkDto? Work,
     List<SourceDto> Sources);
+
+/// <summary>
+/// The kind of work of a tender or contract (Core's TenderRules): Kind = "unclear", "building", "renovation",
+/// "civilWorks", "demolition", "electricalLighting", "telecom" or "services"; Basis = "title", "cpv" or "none",
+/// and BasisValue the word or CPV code that decided it; IsFrameworkAgreement for the "Rammeavtale" tag.
+/// </summary>
+public record WorkDto(string Kind, string Basis, string? BasisValue, bool IsFrameworkAgreement);
 
 /// <summary>Where a fact comes from, with a link to check it.</summary>
 public record SourceDto(string Source, string Url);
 
 /// <summary>
-/// What the fit filter hid: Reason = "outsideArea", "placeUnknown", "bankrupt", "bigContractor" or
-/// "workNotRented"; how many events and how many companies.
+/// What the fit filter hid: Reason = "outsideArea", "placeUnknown", "bankrupt", "bigContractor",
+/// "workNotRented" or "workKindNotRented"; how many events and how many companies.
 /// </summary>
 public record HiddenDto(string Reason, int Events, int Companies);
