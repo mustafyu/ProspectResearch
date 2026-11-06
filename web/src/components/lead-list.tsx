@@ -1,10 +1,14 @@
+"use client";
+
+import { useState } from "react";
 import { CollectionStatus } from "@/components/collection-status";
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import type { LeadTexts } from "@/i18n/dictionaries";
 import { fill } from "@/i18n/fill";
 import { intlLocales, type Locale } from "@/i18n/locales";
-import type { Lead, LeadEvent, LeadSearchResponse, RiskLevel } from "@/lib/api";
+import type { Lead, LeadEvent, LeadSearchResponse, RiskLevel, Work } from "@/lib/api";
 import { formatName, formatNok } from "@/lib/format";
 import { cn } from "@/lib/utils";
 
@@ -13,10 +17,13 @@ type Props = { result: LeadSearchResponse; lang: Locale; text: LeadTexts };
 /**
  * The results of the new search ("Søkeresultat v2", PRODUCT_DIRECTION.md): one straight list in the order the
  * API sends (by timing), with four columns: Firma / prosjekt · Hva skjedde · Hvor · Status. Every fact shows
- * its source; the status is a fact with a date, never an instruction. Under the list: what the filter hid.
+ * its source; the status is a fact with a date, never an instruction. Under the list: what the filter hid,
+ * and "Vis skjulte" to check the tenders and contracts hidden for their kind of work (each with why).
  * The side panel with all details comes later (U3).
  */
 export function LeadList({ result, lang, text }: Props) {
+  const [showHidden, setShowHidden] = useState(false);
+
   // "14. nov." (Norwegian) or "14 Nov" (English). The API sends days as "2026-11-14".
   const day = (iso: string) =>
     new Intl.DateTimeFormat(intlLocales[lang], { day: "numeric", month: "short" }).format(new Date(`${iso}T12:00:00`));
@@ -36,22 +43,7 @@ export function LeadList({ result, lang, text }: Props) {
       {result.leads.length === 0 ? (
         <p className="text-muted-foreground">{text.empty}</p>
       ) : (
-        <Table>
-          <TableHeader>
-            <TableRow>
-              <TableHead>{text.columns.name}</TableHead>
-              <TableHead>{text.columns.what}</TableHead>
-              <TableHead>{text.columns.where}</TableHead>
-              <TableHead>{text.columns.status}</TableHead>
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {result.leads.map((lead) => (
-              <LeadRow key={`${lead.category}-${lead.orgNumber ?? lead.name}-${lead.events[0].sources[0]?.url}`}
-                lead={lead} day={day} lang={lang} text={text} />
-            ))}
-          </TableBody>
-        </Table>
+        <LeadTable leads={result.leads} day={day} lang={lang} text={text} />
       )}
 
       {result.hidden.length > 0 && (
@@ -62,16 +54,52 @@ export function LeadList({ result, lang, text }: Props) {
               <li key={h.reason}>{fill(text.hidden[h.reason], { events: h.events, companies: h.companies })}</li>
             ))}
           </ul>
+          {result.hiddenLeads.length > 0 && (
+            <Button variant="link" size="sm" className="w-fit px-0" onClick={() => setShowHidden(!showHidden)}>
+              {showHidden ? text.work.hideHidden : fill(text.work.showHidden, { count: result.hiddenLeads.length })}
+            </Button>
+          )}
+        </div>
+      )}
+
+      {showHidden && result.hiddenLeads.length > 0 && (
+        <div className="grid gap-2">
+          <h3 className="font-medium">{text.work.hiddenListTitle}</h3>
+          <LeadTable leads={result.hiddenLeads} day={day} lang={lang} text={text} showWhyHidden />
         </div>
       )}
     </section>
   );
 }
 
-type RowProps = { lead: Lead; day: (iso: string) => string; lang: Locale; text: LeadTexts };
+type TableProps = { leads: Lead[]; day: (iso: string) => string; lang: Locale; text: LeadTexts; showWhyHidden?: boolean };
+
+// The four-column table, for the leads and for the hidden ones.
+function LeadTable({ leads, day, lang, text, showWhyHidden = false }: TableProps) {
+  return (
+    <Table>
+      <TableHeader>
+        <TableRow>
+          <TableHead>{text.columns.name}</TableHead>
+          <TableHead>{text.columns.what}</TableHead>
+          <TableHead>{text.columns.where}</TableHead>
+          <TableHead>{text.columns.status}</TableHead>
+        </TableRow>
+      </TableHeader>
+      <TableBody>
+        {leads.map((lead) => (
+          <LeadRow key={`${lead.category}-${lead.orgNumber ?? lead.name}-${lead.events[0].sources[0]?.url}`}
+            lead={lead} day={day} lang={lang} text={text} showWhyHidden={showWhyHidden} />
+        ))}
+      </TableBody>
+    </Table>
+  );
+}
+
+type RowProps = { lead: Lead; day: (iso: string) => string; lang: Locale; text: LeadTexts; showWhyHidden: boolean };
 
 // One lead. A project (open tender) is named by its title; a contractor by its name, with its main event's title under it.
-function LeadRow({ lead, day, lang, text }: RowProps) {
+function LeadRow({ lead, day, lang, text, showWhyHidden }: RowProps) {
   const main = lead.events[0];
   const isProject = lead.category === "openTender";
   const others = lead.events.slice(1);
@@ -87,10 +115,12 @@ function LeadRow({ lead, day, lang, text }: RowProps) {
   return (
     <TableRow className="align-top">
       <TableCell className="max-w-md whitespace-normal">
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           {!isProject && <RiskDot level={lead.risk.level} reason={lead.risk.reason} text={text} />}
           <span className="font-medium">{isProject ? lead.name : formatName(lead.name)}</span>
+          {main.work?.isFrameworkAgreement && <Badge variant="secondary">{text.work.framework}</Badge>}
         </div>
+        {showWhyHidden && main.work && <div className="text-xs text-muted-foreground">{whyHidden(main.work, text)}</div>}
         {!isProject && main.title && <div className="text-sm">{main.title}</div>}
         {details.length > 0 && <div className="text-xs text-muted-foreground">{details.join(" · ")}</div>}
         <Sources event={main} />
@@ -137,6 +167,16 @@ function Place({ event, text }: { event: LeadEvent; text: LeadTexts }) {
       {event.county && <div className="text-xs text-muted-foreground">{text.place.unknownDistance}</div>}
     </>
   );
+}
+
+// Why a tender or contract was hidden: "Skjult: bredbånd og tele (ut fra tittelen: «bredbånd»)".
+function whyHidden(work: Work, text: LeadTexts): string {
+  const t = text.work;
+  const basis =
+    work.basis === "title" ? fill(t.basisTitle, { value: work.basisValue ?? "" })
+    : work.basis === "cpv" ? fill(t.basisCpv, { value: work.basisValue ?? "" })
+    : "";
+  return fill(t.hiddenBecause, { kind: t.kinds[work.kind], basis }).trim();
 }
 
 // The "Status" column: a fact with a date.

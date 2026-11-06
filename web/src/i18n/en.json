@@ -279,7 +279,27 @@
       "placeUnknown": "{events} events where the place isn't known",
       "bankrupt": "{events} events from {companies} companies that are bankrupt or being wound up",
       "bigContractor": "{events} events from {companies} big contractors",
-      "workNotRented": "{events} events from {companies} companies whose work doesn't use what you rent"
+      "workNotRented": "{events} events from {companies} companies whose work doesn't use what you rent",
+      "workKindNotRented": "{events} tenders and contracts whose work doesn't use what you rent"
+    },
+    "work": {
+      "framework": "Framework agreement",
+      "showHidden": "Show hidden ({count})",
+      "hideHidden": "Hide",
+      "hiddenListTitle": "Hidden for the kind of work",
+      "hiddenBecause": "Hidden: {kind} {basis}",
+      "basisTitle": "(from the title: “{value}”)",
+      "basisCpv": "(from CPV code {value})",
+      "kinds": {
+        "unclear": "unclear work",
+        "building": "building",
+        "renovation": "renovation and interior work",
+        "civilWorks": "civil works (roads, pipes, groundworks)",
+        "demolition": "demolition",
+        "electricalLighting": "electrical and lighting",
+        "telecom": "broadband and telecom",
+        "services": "operation and services"
+      }
     },
     "errors": {
       "noRentals": "Choose at least one kind of equipment.",

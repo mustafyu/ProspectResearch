@@ -155,7 +155,11 @@ export type LeadSearchRequest = {
 export type LeadEventType = "openTender" | "contractWon" | "approvedProject" | "jobAd" | "newLeader" | "newCompany";
 export type PlaceBasis = "none" | "source" | "buyer" | "company";
 export type RiskLevel = "unknown" | "green" | "yellow" | "red";
-export type HiddenReason = "outsideArea" | "placeUnknown" | "bankrupt" | "bigContractor" | "workNotRented";
+export type HiddenReason = "outsideArea" | "placeUnknown" | "bankrupt" | "bigContractor" | "workNotRented" | "workKindNotRented";
+
+// The kind of work of a tender or contract (Core's TenderRules), what decided it, and the "Rammeavtale" tag.
+export type WorkKind = "unclear" | "building" | "renovation" | "civilWorks" | "demolition" | "electricalLighting" | "telecom" | "services";
+export type Work = { kind: WorkKind; basis: "none" | "title" | "cpv"; basisValue: string | null; isFrameworkAgreement: boolean };
 
 // Dates come as "2026-11-14" (a day, no time).
 export type LeadEvent = {
@@ -171,6 +175,7 @@ export type LeadEvent = {
   distanceKm: number | null;
   depot: string | null;
   newInArea: string | null;
+  work: Work | null; // null for job ads, new companies and new leaders
   sources: { source: string; url: string }[];
 };
 
@@ -192,6 +197,7 @@ export type LeadSearchResponse = {
   depots: { name: string; municipality: string }[];
   leads: Lead[];
   hidden: { reason: HiddenReason; events: number; companies: number }[];
+  hiddenLeads: Lead[]; // hidden for their kind of work ("Vis skjulte"), same order as leads
   collection: CollectorRun[]; // in the order the steps run
 };
 

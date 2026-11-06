@@ -279,7 +279,27 @@
       "placeUnknown": "{events} hendelser der stedet ikke er kjent",
       "bankrupt": "{events} hendelser fra {companies} firma som er konkurs eller under avvikling",
       "bigContractor": "{events} hendelser fra {companies} store entreprenører",
-      "workNotRented": "{events} hendelser fra {companies} firma med arbeid som ikke bruker det du leier ut"
+      "workNotRented": "{events} hendelser fra {companies} firma med arbeid som ikke bruker det du leier ut",
+      "workKindNotRented": "{events} anbud og kontrakter der arbeidet ikke bruker det du leier ut"
+    },
+    "work": {
+      "framework": "Rammeavtale",
+      "showHidden": "Vis skjulte ({count})",
+      "hideHidden": "Skjul",
+      "hiddenListTitle": "Skjult for type arbeid",
+      "hiddenBecause": "Skjult: {kind} {basis}",
+      "basisTitle": "(ut fra tittelen: «{value}»)",
+      "basisCpv": "(ut fra CPV-kode {value})",
+      "kinds": {
+        "unclear": "uklart arbeid",
+        "building": "bygg",
+        "renovation": "rehabilitering og innvendig arbeid",
+        "civilWorks": "anlegg (vei, rør, grunnarbeid)",
+        "demolition": "riving",
+        "electricalLighting": "elektro og belysning",
+        "telecom": "bredbånd og tele",
+        "services": "drift og tjenester"
+      }
     },
     "errors": {
       "noRentals": "Velg minst én type utstyr.",
