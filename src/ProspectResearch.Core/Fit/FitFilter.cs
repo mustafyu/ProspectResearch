@@ -1,4 +1,5 @@
 using ProspectResearch.Core.Overview;
+using ProspectResearch.Core.Relevance;
 
 namespace ProspectResearch.Core.Fit;
 
@@ -22,6 +23,12 @@ public enum FitReason
 
     /// <summary>The contractor's kind of work doesn't use anything the customer rents (or it isn't a contractor).</summary>
     WorkNotRented,
+
+    /// <summary>
+    /// A tender's or contract's kind of work (TenderRules, e.g. broadband or snow clearing) doesn't use anything
+    /// the customer rents. These can be shown on request ("Vis skjulte"), with the reason.
+    /// </summary>
+    WorkKindNotRented,
 }
 
 /// <summary>The fit filter's answer for one event: yes/no, why not, and how far it is from the nearest depot.</summary>
@@ -42,10 +49,10 @@ public record FitResult(FitReason Reason, string? Detail = null, double? Distanc
 ///    "no", counted);
 /// 2. the contractor must not be bankrupt or being wound up;
 /// 3. the contractor must not be big, unless the customer wants to see those;
-/// 4. the contractor's kind of work must use something the customer rents (WorkTypes).
-/// Events without a contractor (an open tender, an award without a named winner) are only checked for the
-/// place: every tender we collect is construction work. A contractor Brønnøysund hasn't been asked about yet
-/// passes 2–4 (it's looked up within a few hours). Step 2 of the pipeline (a recent event) and the order by
+/// 4. the work must use something the customer rents (WorkTypes): for tenders and contracts the kind of work
+///    (Relevance/TenderRules, E7b), checked right after the place; for the rest, and for contracts whose kind is
+///    unclear, the contractor's industry.
+/// A contractor Brønnøysund hasn't been asked about yet passes 2–4 (it's looked up within a few hours). Step 2 of the pipeline (a recent event) and the order by
 /// timing belong to the search (E6).
 /// </summary>
 public static class FitFilter
@@ -65,6 +72,13 @@ public static class FitFilter
             return Result(FitReason.OutsideArea);
         }
 
+        // Tenders and contracts: the kind of work. (Null for job ads, new companies and new leaders.)
+        var work = TenderRules.Classify(row.Event);
+        if (work != null && !WorkTypes.UsesAny(work.Kind, profile.Rents))
+        {
+            return Result(FitReason.WorkKindNotRented);
+        }
+
         var contractor = row.Contractor;
         if (row.Event.ContractorOrgNumber == null || contractor is not { Found: true })
         {
@@ -81,6 +95,11 @@ public static class FitFilter
             return Result(FitReason.BigContractor, whyBig);
         }
 
+        // A known kind of work already said yes; otherwise the contractor's industry decides.
+        if (work is { Kind: not WorkKind.Unclear })
+        {
+            return Result(FitReason.Fits);
+        }
         return WorkTypes.UsesAny(contractor.IndustryCode, profile.Rents)
             ? Result(FitReason.Fits)
             : Result(FitReason.WorkNotRented);

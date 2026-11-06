@@ -1,7 +1,13 @@
+using ProspectResearch.Core.Relevance;
+
 namespace ProspectResearch.Core.Fit;
 
 /// <summary>
-/// Which contractors need what a rental firm rents: for each RentalCategory, the industry codes (SN2025,
+/// Which work needs what a rental firm rents, in two tables:
+/// - for tenders and contracts, the kind of work (Relevance/WorkKind, from TenderRules; E7b);
+/// - for the companies in job ads, new companies and new leaders (and contracts whose kind is unclear), the
+///   contractor's industry code.
+/// Industry codes: for each RentalCategory, the industry codes (SN2025,
 /// as Brønnøysund gives them, e.g. "43.340") of the contractors that use it. A code matches when it starts
 /// with one of the prefixes ("43.3" matches "43.320", "43.330" and "43.340").
 /// These are FIRST GUESSES (2026-11-05), like the old signal points were: check them with a rental firm
@@ -34,6 +40,32 @@ public static class WorkTypes
         // Outdoor sites in the dark season: roads, rail, groundworks.
         [RentalCategory.LightingTowers] = ["42", "43.1", "43.5"],
     };
+
+    // The kinds of work that use each category (E7b). FIRST GUESSES (2026-11-06), to check against real lists.
+    // WorkKind.Services (operation, cleaning, snow clearing) uses none; WorkKind.Unclear always passes.
+    private static readonly Dictionary<RentalCategory, WorkKind[]> Kinds = new()
+    {
+        // Any physical site with a crew.
+        [RentalCategory.Toilets] = [WorkKind.Building, WorkKind.Renovation, WorkKind.CivilWorks, WorkKind.Demolition, WorkKind.ElectricalLighting, WorkKind.Telecom],
+        [RentalCategory.SiteHuts] = [WorkKind.Building, WorkKind.Renovation, WorkKind.CivilWorks, WorkKind.Demolition, WorkKind.ElectricalLighting, WorkKind.Telecom],
+        // Working at height: buildings, interiors, street lights.
+        [RentalCategory.Lifts] = [WorkKind.Building, WorkKind.Renovation, WorkKind.ElectricalLighting],
+        // Facades, roofs, taking buildings down.
+        [RentalCategory.Scaffolding] = [WorkKind.Building, WorkKind.Renovation, WorkKind.Demolition],
+        // Drying buildings.
+        [RentalCategory.Dehumidifiers] = [WorkKind.Building, WorkKind.Renovation],
+        // Outdoor sites in the dark season.
+        [RentalCategory.LightingTowers] = [WorkKind.CivilWorks],
+    };
+
+    /// <summary>
+    /// Whether this kind of work uses at least one of the categories the customer rents. Always true for
+    /// WorkKind.Unclear: what the rules can't tell is shown (the AI check, E7c, can decide later).
+    /// </summary>
+    public static bool UsesAny(WorkKind kind, IEnumerable<RentalCategory> rents)
+    {
+        return kind == WorkKind.Unclear || rents.Any(category => Kinds[category].Contains(kind));
+    }
 
     /// <summary>The industry code prefixes of the contractors that use one category.</summary>
     public static IReadOnlyList<string> PrefixesFor(RentalCategory category)

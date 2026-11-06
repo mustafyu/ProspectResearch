@@ -5,6 +5,7 @@ using ProspectResearch.Core.Leads;
 using ProspectResearch.Core.Models;
 using ProspectResearch.Core.Organisations;
 using ProspectResearch.Core.Overview;
+using ProspectResearch.Core.Relevance;
 
 namespace ProspectResearch.Tests.Leads;
 
@@ -127,6 +128,22 @@ public class LeadSearchTests : IAsyncLifetime
 
         Assert.Contains("AKKURAT BYGG AS", names);
         Assert.DoesNotContain("FOR SENT BYGG AS", names);
+    }
+
+    [Fact]
+    public async Task TendersHiddenForTheirKindOfWork_AreCounted_AndListedSeparately()
+    {
+        var broadband = Event("t-fiber", EventType.OpenTender, "Utbygging av bredbånd", deadline: new DateOnly(2026, 11, 25));
+        broadband.CpvCodes = "45231600,45000000";
+        await _events.SaveAsync([broadband]);
+
+        var result = await Search();
+
+        Assert.DoesNotContain("Utbygging av bredbånd", result.Leads.Select(l => l.Name));
+        Assert.Equal((1, 0), result.Hidden[FitReason.WorkKindNotRented]);
+        var hidden = Assert.Single(result.HiddenLeads);
+        Assert.Equal("Utbygging av bredbånd", hidden.Name);
+        Assert.Equal(WorkKind.Telecom, hidden.Main.Work!.Kind);
     }
 
     [Fact]

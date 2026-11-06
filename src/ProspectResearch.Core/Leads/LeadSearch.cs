@@ -12,6 +12,13 @@ public record LeadSearchResult
 
     /// <summary>Recent events the fit filter hid, by reason: how many events, and how many companies.</summary>
     public required IReadOnlyDictionary<FitReason, (int Events, int Companies)> Hidden { get; init; }
+
+    /// <summary>
+    /// The leads hidden because their kind of work doesn't use what the customer rents (FitReason.WorkKindNotRented),
+    /// in the same order as Leads, so the user can check them ("Vis skjulte"). Other hidden events (outside the
+    /// area, bankrupt, ...) are only counted.
+    /// </summary>
+    public IReadOnlyList<Lead> HiddenLeads { get; init; } = [];
 }
 
 /// <summary>
@@ -71,13 +78,25 @@ public class LeadSearch
 
         // Each event with its distance from the fit filter. (A record row is its own key: two rows are only
         // equal if they hold the very same saved event.)
-        var fits = checkedRows.Where(c => c.Fit.Fits).ToDictionary(c => c.Row, c => c.Fit);
+        var fits = checkedRows.ToDictionary(c => c.Row, c => c.Fit);
         LeadEvent ToLeadEvent(EventRow row) => LeadEvent.From(row, fits[row]);
 
-        // 3.–4. Merge TED/Doffin duplicates, then make leads: projects and contractors.
+        var hiddenForWork = checkedRows.Where(c => c.Fit.Reason == FitReason.WorkKindNotRented).Select(c => c.Row).ToList();
+        return new LeadSearchResult
+        {
+            Leads = BuildLeads(fitting, ToLeadEvent),
+            Hidden = hidden,
+            HiddenLeads = BuildLeads(hiddenForWork, ToLeadEvent),
+        };
+    }
+
+    // Steps 3–5 for a set of rows: merge TED/Doffin duplicates, make the leads (projects and contractors), and
+    // put them in timing order.
+    private static List<Lead> BuildLeads(List<EventRow> rows, Func<EventRow, LeadEvent> toLeadEvent)
+    {
         var leads = new List<Lead>();
-        var tenders = fitting.Where(r => r.Event.Type == EventType.OpenTender);
-        foreach (var tender in EventMerger.Merge(tenders, ToLeadEvent))
+        var tenders = rows.Where(r => r.Event.Type == EventType.OpenTender);
+        foreach (var tender in EventMerger.Merge(tenders, toLeadEvent))
         {
             leads.Add(new Lead
             {
@@ -89,10 +108,10 @@ public class LeadSearch
         }
 
         // Contractor events need a contractor (an award without a named winner isn't a lead).
-        var contractorRows = fitting.Where(r => r.Event.Type != EventType.OpenTender && r.Event.ContractorKey != "");
+        var contractorRows = rows.Where(r => r.Event.Type != EventType.OpenTender && r.Event.ContractorKey != "");
         foreach (var contractor in contractorRows.GroupBy(r => r.Event.ContractorKey))
         {
-            var events = EventMerger.Merge(contractor, ToLeadEvent)
+            var events = EventMerger.Merge(contractor, toLeadEvent)
                 .OrderBy(e => CategoryOf(e.Type))
                 .ThenByDescending(e => e.PublishedOn)
                 .ToList();
@@ -112,13 +131,11 @@ public class LeadSearch
         }
 
         // 5. Timing order.
-        var ordered = leads
+        return leads
             .OrderBy(l => l.Category)
             .ThenBy(l => l.Category == LeadCategory.OpenTender ? (l.Main.Deadline ?? DateOnly.MaxValue).DayNumber : -l.Main.PublishedOn.DayNumber)
             .ThenBy(l => l.Name)
             .ToList();
-
-        return new LeadSearchResult { Leads = ordered, Hidden = hidden };
     }
 
     /// <summary>Which timing group an event type belongs to.</summary>

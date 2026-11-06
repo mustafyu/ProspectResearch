@@ -1,6 +1,7 @@
 using ProspectResearch.Core.Events;
 using ProspectResearch.Core.Fit;
 using ProspectResearch.Core.Overview;
+using ProspectResearch.Core.Relevance;
 
 namespace ProspectResearch.Core.Leads;
 
@@ -36,6 +37,12 @@ public record LeadEvent
     /// <summary>The "Ny i området" fact line for a contract won, or null.</summary>
     public string? NewInAreaReason { get; init; }
 
+    /// <summary>
+    /// Tenders and contracts: the kind of work, why, and whether it's a framework agreement (TenderRules).
+    /// Null for job ads, new companies and new leaders.
+    /// </summary>
+    public TenderClass? Work { get; init; }
+
     /// <summary>Every source that has it, main one first (e.g. Doffin, then TED).</summary>
     public required IReadOnlyList<EventSource> Sources { get; init; }
 
@@ -54,6 +61,7 @@ public record LeadEvent
             CountyNumber = row.CountyNumber,
             CountyFromBuyer = row.CountyFromBuyer,
             NewInAreaReason = row.NewInAreaReason,
+            Work = TenderRules.Classify(e),
             PlaceName = row.WorkPlaceName,
             PlaceBasis = row.WorkPlaceBasis,
             DistanceKm = fit?.DistanceKm,

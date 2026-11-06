@@ -1,6 +1,7 @@
 using ProspectResearch.Core.Events;
 using ProspectResearch.Core.Models;
 using ProspectResearch.Core.Overview;
+using ProspectResearch.Core.Relevance;
 
 namespace ProspectResearch.Core.Leads;
 
@@ -81,7 +82,21 @@ public static class EventMerger
             PlaceBasis = main.PlaceName == null ? other.PlaceBasis : main.PlaceBasis,
             DistanceKm = main.DistanceKm ?? other.DistanceKm,
             NearestDepot = main.NearestDepot ?? other.NearestDepot,
+            Work = MergeWork(main.Work, other.Work),
             Sources = [.. main.Sources, .. other.Sources],
         }, ordered);
+    }
+
+    // The main source's kind of work, unless only the other source's rules could tell; a framework agreement
+    // if either source says so.
+    private static TenderClass? MergeWork(TenderClass? main, TenderClass? other)
+    {
+        var work = main;
+        if ((main == null || main.Kind == WorkKind.Unclear) && other != null)
+        {
+            work = other;
+        }
+        var framework = main?.IsFrameworkAgreement == true || other?.IsFrameworkAgreement == true;
+        return work == null ? null : work with { IsFrameworkAgreement = framework };
     }
 }

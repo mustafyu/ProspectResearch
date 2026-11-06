@@ -115,4 +115,43 @@ public class FitFilterTests
     {
         Assert.True(FitFilter.Check(Award("15", null), Profile).Fits);
     }
+
+    // ---- Kind of work (E7b) ----
+
+    // An open tender in Molde with these CPV codes and this title (no contractor).
+    private static EventRow Tender(string cpv, string title)
+    {
+        var e = new TriggerEvent
+        {
+            Source = DataSources.Doffin, SourceId = "2026-2", Type = EventType.OpenTender, PublishedOn = new DateOnly(2026, 11, 1),
+            CountyNumber = "15", Title = title, CpvCodes = cpv,
+        };
+        return new EventRow(e, "15", false, null, null, WorkPoint: Molde, WorkPlaceName: "Molde", WorkPlaceBasis: WorkPlaceBasis.Buyer);
+    }
+
+    [Fact]
+    public void ATenderWhoseWorkDoesntUseWhatTheyRent_IsHidden_ForThatReason()
+    {
+        var broadband = Tender("45231600,45000000", "Utbygging av bredbånd i Molde");
+
+        Assert.Equal(FitReason.WorkKindNotRented, FitFilter.Check(broadband, Profile).Reason);
+        // Site huts are used on a broadband rollout.
+        Assert.True(FitFilter.Check(broadband, Profile with { Rents = new HashSet<RentalCategory> { RentalCategory.SiteHuts } }).Fits);
+    }
+
+    [Fact]
+    public void ATenderTheRulesCantTell_IsShown()
+    {
+        Assert.True(FitFilter.Check(Tender("45000000,71000000", "Nye Molde helsetun"), Profile).Fits);
+    }
+
+    [Fact]
+    public void AContractWithAKnownKindOfWork_Fits_WhateverTheWinnersIndustry()
+    {
+        var award = Award("15", Builder("43.120"), at: Molde); // a groundworks company…
+        award.Event.CpvCodes = "45210000";                     // …winning a building contract
+        award.Event.Title = "Ny barnehage";
+
+        Assert.True(FitFilter.Check(award, Profile).Fits);
+    }
 }
