@@ -157,4 +157,30 @@ public class DoffinNoticeMapperTests
         Assert.Equal(7, Fixture.Count);
         Assert.Equal(6, Fixture.Sum(n => DoffinNoticeMapper.ToEvents(n).Count));
     }
+
+    // ---- Kind of work (E7b) ----
+
+    [Fact]
+    public void Tender_KeepsItsCpvCodes_MainFirst_AndAShortDescription()
+    {
+        var tender = Assert.Single(EventsFor("2025-117569"));
+
+        Assert.Equal("45262700,45210000,71200000", tender.CpvCodes);
+        Assert.StartsWith("Notodden kommune (org.nr. 938 583 986) skal bygge om Heddal", tender.Description);
+        Assert.True(tender.Description!.Length <= 601);
+        Assert.Null(tender.IsFrameworkAgreement); // Doffin doesn't say: the rules look for "rammeavtale" instead
+    }
+
+    [Fact]
+    public void Description_LosesEmailsAndPhoneNumbers()
+    {
+        var notice = MadeUp("""
+            {"id": "2026-1", "type": "ANNOUNCEMENT_OF_COMPETITION", "heading": "Skole", "publicationDate": "2026-11-01",
+             "cpvCodes": ["45214200"], "description": "Kontakt Kari på kari@kommune.no eller 91234567."}
+            """);
+
+        var tender = Assert.Single(DoffinNoticeMapper.ToEvents(notice));
+
+        Assert.Equal("Kontakt Kari på eller .", tender.Description);
+    }
 }

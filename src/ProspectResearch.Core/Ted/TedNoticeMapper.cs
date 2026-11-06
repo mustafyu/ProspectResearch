@@ -3,6 +3,7 @@ using System.Text.Json;
 using ProspectResearch.Core.Events;
 using ProspectResearch.Core.Models;
 using ProspectResearch.Core.Regions;
+using ProspectResearch.Core.Relevance;
 
 namespace ProspectResearch.Core.Ted;
 
@@ -66,6 +67,9 @@ public static class TedNoticeMapper
             BuyerName = TedJson.First(notice.BuyerName) ?? "",
             BuyerOrgNumber = TedJson.First(notice.BuyerIdentifier), // EventStore cleans it up
             CountyNumber = County(notice),
+            CpvCodes = CpvCodes(notice),
+            Description = DescriptionText.Shorten(TedJson.First(notice.Description)),
+            IsFrameworkAgreement = IsFrameworkAgreement(notice),
         };
 
         if (isTender)
@@ -122,6 +126,20 @@ public static class TedNoticeMapper
     // 1. The place of performance names exactly one county → that one.
     // 2. It names none (only "NOR", "anyw" or an old merged county) → the buyer's county, if known.
     // 3. It names several (about 6 % of notices) → the buyer's county if it's one of them, else null.
+    // The CPV codes, main code first, without repeats ("45231300,45232400"); null if TED gave none.
+    private static string? CpvCodes(TedNotice notice)
+    {
+        var codes = TedJson.Texts(notice.MainCpv).Concat(TedJson.Texts(notice.CpvCodes)).Select(c => c.Trim()).Distinct().ToList();
+        return codes.Count > 0 ? string.Join(",", codes) : null;
+    }
+
+    // True if any lot is a framework agreement, false if TED says none is, null if TED doesn't say.
+    private static bool? IsFrameworkAgreement(TedNotice notice)
+    {
+        var lots = TedJson.Texts(notice.FrameworkLots);
+        return lots.Count == 0 ? null : lots.Any(kind => !string.Equals(kind, "none", StringComparison.OrdinalIgnoreCase));
+    }
+
     private static string? County(TedNotice notice)
     {
         var placeCounties = TedJson.Texts(notice.PlaceOfPerformance)

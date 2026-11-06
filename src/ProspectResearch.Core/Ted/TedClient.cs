@@ -33,6 +33,7 @@ public class TedClient
         "estimated-value-proc", "estimated-value-cur-proc", "result-value-notice", "result-value-cur-notice",
         "total-value", "total-value-cur",
         "winner-identifier", "winner-name",
+        "main-classification-proc", "classification-cpv", "description-proc", "framework-agreement-lot",
     ];
 
     // How long one request may take. (Retries: see Http/RetryingRequests.)

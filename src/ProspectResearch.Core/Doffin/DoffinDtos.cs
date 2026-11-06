@@ -59,6 +59,16 @@ public class DoffinNotice
     [JsonPropertyName("deadline")]
     public string? Deadline { get; set; }
 
+    // The CPV codes, main code first, then the others (Doffin adds the general parent codes too), e.g.
+    // ["45231600", "45000000", "45232300"]. E7b: the kind of work, see Relevance/TenderRules.
+    [JsonPropertyName("cpvCodes")]
+    public List<string>? CpvCodes { get; set; }
+
+    // The buyer's description of the procurement, in Norwegian. Can hold a contact person's details:
+    // DescriptionText.Shorten removes e-mail addresses and phone numbers before it's saved.
+    [JsonPropertyName("description")]
+    public string? Description { get; set; }
+
     // The parts (lots) of the procurement. For awards, each lot names its winners.
     [JsonPropertyName("lots")]
     public List<DoffinLot>? Lots { get; set; }

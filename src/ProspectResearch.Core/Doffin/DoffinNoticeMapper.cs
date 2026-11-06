@@ -2,6 +2,7 @@ using System.Globalization;
 using ProspectResearch.Core.Events;
 using ProspectResearch.Core.Models;
 using ProspectResearch.Core.Regions;
+using ProspectResearch.Core.Relevance;
 
 namespace ProspectResearch.Core.Doffin;
 
@@ -60,6 +61,8 @@ public static class DoffinNoticeMapper
             BuyerName = buyer?.Name?.Trim() ?? "",
             BuyerOrgNumber = buyer?.OrganizationId, // EventStore cleans it up
             CountyNumber = County(notice.PlaceCodes),
+            CpvCodes = notice.CpvCodes is { Count: > 0 } codes ? string.Join(",", codes.Select(c => c.Trim()).Distinct()) : null,
+            Description = DescriptionText.Shorten(notice.Description),
         };
 
         if (isTender)

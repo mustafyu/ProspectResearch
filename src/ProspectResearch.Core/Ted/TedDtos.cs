@@ -107,6 +107,22 @@ public class TedNotice
 
     [JsonPropertyName("winner-name")]
     public JsonElement WinnerNames { get; set; }
+
+    // The procedure's main CPV code, e.g. ["45231300"] (E7b: the kind of work, see Relevance/TenderRules).
+    [JsonPropertyName("main-classification-proc")]
+    public JsonElement MainCpv { get; set; }
+
+    // Every CPV code of the notice, main and additional, per lot (with repeats).
+    [JsonPropertyName("classification-cpv")]
+    public JsonElement CpvCodes { get; set; }
+
+    // The procedure's description, per language ({"eng": "..."}; English for Norwegian notices).
+    [JsonPropertyName("description-proc")]
+    public JsonElement Description { get; set; }
+
+    // Per lot: "none" (not a framework agreement), or a kind of framework agreement ("fa-wo-rc", "fa-mix", ...).
+    [JsonPropertyName("framework-agreement-lot")]
+    public JsonElement FrameworkLots { get; set; }
 }
 
 /// <summary>

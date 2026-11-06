@@ -202,4 +202,34 @@ public class TedNoticeMapperTests
         Assert.Equal(9, Fixture.Count);
         Assert.Equal(9, Fixture.Sum(n => TedNoticeMapper.ToEvents(n).Count));
     }
+
+    // ---- Kind of work (E7b) ----
+
+    [Fact]
+    public void Tender_KeepsTheMainCpvFirst_TheFrameworkFlag_AndAShortDescription()
+    {
+        var notice = MadeUp("""
+            {"publication-number": "757028-2026", "notice-type": "cn-standard", "publication-date": "2026-11-02+01:00",
+             "main-classification-proc": ["50710000"],
+             "classification-cpv": ["50710000", "50711000", "45310000", "50710000", "45310000"],
+             "framework-agreement-lot": ["fa-mix", "none"],
+             "description-proc": {"eng": "The competition is for a framework agreement. Questions: post@example.no"}}
+            """);
+
+        var tender = Assert.Single(TedNoticeMapper.ToEvents(notice));
+
+        Assert.Equal("50710000,50711000,45310000", tender.CpvCodes);
+        Assert.True(tender.IsFrameworkAgreement); // one lot is a framework agreement
+        Assert.Equal("The competition is for a framework agreement. Questions:", tender.Description);
+    }
+
+    [Fact]
+    public void Tender_WithoutTheNewFields_LeavesThemEmpty()
+    {
+        var tender = Assert.Single(EventsFor("728337-2026")); // fetched before the collector asked for them
+
+        Assert.Null(tender.CpvCodes);
+        Assert.Null(tender.Description);
+        Assert.Null(tender.IsFrameworkAgreement);
+    }
 }
