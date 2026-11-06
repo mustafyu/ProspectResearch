@@ -279,11 +279,20 @@ namespace ProspectResearch.Core.Data.Migrations
                     b.Property<string>("CountyNumber")
                         .HasColumnType("TEXT");
 
+                    b.Property<string>("CpvCodes")
+                        .HasColumnType("TEXT");
+
                     b.Property<DateOnly?>("Deadline")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Description")
                         .HasColumnType("TEXT");
 
                     b.Property<DateTime>("FirstSeenAt")
                         .HasColumnType("TEXT");
+
+                    b.Property<bool?>("IsFrameworkAgreement")
+                        .HasColumnType("INTEGER");
 
                     b.Property<DateTime>("LastSeenAt")
                         .HasColumnType("TEXT");

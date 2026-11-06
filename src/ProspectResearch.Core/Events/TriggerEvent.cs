@@ -54,6 +54,21 @@ public class TriggerEvent
     public string? ContractorName { get; set; }
     public string? ContractorOrgNumber { get; set; }
 
+    // ---- What kind of work (tenders and contracts; E7b) ----
+    // Relevance/TenderRules works out the kind of work from these each time an event is read.
+
+    // The notice's CPV codes, main code first, comma separated: "45231600,45000000,45232300". Null if the
+    // source gave none (and for job ads, new companies and new leaders).
+    public string? CpvCodes { get; set; }
+
+    // The start of the notice's description (Relevance/DescriptionText: about 600 characters, e-mail addresses
+    // and phone numbers removed). Norwegian from Doffin, English from TED. Null if there's none.
+    public string? Description { get; set; }
+
+    // True or false when the source says whether it's a framework agreement (TED does, per lot); null when it
+    // doesn't say (Doffin). TenderRules also looks for "rammeavtale" in the title and description.
+    public bool? IsFrameworkAgreement { get; set; }
+
     // ---- Where ----
 
     // The county (fylke) as Brønnøysund's 2-digit number, e.g. "15" = Møre og Romsdal. Null if not known.
