@@ -200,3 +200,22 @@ Tested 2026-11-03 on the county (`mrfylke.no/nyheiter/`) and Ålesund, Molde and
 - Town name → coordinates: `https://ws.geonorge.no/stedsnavn/v1/navn?sok=...&utkoordsys=4258` (e.g. "Sunndalsøra", type "Tettsted").
 - Municipality → a point inside it: `https://ws.geonorge.no/kommuneinfo/v1/kommuner/{number}` (`punktIOmrade`).
 - **Decision (2026-11-03):** show **straight-line distance, clearly labelled** ("ca. 115 km i luftlinje"). Road distance (fjords, ferries) later if the rental firms ask for it; it needs a routing service.
+
+## Kind of work: CPV codes and title words (E7b, 2026-11-06)
+
+Not every tender with a construction code (CPV 45) is a building site: broadband rollouts, LED replacements, service agreements and road operation contracts carry 45 codes too. The rules in `Relevance/TenderRules` sort each tender and contract into a kind of work, and the fit filter only hides what doesn't use what the customer rents. No AI yet (E7c).
+
+- **What the sources give:** Doffin sends `cpvCodes` (main code first, then the general parent codes it adds itself) and a Norwegian `description`. TED sends `main-classification-proc`, `classification-cpv` (per lot, with repeats), `description-proc` (English) and `framework-agreement-lot` ("none", "fa-wo-rc", "fa-mix", ...). Doffin doesn't say whether it's a framework agreement; the title or description usually does ("rammeavtale").
+- **Main codes are often not 45:** of 371 open tenders on 2026-11-06, 277 have a 45 main code; the rest have 50 (maintenance services, 19), 44 (materials and structures, 12), 71 (design, 8), 42 (machinery, 8), 32 (telecom equipment, 7), 31 (lighting equipment, 7) and others.
+- **Rules, in order:** clear title words (broadband/fiber, LED/lighting/charging, snow clearing/cleaning/service agreements, demolition) → the main CPV code by its longest prefix (or the first specific one after a general main code) → building words in the title when the codes say nothing → otherwise unclear (shown). A building noun in the title with a civil-works code ("Ny sjukeheim" with a road-surface code) counts as unclear, not hidden.
+- **Real results** (all sources refilled with codes and descriptions; depot in the city centre, 30 km, scaffolding and lifts):
+
+  | City | Shown | Hidden for the kind of work | Shown, kind unclear |
+  |---|---|---|---|
+  | Oslo | 81 | 16 | 7 |
+  | Bergen | 36 | 25 | 8 |
+  | Stavanger | 11 | 8 | 3 |
+
+  Hidden by hand-check: pipe and water works, cycle paths and roads, road operation contracts, consultancy and maintenance service framework agreements (HVAC, electrical), telecom and alarm systems. Two early mistakes found and fixed: a fire-prevention installation code (45343) was read as fencing, and "Rivearbeider" / CPV 45110000 weren't read as demolition.
+- **Unclear ones left** are mostly design-and-build tenders with a design (71) or machinery (42) main code, "drift og utbedring" road contracts, and TED-only notices with English titles: the AI check (E7c) is meant for these.
+- **Old events** collected before E7b have no codes: they count as unclear (shown) until `collect --from-scratch` (Doffin ~4 min, TED ~30 min).
