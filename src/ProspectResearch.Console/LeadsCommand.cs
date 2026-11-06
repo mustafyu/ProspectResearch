@@ -7,6 +7,7 @@ using ProspectResearch.Core.Models;
 using ProspectResearch.Core.Organisations;
 using ProspectResearch.Core.Overview;
 using ProspectResearch.Core.Regions;
+using ProspectResearch.Core.Relevance;
 
 // No "namespace" line on purpose (see AdminCommands.cs).
 
@@ -19,7 +20,8 @@ using ProspectResearch.Core.Regions;
 /// --depot: one or more addresses, separated by ";" (found with Kartverket; check the address it prints).
 /// --radius: km in a straight line (e.g. 15, 30, 50) or "county" (the whole county of each depot); default 50.
 /// --rents: lifts, site-huts, scaffolding, dehumidifiers, toilets, lighting-towers. Add "--database &lt;path&gt;"
-/// for another database file. Run "collect" first. The texts are Norwegian, as on the website.
+/// for another database file, and "--show-hidden" to also list the tenders and contracts hidden for their kind
+/// of work (E7b). Run "collect" first. The texts are Norwegian, as on the website.
 /// </summary>
 public static class LeadsCommand
 {
@@ -109,6 +111,17 @@ public static class LeadsCommand
         {
             Console.WriteLine($"  {HiddenText(reason)}: {count.Events} hendelser ({count.Companies} firma)");
         }
+
+        // "Vis skjulte": what the kind of work hid, with why.
+        if (args.Contains("--show-hidden") && result.HiddenLeads.Count > 0)
+        {
+            Console.WriteLine();
+            Console.WriteLine("SKJULT FOR ARBEIDSTYPE:");
+            foreach (var lead in result.HiddenLeads)
+            {
+                PrintLead(lead);
+            }
+        }
     }
 
     // One lead: the four columns on one line, then a few short lines with the other facts.
@@ -128,6 +141,10 @@ public static class LeadsCommand
         }
         details.Add(PlaceDetail(main));
         details.Add("kilde: " + string.Join(" + ", main.Sources.Select(s => s.Source)));
+        if (main.Work is { } work)
+        {
+            details.Add(WorkText(work));
+        }
         Console.WriteLine($"      {string.Join(" · ", details)}");
 
         if (lead.Category != LeadCategory.OpenTender && main.Type == EventType.ContractWon && !string.IsNullOrEmpty(main.Title))
@@ -201,8 +218,32 @@ public static class LeadsCommand
         _ => "–",
     };
 
+    // The kind of work and why, e.g. "arbeid: bredbånd/tele (tittel: «bredbånd»)", plus [Rammeavtale].
+    private static string WorkText(TenderClass work)
+    {
+        var kind = work.Kind switch
+        {
+            WorkKind.Building => "bygg",
+            WorkKind.Renovation => "rehabilitering/innvendig",
+            WorkKind.CivilWorks => "anlegg",
+            WorkKind.Demolition => "riving",
+            WorkKind.ElectricalLighting => "elektro/belysning",
+            WorkKind.Telecom => "bredbånd/tele",
+            WorkKind.Services => "drift/tjenester",
+            _ => "uklart",
+        };
+        var basis = work.Basis switch
+        {
+            WorkKindBasis.Title => $" (tittel: «{work.BasisValue}»)",
+            WorkKindBasis.Cpv => $" (CPV {work.BasisValue})",
+            _ => "",
+        };
+        return $"arbeid: {kind}{basis}" + (work.IsFrameworkAgreement ? " · [Rammeavtale]" : "");
+    }
+
     private static string HiddenText(FitReason reason) => reason switch
     {
+        FitReason.WorkKindNotRented => "arbeidstype dere ikke leier ut til (vis med --show-hidden)",
         FitReason.OutsideArea => "utenfor området",
         FitReason.PlaceUnknown => "sted ikke kjent",
         FitReason.Bankrupt => "konkurs eller under avvikling",
