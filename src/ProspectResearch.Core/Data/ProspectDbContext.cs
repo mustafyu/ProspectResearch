@@ -1,18 +1,20 @@
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
 using ProspectResearch.Core.Accounts;
+using ProspectResearch.Core.AI;
 using ProspectResearch.Core.Collector;
 using ProspectResearch.Core.Events;
 using ProspectResearch.Core.Geo;
 using ProspectResearch.Core.Models;
 using ProspectResearch.Core.Nav;
 using ProspectResearch.Core.Organisations;
+using ProspectResearch.Core.Relevance;
 
 namespace ProspectResearch.Core.Data;
 
 /// <summary>
 /// Describes our database for Entity Framework (EF) Core: which tables exist and where the file is.
-/// Only code in the Data, Accounts, Events, Organisations, Nav, Collector and Geo folders should use this class directly.
+/// Only code in the Data, Accounts, AI, Relevance, Events, Organisations, Nav, Collector and Geo folders should use this class directly.
 /// </summary>
 // ": IdentityUserContext<AppUser>" builds on EF's DbContext and adds the tables ASP.NET Core Identity
 // needs for user accounts (AspNetUsers and a few small helper tables). We add our own tables below.
@@ -57,6 +59,12 @@ public class ProspectDbContext : IdentityUserContext<AppUser>
 
     // The "FeedCursors" table: where each change feed was read up to (see Collector/).
     public DbSet<FeedCursor> FeedCursors => Set<FeedCursor>();
+
+    // The "TenderChecks" table: the AI's answers about tenders the rules couldn't sort (see Relevance/).
+    public DbSet<TenderCheck> TenderChecks => Set<TenderCheck>();
+
+    // The "AiCalls" table: every call to Claude with its tokens and cost (see AI/AiSpending).
+    public DbSet<AiCall> AiCalls => Set<AiCall>();
 
     // The "CollectorRuns" table: when each collection step last started and ended (see Collector/).
     public DbSet<CollectorRun> CollectorRuns => Set<CollectorRun>();
@@ -167,6 +175,24 @@ public class ProspectDbContext : IdentityUserContext<AppUser>
         {
             c.HasKey(x => x.Name);
             c.Property(x => x.Position)
+                .HasConversion(time => time, time => DateTime.SpecifyKind(time, DateTimeKind.Utc));
+        });
+
+        modelBuilder.Entity<TenderCheck>(c =>
+        {
+            // One check per notice: the source and its ID together are the key.
+            c.HasKey(x => new { x.Source, x.SourceId });
+            // Save the kind as text ("Telecom") instead of a number.
+            c.Property(x => x.Kind).HasConversion<string>();
+            c.Property(x => x.CheckedAt)
+                .HasConversion(time => time, time => DateTime.SpecifyKind(time, DateTimeKind.Utc));
+        });
+
+        modelBuilder.Entity<AiCall>(a =>
+        {
+            // The monthly limit adds up this month's calls: this index makes finding them fast.
+            a.HasIndex(x => x.At);
+            a.Property(x => x.At)
                 .HasConversion(time => time, time => DateTime.SpecifyKind(time, DateTimeKind.Utc));
         });
 
