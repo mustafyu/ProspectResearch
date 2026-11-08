@@ -75,7 +75,7 @@ public class CollectorRunStore
     private static readonly List<string> Order =
     [
         CollectorStep.Doffin, CollectorStep.Ted, CollectorStep.MunicipalityPoints, CollectorStep.Organisations,
-        CollectorStep.Nav, CollectorStep.NewCompanies, CollectorStep.Leaders,
+        CollectorStep.TenderChecks, CollectorStep.Nav, CollectorStep.NewCompanies, CollectorStep.Leaders,
     ];
 
     // SQLite keeps times to the tick; whole milliseconds are plenty and compare reliably after a round trip.

@@ -1,6 +1,7 @@
 using ProspectResearch.Api.Auth;
 using ProspectResearch.Api.Collector;
 using ProspectResearch.Api.Endpoints;
+using ProspectResearch.Core.AI;
 using ProspectResearch.Core.Brreg;
 using ProspectResearch.Core.Collector;
 using ProspectResearch.Core.Data;
@@ -11,6 +12,7 @@ using ProspectResearch.Core.Leads;
 using ProspectResearch.Core.Nav;
 using ProspectResearch.Core.Organisations;
 using ProspectResearch.Core.Overview;
+using ProspectResearch.Core.Relevance;
 using ProspectResearch.Core.Ted;
 using Scalar.AspNetCore;
 
@@ -73,7 +75,20 @@ builder.Services.AddHostedService<CollectorWorker>();
 // The new search (POST /api/leads, see Endpoints/LeadEndpoints.cs): reads the collected events, and finds the
 // users' depot addresses with Kartverket.
 builder.Services.AddSingleton(kartverket);
-builder.Services.AddSingleton(new LeadSearch(new EventOverview(eventStore, organisationStore, municipalityPoints)));
+var tenderChecks = new TenderCheckStore(databasePath);
+builder.Services.AddSingleton(new LeadSearch(new EventOverview(eventStore, organisationStore, municipalityPoints, tenderChecks)));
+
+// The AI check of the tenders the rules can't sort (E7c; see Relevance/TenderChecker). Only with a Claude key
+// (ANTHROPIC_API_KEY, read from the environment and never logged); without it those tenders stay "unclear"
+// and are shown. Every call is logged, and the check stops at the monthly limit ("Ai" in appsettings.json).
+var anthropicKey = builder.Configuration["ANTHROPIC_API_KEY"];
+if (!string.IsNullOrWhiteSpace(anthropicKey))
+{
+    var usdToNok = builder.Configuration.GetValue("Ai:UsdToNok", AiPrices.DefaultUsdToNok);
+    var monthlyLimitNok = builder.Configuration.GetValue("Ai:MonthlyLimitNok", 100m);
+    builder.Services.AddSingleton(new TenderChecker(new ClaudeTenderClassifier(anthropicKey, usdToNok), eventStore, tenderChecks,
+        new AiSpending(monthlyLimitNok, databasePath)));
+}
 
 // OpenAPI describes all endpoints in a standard format; Scalar turns that into a test page.
 builder.Services.AddOpenApi();
@@ -98,6 +113,11 @@ await app.Services.GetRequiredService<CompanyRepository>().MigrateDatabaseAsync(
 if (string.IsNullOrWhiteSpace(doffinKey))
 {
     app.Logger.LogWarning("DOFFIN_API_KEY is not set: the collector skips Doffin and only reads TED.");
+}
+
+if (string.IsNullOrWhiteSpace(anthropicKey))
+{
+    app.Logger.LogWarning("ANTHROPIC_API_KEY is not set: the AI check of unclear tenders is skipped (they're shown).");
 }
 
 if (string.IsNullOrWhiteSpace(navToken))

@@ -1,6 +1,7 @@
 using ProspectResearch.Core.Collector;
 using ProspectResearch.Core.Geo;
 using ProspectResearch.Core.Organisations;
+using ProspectResearch.Core.Relevance;
 
 namespace ProspectResearch.Api.Collector;
 
@@ -11,7 +12,8 @@ namespace ProspectResearch.Api.Collector;
 /// The order (CollectorStep has the reasons):
 ///   1. the tender sources (Doffin, then TED),
 ///   2. MunicipalityPointUpdater (Kartverket) and OrganisationUpdater (Brønnøysund facts about the winners and
-///      buyers), so distances, risk flags and the big contractor check work early in a first, long run,
+///      buyers), so distances, risk flags and the big contractor check work early in a first, long run; then
+///      TenderChecker (the AI check of tenders the rules can't sort, E7c), if a Claude key is set,
 ///   3. the openers (NAV's job ads, new companies), then OrganisationUpdater again for their new names,
 ///   4. LeaderWatcher (new daglig leder; needs the facts).
 /// Each step's start and end is saved (CollectorRunStore), and the search page shows it. If one step fails
@@ -25,15 +27,19 @@ public class CollectorWorker : BackgroundService
     private readonly LeaderWatcher _leaders;
     private readonly MunicipalityPointUpdater _points;
     private readonly CollectorRunStore _runs;
+    private readonly TenderChecker? _tenderChecker;
     private readonly ILogger<CollectorWorker> _logger;
     private readonly bool _enabled;
     private readonly TimeSpan _interval;
 
     // ASP.NET Core hands in what the worker needs (dependency injection): the sources, the updaters and the run
-    // store (see Program.cs), the settings and a logger.
+    // store (see Program.cs), the settings and a logger. "tenderChecker = null" means optional: Program.cs only
+    // registers it when ANTHROPIC_API_KEY is set, and then ASP.NET Core hands it in.
     public CollectorWorker(CollectorSources sources, OrganisationUpdater organisations, LeaderWatcher leaders,
-        MunicipalityPointUpdater points, CollectorRunStore runs, IConfiguration configuration, ILogger<CollectorWorker> logger)
+        MunicipalityPointUpdater points, CollectorRunStore runs, IConfiguration configuration, ILogger<CollectorWorker> logger,
+        TenderChecker? tenderChecker = null)
     {
+        _tenderChecker = tenderChecker;
         _sources = sources;
         _organisations = organisations;
         _leaders = leaders;
@@ -81,6 +87,10 @@ public class CollectorWorker : BackgroundService
         }
         await RunStepAsync(CollectorStep.MunicipalityPoints, progress => _points.UpdateAsync(progress, stoppingToken), stoppingToken);
         await RunStepAsync(CollectorStep.Organisations, progress => _organisations.UpdateAsync(progress, stoppingToken), stoppingToken);
+        if (_tenderChecker != null)
+        {
+            await RunStepAsync(CollectorStep.TenderChecks, progress => _tenderChecker.CheckAsync(progress, cancellationToken: stoppingToken), stoppingToken);
+        }
 
         foreach (var source in _sources.Openers)
         {
