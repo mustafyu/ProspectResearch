@@ -18,7 +18,8 @@ It isn't a lead database, and there are no scores. A contractor or project is on
    - **Recent only:** open tenders until their deadline, everything else from the last 21 days.
    - **Sorted by timing:** open tenders (earliest deadline) → contracts won → job ads, new companies and new leaders. The same project from TED and Doffin is shown once.
    - A separate **risk flag** (green/yellow/red, from bankruptcy and the accounts) that never changes the order, and a **"Ny i området"** tag when the winner is based more than 100 km away with no branch nearby.
-   - Every fact links to its source; the list also says how many events were hidden, and why.
+   - Every fact links to its source; the list also says how many events were hidden, and why ("Vis skjulte" lists the tenders hidden for their kind of work).
+3. **Sorts tenders by the kind of work:** rules on CPV codes and title words first; what they can't tell is read by Claude Haiku (a quote from the text required, NOK 100/month hard limit). The AI never ranks.
 
 The website is available in **Norwegian and English**.
 
@@ -119,6 +120,7 @@ The console app runs the same Core code without the website (run it without a co
 dotnet run --project src/ProspectResearch.Console -- collect            # collect all sources now (or: collect ted / doffin / nav / brreg / organisations)
 dotnet run --project src/ProspectResearch.Console -- events --county 15 # list a county's collected events
 dotnet run --project src/ProspectResearch.Console -- leads --depot "Storgata 1, 6413 Molde" --radius 50 --rents scaffolding,lifts
+dotnet run --project src/ProspectResearch.Console -- check-tenders --dry-run   # the AI check: how many, the most it can cost
 ```
 
 ### Run the tests
@@ -135,6 +137,8 @@ While the API is running, use `dotnet test --project tests/ProspectResearch.Test
 |---|---|---|
 | `DOFFIN_API_KEY` | Environment variable | Not set → Doffin is skipped |
 | `NAV_API_TOKEN` | Environment variable | Not set → NAV's public test token (development only) |
+| `ANTHROPIC_API_KEY` | Environment variable | Not set → the AI check of unclear tenders is skipped (they're shown) |
+| `Ai:MonthlyLimitNok`, `Ai:UsdToNok` | `src/ProspectResearch.Api/appsettings.json` | `100` (hard stop), `12` |
 | `Database:Path` | `src/ProspectResearch.Api/appsettings.json` | Empty → `%LOCALAPPDATA%\ProspectResearch\prospects.db` |
 | `Collector:Enabled`, `Collector:EveryHours` | `src/ProspectResearch.Api/appsettings.json` | `true`, `6` |
 | `Cors:AllowedOrigins` | `src/ProspectResearch.Api/appsettings.json` | `http://localhost:3000` |
