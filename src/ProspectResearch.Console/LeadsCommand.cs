@@ -87,7 +87,8 @@ public static class LeadsCommand
             await new MunicipalityPointUpdater(kartverket, points).UpdateAsync();
         }
 
-        var search = new LeadSearch(new EventOverview(new EventStore(databasePath), new OrganisationStore(databasePath), points));
+        var search = new LeadSearch(new EventOverview(new EventStore(databasePath), new OrganisationStore(databasePath), points,
+            new TenderCheckStore(databasePath)));
         var today = DateOnly.FromDateTime(DateTime.Now);
         var result = await search.SearchAsync(profile, today);
 
@@ -236,6 +237,7 @@ public static class LeadsCommand
         {
             WorkKindBasis.Title => $" (tittel: «{work.BasisValue}»)",
             WorkKindBasis.Cpv => $" (CPV {work.BasisValue})",
+            WorkKindBasis.Ai => $" (AI: «{work.BasisValue}»)",
             _ => "",
         };
         return $"arbeid: {kind}{basis}" + (work.IsFrameworkAgreement ? " · [Rammeavtale]" : "");

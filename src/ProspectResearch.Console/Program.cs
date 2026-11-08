@@ -31,6 +31,11 @@ switch (args[0])
         await LeadsCommand.RunAsync(args);
         break;
 
+    // "check-tenders" runs the AI check of the tenders the rules can't sort (see CheckTendersCommand.cs).
+    case "check-tenders":
+        await CheckTendersCommand.RunAsync(args);
+        break;
+
     // Everything else is an admin command (or unknown: then AdminCommands prints the help).
     default:
         await AdminCommands.RunAsync(args);
