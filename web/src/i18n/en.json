@@ -224,6 +224,7 @@
         "ted": "TED",
         "municipalityPoints": "Kartverket",
         "organisations": "Company facts",
+        "tenderChecks": "AI check of tenders",
         "nav": "NAV",
         "newCompanies": "New companies",
         "leaders": "General managers"
@@ -290,6 +291,8 @@
       "hiddenBecause": "Hidden: {kind} {basis}",
       "basisTitle": "(from the title: “{value}”)",
       "basisCpv": "(from CPV code {value})",
+      "basisAi": "(AI, from the text: “{value}”)",
+      "unclear": "Kind of work not settled",
       "kinds": {
         "unclear": "unclear work",
         "building": "building",

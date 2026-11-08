@@ -159,7 +159,7 @@ export type HiddenReason = "outsideArea" | "placeUnknown" | "bankrupt" | "bigCon
 
 // The kind of work of a tender or contract (Core's TenderRules), what decided it, and the "Rammeavtale" tag.
 export type WorkKind = "unclear" | "building" | "renovation" | "civilWorks" | "demolition" | "electricalLighting" | "telecom" | "services";
-export type Work = { kind: WorkKind; basis: "none" | "title" | "cpv"; basisValue: string | null; isFrameworkAgreement: boolean };
+export type Work = { kind: WorkKind; basis: "none" | "title" | "cpv" | "ai"; basisValue: string | null; isFrameworkAgreement: boolean };
 
 // Dates come as "2026-11-14" (a day, no time).
 export type LeadEvent = {
@@ -189,7 +189,7 @@ export type Lead = {
 };
 
 // When one collection step last ran. "succeededAt" (UTC) is when that step's data is from; null = not yet.
-export type CollectorStep = "doffin" | "ted" | "municipalityPoints" | "organisations" | "nav" | "newCompanies" | "leaders";
+export type CollectorStep = "doffin" | "ted" | "municipalityPoints" | "organisations" | "tenderChecks" | "nav" | "newCompanies" | "leaders";
 export type CollectorRun = { step: CollectorStep; succeededAt: string | null; isRunning: boolean; lastRunFailed: boolean };
 
 export type LeadSearchResponse = {

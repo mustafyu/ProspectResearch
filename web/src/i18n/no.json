@@ -224,6 +224,7 @@
         "ted": "TED",
         "municipalityPoints": "Kartverket",
         "organisations": "Firmaopplysninger",
+        "tenderChecks": "AI-sjekk av anbud",
         "nav": "NAV",
         "newCompanies": "Nye firma",
         "leaders": "Daglig leder"
@@ -290,6 +291,8 @@
       "hiddenBecause": "Skjult: {kind} {basis}",
       "basisTitle": "(ut fra tittelen: «{value}»)",
       "basisCpv": "(ut fra CPV-kode {value})",
+      "basisAi": "(AI, ut fra teksten: «{value}»)",
+      "unclear": "Type arbeid ikke avklart",
       "kinds": {
         "unclear": "uklart arbeid",
         "building": "bygg",

@@ -121,6 +121,10 @@ function LeadRow({ lead, day, lang, text, showWhyHidden }: RowProps) {
           {main.work?.isFrameworkAgreement && <Badge variant="secondary">{text.work.framework}</Badge>}
         </div>
         {showWhyHidden && main.work && <div className="text-xs text-muted-foreground">{whyHidden(main.work, text)}</div>}
+        {/* Neither the rules nor the AI check could tell the kind of work (or the check hasn't run): shown, and said so. */}
+        {!showWhyHidden && main.work?.kind === "unclear" && (
+          <div className="text-xs text-muted-foreground">{text.work.unclear}</div>
+        )}
         {!isProject && main.title && <div className="text-sm">{main.title}</div>}
         {details.length > 0 && <div className="text-xs text-muted-foreground">{details.join(" · ")}</div>}
         <Sources event={main} />
@@ -172,9 +176,11 @@ function Place({ event, text }: { event: LeadEvent; text: LeadTexts }) {
 // Why a tender or contract was hidden: "Skjult: bredbånd og tele (ut fra tittelen: «bredbånd»)".
 function whyHidden(work: Work, text: LeadTexts): string {
   const t = text.work;
+  const value = { value: work.basisValue ?? "" };
   const basis =
-    work.basis === "title" ? fill(t.basisTitle, { value: work.basisValue ?? "" })
-    : work.basis === "cpv" ? fill(t.basisCpv, { value: work.basisValue ?? "" })
+    work.basis === "title" ? fill(t.basisTitle, value)
+    : work.basis === "cpv" ? fill(t.basisCpv, value)
+    : work.basis === "ai" ? fill(t.basisAi, value)
     : "";
   return fill(t.hiddenBecause, { kind: t.kinds[work.kind], basis }).trim();
 }
