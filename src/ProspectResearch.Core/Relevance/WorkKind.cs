@@ -44,6 +44,9 @@ public enum WorkKindBasis
 
     /// <summary>A CPV code, e.g. "45231600".</summary>
     Cpv,
+
+    /// <summary>The AI check (E7c), with a quote from the notice's text, e.g. "legging av fiberkabel".</summary>
+    Ai,
 }
 
 /// <summary>

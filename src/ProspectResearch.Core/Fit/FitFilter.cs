@@ -73,7 +73,7 @@ public static class FitFilter
         }
 
         // Tenders and contracts: the kind of work. (Null for job ads, new companies and new leaders.)
-        var work = TenderRules.Classify(row.Event);
+        var work = row.Work ?? TenderRules.Classify(row.Event);
         if (work != null && !WorkTypes.UsesAny(work.Kind, profile.Rents))
         {
             return Result(FitReason.WorkKindNotRented);

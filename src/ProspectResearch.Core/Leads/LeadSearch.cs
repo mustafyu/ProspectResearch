@@ -147,10 +147,15 @@ public class LeadSearch
         _ => LeadCategory.Opener, // job ads, new companies, new leaders
     };
 
-    // Step 2: an open tender until its deadline; a contract won for ContractWonDays; everything else for RecentDays.
-    private static bool IsRecent(EventRow row, DateOnly today)
+    // Step 2 for a row (see the public IsRecent below).
+    private static bool IsRecent(EventRow row, DateOnly today) => IsRecent(row.Event, today);
+
+    /// <summary>
+    /// Whether an event is recent enough to be shown: an open tender until its deadline; a contract won for
+    /// ContractWonDays; everything else for RecentDays. The AI check (E7c) uses it to only check what can be shown.
+    /// </summary>
+    public static bool IsRecent(TriggerEvent e, DateOnly today)
     {
-        var e = row.Event;
         if (e.Type == EventType.OpenTender && e.Deadline is { } deadline)
         {
             return deadline >= today;

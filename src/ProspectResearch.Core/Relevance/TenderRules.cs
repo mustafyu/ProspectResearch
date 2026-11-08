@@ -78,6 +78,20 @@ public static partial class TenderRules
     }
 
     /// <summary>
+    /// The kind of work of a saved event, using the AI's check (E7c) when the rules can't tell: only a check of
+    /// this very text (same TenderCheck.HashOf) that found a kind counts. Null for job ads etc., like Classify.
+    /// </summary>
+    public static TenderClass? Classify(TriggerEvent e, TenderCheck? check)
+    {
+        var rules = Classify(e);
+        if (rules is { Kind: WorkKind.Unclear } && check is { Kind: { } kind } && check.TextHash == TenderCheck.HashOf(e))
+        {
+            return new TenderClass(kind, WorkKindBasis.Ai, check.Quote, rules.IsFrameworkAgreement);
+        }
+        return rules;
+    }
+
+    /// <summary>
     /// The kind of work from a notice's CPV codes ("45231600,45000000", main code first; null if unknown),
     /// title, description and the source's framework flag (null if the source doesn't say).
     /// </summary>

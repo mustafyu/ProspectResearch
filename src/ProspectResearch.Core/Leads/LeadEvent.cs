@@ -61,7 +61,7 @@ public record LeadEvent
             CountyNumber = row.CountyNumber,
             CountyFromBuyer = row.CountyFromBuyer,
             NewInAreaReason = row.NewInAreaReason,
-            Work = TenderRules.Classify(e),
+            Work = row.Work ?? TenderRules.Classify(e),
             PlaceName = row.WorkPlaceName,
             PlaceBasis = row.WorkPlaceBasis,
             DistanceKm = fit?.DistanceKm,

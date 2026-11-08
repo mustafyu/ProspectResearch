@@ -2,6 +2,7 @@ using ProspectResearch.Core.Events;
 using ProspectResearch.Core.Geo;
 using ProspectResearch.Core.Organisations;
 using ProspectResearch.Core.Regions;
+using ProspectResearch.Core.Relevance;
 
 namespace ProspectResearch.Core.Overview;
 
@@ -33,6 +34,10 @@ public enum WorkPlaceBasis
 /// <param name="WorkPlaceName">That municipality's name, e.g. "Molde".</param>
 /// <param name="WorkPoint">A point in that municipality, for distances (null if not known).</param>
 /// <param name="WorkPlaceBasis">Where the municipality comes from.</param>
+/// <param name="Work">
+/// Tenders and contracts: the kind of work (TenderRules, plus the AI check when the rules can't tell; E7c).
+/// Null for the other events, and in rows made without EventOverview (then the fit filter asks TenderRules).
+/// </param>
 public record EventRow(
     TriggerEvent Event,
     string? CountyNumber,
@@ -42,7 +47,8 @@ public record EventRow(
     string? WorkMunicipalityNumber = null,
     string? WorkPlaceName = null,
     GeoPoint? WorkPoint = null,
-    WorkPlaceBasis WorkPlaceBasis = WorkPlaceBasis.None);
+    WorkPlaceBasis WorkPlaceBasis = WorkPlaceBasis.None,
+    TenderClass? Work = null);
 
 /// <summary>
 /// Reads events together with the Brønnøysund facts about their buyers and winners and Kartverket's
@@ -50,7 +56,8 @@ public record EventRow(
 /// - the county when the source didn't give one (from the buyer's address, only for local buyers);
 /// - the best guess of the work's municipality: the source's; for tenders and contracts a local buyer's (if in
 ///   the work's county); for job ads, new companies and new leaders the company's own (if in that county);
-/// - the "Ny i området" tag (NewInAreaRule), by distance when the work's municipality is known.
+/// - the "Ny i området" tag (NewInAreaRule), by distance when the work's municipality is known;
+/// - the kind of work of tenders and contracts: the rules, or the AI's saved check when they can't tell (E7c).
 /// Nothing here is saved: the events stay as the sources wrote them, so the next collection run can't
 /// overwrite these facts. LeadSearch and the console's "events" command use it.
 /// </summary>
@@ -59,12 +66,16 @@ public class EventOverview
     private readonly EventStore _events;
     private readonly OrganisationStore _organisations;
     private readonly MunicipalityPointStore _points;
+    private readonly TenderCheckStore? _checks;
 
-    public EventOverview(EventStore events, OrganisationStore organisations, MunicipalityPointStore points)
+    // "checks" is optional: without it, only the rules decide the kind of work (as before the AI check).
+    public EventOverview(EventStore events, OrganisationStore organisations, MunicipalityPointStore points,
+        TenderCheckStore? checks = null)
     {
         _events = events;
         _organisations = organisations;
         _points = points;
+        _checks = checks;
     }
 
     /// <summary>
@@ -81,17 +92,18 @@ public class EventOverview
             .OfType<string>(); // drops the nulls
         var organisations = await _organisations.GetManyAsync(orgNumbers);
         var points = await _points.GetAllAsync();
+        var checks = _checks != null ? await _checks.GetAllAsync() : [];
 
-        var rows = events.Select(e => RowFor(e, organisations, points));
+        var rows = events.Select(e => RowFor(e, organisations, points, checks.GetValueOrDefault((e.Source, e.SourceId))));
         return countyNumber == null ? rows.ToList() : rows.Where(r => r.CountyNumber == countyNumber).ToList();
     }
 
     /// <summary>
-    /// One event's row, given the Brønnøysund facts about its organisations (by org number) and the
-    /// municipality points (by municipality number; may be empty).
+    /// One event's row, given the Brønnøysund facts about its organisations (by org number), the
+    /// municipality points (by municipality number; may be empty) and the AI's check of the notice (if any).
     /// </summary>
     public static EventRow RowFor(TriggerEvent e, IReadOnlyDictionary<string, Organisation> organisations,
-        IReadOnlyDictionary<string, MunicipalityPoint>? points = null)
+        IReadOnlyDictionary<string, MunicipalityPoint>? points = null, TenderCheck? check = null)
     {
         points ??= new Dictionary<string, MunicipalityPoint>();
         var buyer = e.BuyerOrgNumber != null ? organisations.GetValueOrDefault(e.BuyerOrgNumber) : null;
@@ -111,7 +123,8 @@ public class EventOverview
 
         var reason = e.Type == EventType.ContractWon ? NewInAreaRule.Reason(county, point?.Point, contractor, points) : null;
         return new EventRow(e, county, fromBuyer, contractor, reason,
-            point != null ? municipality : null, point?.Name, point?.Point, point != null ? basis : WorkPlaceBasis.None);
+            point != null ? municipality : null, point?.Name, point?.Point, point != null ? basis : WorkPlaceBasis.None,
+            TenderRules.Classify(e, check));
     }
 
     // The best guess of the work's municipality, and where it comes from. A guess from the buyer or the
