@@ -31,6 +31,12 @@ public enum WorkKind
 
     /// <summary>Operation, maintenance, cleaning and snow clearing: services, not a building site (CPV 50, 77, 79, 90).</summary>
     Services,
+
+    /// <summary>
+    /// Installing or replacing lifts and elevators in buildings (CPV 45313; E7e). Elevator companies work inside
+    /// the shaft, so no rental category uses it.
+    /// </summary>
+    ElevatorWork,
 }
 
 /// <summary>Where a WorkKind comes from, so the page can say why something was hidden.</summary>

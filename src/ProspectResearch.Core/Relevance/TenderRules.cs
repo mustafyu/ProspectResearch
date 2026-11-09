@@ -10,7 +10,9 @@ namespace ProspectResearch.Core.Relevance;
 ///    (Telecom), LED/lighting (ElectricalLighting), cleaning/snow clearing/operation and maintenance (Services),
 ///    and demolition ("riving", unless the title also says it's a new building);
 /// 2. the main CPV code (Doffin lists it first; TED sends it separately), by its prefix (see CpvPrefixes);
-/// 3. if the main code is a general one (45000000, 45200000, ...), the first more specific code after it;
+/// 3. if the main code is a general one (45000000, 45200000, ...) or one no rule covers (44000000 materials,
+///    71000000 design, ...), the first code after it that a rule covers (E7e: "PU-belegg" relining of water
+///    pipes has a materials main code, then pipe codes);
 ///    but if that says civil works while the title names a building ("Ny sjukeheim", "sykkelvei ved X skole"),
 ///    the two disagree: Unclear;
 /// 4. if the codes say nothing: building words in the title ("barnehage" → building, "ombygging" → renovation);
@@ -43,6 +45,7 @@ public static partial class TenderRules
         ("452627", WorkKind.Renovation),    // building alteration
         ("4526", WorkKind.Building),        // roofs and special trades (scaffolding, concrete, masonry)
         // 453: building installation.
+        ("45313", WorkKind.ElevatorWork),       // lift and escalator installation (E7e)
         ("45316", WorkKind.ElectricalLighting), // lighting and signalling (street lights)
         ("4531", WorkKind.ElectricalLighting),  // electrical installation
         ("45343", WorkKind.Renovation),         // fire-prevention installation (inside buildings)
@@ -142,8 +145,8 @@ public static partial class TenderRules
         return new TenderClass(WorkKind.Unclear, WorkKindBasis.None, null, framework);
     }
 
-    // The kind from the main code, or from the first specific code after general main codes; null if the
-    // codes say nothing (none, only general ones, or a main code we have no rule for).
+    // The kind from the first code a rule covers, skipping general codes and codes no rule covers (the main
+    // code comes first); null if the codes say nothing (none, or only general and uncovered codes).
     private static (WorkKind Kind, string Code)? FromCpv(string? cpvCodes)
     {
         var codes = (cpvCodes ?? "").Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
@@ -153,8 +156,11 @@ public static partial class TenderRules
             {
                 continue;
             }
-            // The first code that isn't general decides, or nothing does.
-            return KindOfCode(code) is { } kind ? (kind, code) : null;
+            // The first code a rule covers decides; codes no rule covers are skipped.
+            if (KindOfCode(code) is { } kind)
+            {
+                return (kind, code);
+            }
         }
         return null;
     }
@@ -190,7 +196,7 @@ public static partial class TenderRules
     [GeneratedRegex(@"\bLED\b|(?i:\w*belysning\b|\bgatelys\w*|\bveilys\w*|\blysanlegg\w*|\bladestasjon\w*|\bladepunkt\w*|\bladeanlegg\w*|\blighting\b|\bstreet ?lights?\b)")]
     private static partial Regex Lighting();
 
-    [GeneratedRegex(@"\b(\w*brøyting\w*|vinterdrift|vintervedlikehold|renhold\w*|snørydding|drift og vedlikehold|vaktmester\w*|serviceavtale\w*|snow clearing|cleaning|operation and maintenance)\b", RegexOptions.IgnoreCase)]
+    [GeneratedRegex(@"\b(\w*brøyting\w*|vinterdrift|vintervedlikehold|renhold\w*|snørydding|drift og vedlikehold|vaktmester\w*|serviceavtale\w*|\w*vedlikeholdsavtale\w*|\w*driftsavtale\w*|snow clearing|cleaning|operation and maintenance)\b", RegexOptions.IgnoreCase)]
     private static partial Regex Services();
 
     // Building words, used when the CPV codes say nothing (step 4). A building noun also marks a disagreement
@@ -214,7 +220,7 @@ public static partial class TenderRules
     private static partial Regex Demolition();
 
     // A title about a new building as well ("Totalentreprise for riving og nybygg") isn't demolition work only.
-    [GeneratedRegex(@"\b(nybygg\w*|oppføring|new build\w*)\b", RegexOptions.IgnoreCase)]
+    [GeneratedRegex(@"\b(nybygg\w*|oppføring|new build\w*|new construction)\b", RegexOptions.IgnoreCase)]
     private static partial Regex NewBuilding();
 
     [GeneratedRegex(@"\b(rammeavtale\w*|framework agreement\w*)", RegexOptions.IgnoreCase)]

@@ -45,6 +45,7 @@ public class TenderRulesTests
         Assert.Equal(WorkKind.Demolition, Classify("45262600,45000000", "Sunndal kommune - Riving av kommunale bygg 2027").Kind);
         Assert.Equal(WorkKind.Demolition, Classify("45110000", "Rivearbeider Verkseier Furulunds vei 44").Kind);
         Assert.Equal(WorkKind.Building, Classify("45210000,45111000", "Totalentreprise for riving og nybygg").Kind);
+        Assert.Equal(WorkKind.Building, Classify("45210000", "Turnkey contract for demolition and new construction").Kind);
     }
 
     [Fact]
@@ -138,5 +139,36 @@ public class TenderRulesTests
 
         Assert.Equal(WorkKind.Telecom, TenderRules.Classify(tender)!.Kind);
         Assert.Null(TenderRules.Classify(jobAd));
+    }
+
+    [Fact]
+    public void MaintenanceAndOperationAgreements_AreServices()
+    {
+        Assert.Equal(WorkKind.Services, Classify(null, "VVS-pumper: kjøps-, drifts- og vedlikeholdsavtale").Kind);
+        Assert.Equal(WorkKind.Services, Classify("45000000", "Driftsavtale for heisanlegg").Kind);
+    }
+
+    // ---- E7e ----
+
+    [Fact]
+    public void AMainCodeWithoutARule_IsSkipped_ForTheNextCodeWithOne()
+    {
+        // "PU-belegg": relining water pipes, with a materials main code (44) and pipe codes after it.
+        var work = Classify("44000000,44100000,45000000,45200000,65111000,45252126,45230000",
+            "RAMMEAVTALE PU – POLYURETAN (Gjennomføring av renovering av vannledninger med innvendig polyuretan)");
+
+        Assert.Equal(WorkKind.CivilWorks, work.Kind);
+        Assert.Equal("45252126", work.BasisValue);
+    }
+
+    [Fact]
+    public void ElevatorInstallation_IsElevatorWork_WhichNoRentalUses()
+    {
+        var work = Classify("45313000,45313100,45300000", "Utskifting av eksisterende heis i Gjerdrum herredshus");
+
+        Assert.Equal(WorkKind.ElevatorWork, work.Kind);
+        Assert.False(ProspectResearch.Core.Fit.WorkTypes.UsesAny(work.Kind, Enum.GetValues<ProspectResearch.Core.Fit.RentalCategory>()));
+        // A lifting-equipment main code (42) is skipped: the elevator code after it decides.
+        Assert.Equal(WorkKind.ElevatorWork, Classify("42410000,45313000,42000000", "Utskiftning av heis - Martina Hansens Hospital").Kind);
     }
 }
