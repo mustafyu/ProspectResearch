@@ -1,5 +1,6 @@
 using ProspectResearch.Core.Events;
 using ProspectResearch.Core.Fit;
+using ProspectResearch.Core.Models;
 using ProspectResearch.Core.Overview;
 
 namespace ProspectResearch.Core.Leads;
@@ -42,6 +43,12 @@ public class LeadSearch
     public const int RecentDays = 21;
 
     /// <summary>
+    /// A contract won by at least this many companies on one notice (a framework agreement with several
+    /// suppliers) is shown as one row for the notice, listing the winners, instead of one row per company (E7e).
+    /// </summary>
+    public const int SharedNoticeWinners = 3;
+
+    /// <summary>
     /// How many days back a contract won counts as recent. Its own number, because the work after an award
     /// can start weeks or months later: a first guess (21, like the rest), to check with rental firms.
     /// </summary>
@@ -79,22 +86,35 @@ public class LeadSearch
         // Each event with its distance from the fit filter. (A record row is its own key: two rows are only
         // equal if they hold the very same saved event.)
         var fits = checkedRows.ToDictionary(c => c.Row, c => c.Fit);
-        LeadEvent ToLeadEvent(EventRow row) => LeadEvent.From(row, fits[row]);
+        var winners = WinnersPerNotice(rows);
+        LeadEvent ToLeadEvent(EventRow row) => LeadEvent.From(row, fits[row]) with
+        {
+            WinnersOnNotice = Math.Max(1, winners.GetValueOrDefault((row.Event.Source, row.Event.SourceId), []).Count),
+        };
 
         var hiddenForWork = checkedRows.Where(c => c.Fit.Reason == FitReason.WorkKindNotRented).Select(c => c.Row).ToList();
         return new LeadSearchResult
         {
-            Leads = BuildLeads(fitting, ToLeadEvent),
+            Leads = BuildLeads(fitting, ToLeadEvent, winners),
             Hidden = hidden,
-            HiddenLeads = BuildLeads(hiddenForWork, ToLeadEvent),
+            HiddenLeads = BuildLeads(hiddenForWork, ToLeadEvent, winners),
         };
     }
 
-    // Steps 3–5 for a set of rows: merge TED/Doffin duplicates, make the leads (projects and contractors), and
-    // put them in timing order.
-    private static List<Lead> BuildLeads(List<EventRow> rows, Func<EventRow, LeadEvent> toLeadEvent)
+    // Steps 3–5 for a set of rows: merge TED/Doffin duplicates, make the leads (projects, notices with several
+    // winners, and contractors), and put them in timing order.
+    private static List<Lead> BuildLeads(List<EventRow> rows, Func<EventRow, LeadEvent> toLeadEvent,
+        Dictionary<(string Source, string SourceId), List<string>> winners)
     {
         var leads = new List<Lead>();
+
+        // Contracts won by several companies on one notice: one row per notice (E7e).
+        var shared = rows
+            .Where(r => r.Event.Type == EventType.ContractWon
+                        && winners.GetValueOrDefault((r.Event.Source, r.Event.SourceId), []).Count >= SharedNoticeWinners)
+            .ToList();
+        leads.AddRange(SharedNoticeLeads(shared, toLeadEvent, winners));
+        rows = rows.Except(shared).ToList();
         var tenders = rows.Where(r => r.Event.Type == EventType.OpenTender);
         foreach (var tender in EventMerger.Merge(tenders, toLeadEvent))
         {
@@ -136,6 +156,76 @@ public class LeadSearch
             .ThenBy(l => l.Category == LeadCategory.OpenTender ? (l.Main.Deadline ?? DateOnly.MaxValue).DayNumber : -l.Main.PublishedOn.DayNumber)
             .ThenBy(l => l.Name)
             .ToList();
+    }
+
+    // The names of the companies that won on each award notice (one event per winner), by source and notice
+    // ID: Brønnøysund's name when known, else the source's, in alphabetical order.
+    private static Dictionary<(string Source, string SourceId), List<string>> WinnersPerNotice(IEnumerable<EventRow> rows)
+    {
+        return rows
+            .Where(r => r.Event.Type == EventType.ContractWon && r.Event.ContractorKey != "")
+            .GroupBy(r => (r.Event.Source, r.Event.SourceId))
+            .ToDictionary(g => g.Key, g => g
+                .GroupBy(r => r.Event.ContractorKey)
+                .Select(WinnerName)
+                .Order()
+                .ToList());
+    }
+
+    // One winner's name: Brønnøysund's if known, else the source's.
+    private static string WinnerName(IEnumerable<EventRow> rowsOfOneWinner)
+    {
+        foreach (var row in rowsOfOneWinner)
+        {
+            if (row.Contractor is { Found: true, Name: { } registered } && registered != "")
+            {
+                return registered;
+            }
+        }
+        return rowsOfOneWinner.Select(r => r.Event.ContractorName).FirstOrDefault(n => !string.IsNullOrWhiteSpace(n)) ?? "Ukjent firma";
+    }
+
+    // One row per notice with several winners. The same agreement on TED and Doffin (same buyer, a winner in
+    // common, published within EventMerger.AwardDaysApart) is one row with both links, Doffin's facts first.
+    private static List<Lead> SharedNoticeLeads(List<EventRow> rows, Func<EventRow, LeadEvent> toLeadEvent,
+        Dictionary<(string Source, string SourceId), List<string>> winners)
+    {
+        // One entry per notice (its first row stands for it), Doffin's notices first.
+        var notices = rows
+            .GroupBy(r => (r.Event.Source, r.Event.SourceId))
+            .Select(g => (Key: g.Key, Row: g.First(), Winners: g.Select(r => r.Event.ContractorKey).ToHashSet()))
+            .OrderBy(n => n.Key.Source == DataSources.Doffin ? 0 : 1)
+            .ToList();
+
+        var made = new List<(Lead Lead, EventRow Row, HashSet<string> Winners)>();
+        foreach (var notice in notices)
+        {
+            var e = notice.Row.Event;
+            var same = made.FindIndex(m => m.Row.Event.Source != e.Source
+                && m.Row.Event.BuyerOrgNumber != null && m.Row.Event.BuyerOrgNumber == e.BuyerOrgNumber
+                && m.Winners.Overlaps(notice.Winners)
+                && Math.Abs(m.Row.Event.PublishedOn.DayNumber - e.PublishedOn.DayNumber) <= EventMerger.AwardDaysApart);
+            if (same >= 0)
+            {
+                // The same agreement from the other source: only add its link to the row already made.
+                var existing = made[same];
+                var main = existing.Lead.Main;
+                var withLink = main with { Sources = [.. main.Sources, .. toLeadEvent(notice.Row).Sources] };
+                made[same] = (existing.Lead with { Events = [withLink] }, existing.Row, existing.Winners);
+                continue;
+            }
+
+            var leadEvent = toLeadEvent(notice.Row);
+            made.Add((new Lead
+            {
+                Category = LeadCategory.ContractWon,
+                Name = leadEvent.Title,
+                Events = [leadEvent],
+                Risk = RiskRule.Assess(null),
+                Winners = winners.GetValueOrDefault(notice.Key, []),
+            }, notice.Row, notice.Winners));
+        }
+        return made.Select(m => m.Lead).ToList();
     }
 
     /// <summary>Which timing group an event type belongs to.</summary>

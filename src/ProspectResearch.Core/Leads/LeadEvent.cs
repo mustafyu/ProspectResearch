@@ -20,6 +20,12 @@ public record LeadEvent
     public required DateOnly PublishedOn { get; init; }
     public DateOnly? Deadline { get; init; }
     public decimal? ValueNok { get; init; }
+
+    /// <summary>
+    /// For a contract won: how many companies won on the same notice (a framework agreement with several
+    /// suppliers). The value is then the whole agreement's, not this company's share (E7d). 1 otherwise.
+    /// </summary>
+    public int WinnersOnNotice { get; init; } = 1;
     public required string BuyerName { get; init; }
 
     /// <summary>The county of the work, and whether it comes from the buyer's address (see EventOverview).</summary>

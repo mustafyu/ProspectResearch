@@ -147,6 +147,49 @@ public class LeadSearchTests : IAsyncLifetime
     }
 
     [Fact]
+    public async Task AContractWithSeveralWinners_SaysHowManyShareTheValue()
+    {
+        // One framework agreement notice, two winners, one value for the whole agreement.
+        await _organisations.SaveAsync(
+        [
+            new Organisation { OrgNumber = "910000004", Found = true, Name = "AKKURAT BYGG AS", IndustryCode = "41.000", CountyNumber = "15" },
+        ]);
+        var first = Event("a-frame", EventType.ContractWon, "Rammeavtale bygg", winner: "914366240", published: new DateOnly(2026, 11, 2));
+        var second = Event("a-frame", EventType.ContractWon, "Rammeavtale bygg", winner: "910000004", published: new DateOnly(2026, 11, 2));
+        first.ValueNok = second.ValueNok = 500_000_000;
+        await _events.SaveAsync([first, second]);
+
+        var leads = (await Search()).Leads;
+
+        var shared = leads.Single(l => l.OrgNumber == "910000004").Main;
+        Assert.Equal(2, shared.WinnersOnNotice);
+        Assert.Equal(1, leads.Single(l => l.Name == "Barnehage").Main.WinnersOnNotice); // a tender
+    }
+
+    [Fact]
+    public async Task AContractWonByThreeCompanies_IsOneRow_ListingTheWinners()
+    {
+        // One framework agreement notice, three building contractors in Møre og Romsdal.
+        await _organisations.SaveAsync(
+        [
+            new Organisation { OrgNumber = "910000004", Found = true, Name = "AKKURAT BYGG AS", IndustryCode = "41.000", CountyNumber = "15" },
+            new Organisation { OrgNumber = "910000012", Found = true, Name = "FOR SENT BYGG AS", IndustryCode = "41.000", CountyNumber = "15" },
+        ]);
+        var notice = new[] { "914366240", "910000004", "910000012" }
+            .Select(winner => Event("a-three", EventType.ContractWon, "Rammeavtale byggarbeider", winner: winner, published: new DateOnly(2026, 11, 3)))
+            .ToList();
+        await _events.SaveAsync(notice);
+
+        var leads = (await Search()).Leads;
+
+        var row = Assert.Single(leads, l => l.Winners.Count > 0);
+        Assert.Equal("Rammeavtale byggarbeider", row.Name);
+        Assert.Equal(LeadCategory.ContractWon, row.Category);
+        Assert.Equal(["AKKURAT BYGG AS", "EKSEMPEL BYGG AS", "FOR SENT BYGG AS"], row.Winners);
+        Assert.DoesNotContain(leads, l => l.OrgNumber == "910000004"); // no separate row for a winner
+    }
+
+    [Fact]
     public async Task AnIncompleteSetup_IsRefused()
     {
         var empty = ScaffoldingInMoreOgRomsdal with { Rents = new HashSet<RentalCategory>() };

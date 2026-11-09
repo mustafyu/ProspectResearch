@@ -37,6 +37,13 @@ public record Lead
     /// <summary>What recently happened, most important first (the first one is the row's "Hva skjedde").</summary>
     public required IReadOnlyList<LeadEvent> Events { get; init; }
 
+    /// <summary>
+    /// For a contract won by several companies on one notice (LeadSearch.SharedNoticeWinners or more; usually
+    /// a framework agreement): the row is the notice, named by its title, and these are the winners' names
+    /// (Brønnøysund's when known). Empty for every other row. (E7e)
+    /// </summary>
+    public IReadOnlyList<string> Winners { get; init; } = [];
+
     /// <summary>The risk flag (never changes the order).</summary>
     public required RiskFlag Risk { get; init; }
 
