@@ -18,7 +18,8 @@ Each row also gets a one-line reason (in Norwegian or English) saying what the l
 
 ## Rules for all six types
 
-- **Always bad:** service, maintenance, inspection, supply only (goods without building work), consultancy and design, and IT. This holds even when the notice has a construction CPV code.
+- **Always bad:** service (inspection, servicing equipment, operation, deliveries), supply only (goods without building work), consultancy and design, and IT. This holds even when the notice has a construction CPV code.
+- **Physical repair and rehabilitation is building work** (bridges, pipes, roofs, concrete), even when the notice calls it "vedlikehold": judge it like any other building or civil work. (Corrected 2026-11-09.)
 - **Framework agreements:** good when they're for building or craft work (carpentry, painting, plumbing, electrical installation, roofing); bad when they're for service only.
 - **Tenders to hire equipment** ("STILLAS – leie av stillas", modular buildings, barracks, site huts): good for the matching type, and tagged **"Leie av utstyr"** so they stand out. They're a direct chance to bid, not a hint about a contractor.
 
@@ -26,12 +27,14 @@ Each row also gets a one-line reason (in Norwegian or English) saying what the l
 
 | Type | Good when the work is… | Bad when it's… |
 |---|---|---|
-| **Lifts** | at height: new buildings, renovation, facades, roofs; electrical, lighting and ventilation only as **installation work at height** | ground work, pipes, roads; electrical, lighting or ventilation **service** |
-| **Scaffolding** | facades, roofs, masonry, outside painting, new buildings, building demolition | interiors only, ground work |
+| **Lifts** | at height: new buildings, renovation, facades, roofs; electrical, lighting and ventilation only as **installation work at height** | ground work, pipes, roads; electrical, lighting or ventilation **service**; **plumbing** framework agreements (electrician framework agreements: usikker) |
+| **Scaffolding** | facades, roofs, masonry, outside painting, new buildings, building demolition, **bridges** (new and rehabilitation; lifts: usikker) | interiors only, ground work |
 | **Site huts** | any site with a crew for weeks: building, civil works, roads, pipes, demolition; broadband **only with a crew on site for weeks** | services, supplies, short jobs; broadband **subsidy competitions** ("støtteberettigede områder", "tilskuddsordning") |
 | **Toilets** | like site huts, plus short outdoor jobs | services, supplies |
 | **Dehumidifiers** | new buildings (drying), renovation, water damage | civil works, outdoor work |
 | **Lighting towers** | outdoor civil works (roads, rail, groundworks, pipes, bridges, harbours), and **outdoor building sites in winter** | indoor work |
+
+**Usikker until the rental firms are asked:** road operation contracts ("driftskontrakt", "drift og utbedring av riksvei") for site huts, toilets and lighting towers (bad for the other types).
 
 ## How quality is measured
 
