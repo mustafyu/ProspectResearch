@@ -158,9 +158,20 @@ export type PlaceBasis = "none" | "source" | "buyer" | "company" | "county" | "b
 export type RiskLevel = "unknown" | "green" | "yellow" | "red";
 export type HiddenReason = "outsideArea" | "placeUnknown" | "bankrupt" | "bigContractor" | "workNotRented" | "workKindNotRented" | "jobNotOnSite" | "openersOff";
 
-// The kind of work of a tender or contract (Core's TenderRules), what decided it, and the "Rammeavtale" tag.
-export type WorkKind = "unclear" | "building" | "renovation" | "civilWorks" | "demolition" | "electricalLighting" | "telecom" | "services" | "elevatorWork";
-export type Work = { kind: WorkKind; basis: "none" | "title" | "cpv" | "ai"; basisValue: string | null; isFrameworkAgreement: boolean };
+// The kind of work of a tender or contract (Core's TenderRules), what decided it, the "Rammeavtale" and
+// "Leie av utstyr" tags, and whether the AI's verdict decided it (with the words it's based on).
+export type WorkKind =
+  | "unclear" | "building" | "renovation" | "civilWorks" | "demolition" | "electricalLighting" | "telecom" | "services"
+  | "elevatorWork" | "subsidyCompetition" | "supplyOrConsultancy" | "roadOperation" | "equipmentHire";
+export type Work = {
+  kind: WorkKind;
+  basis: "none" | "title" | "cpv" | "description" | "ai";
+  basisValue: string | null;
+  isFrameworkAgreement: boolean;
+  isEquipmentHire: boolean;
+  decidedByAi: boolean;
+  aiQuote: string | null;
+};
 
 // Dates come as "2026-11-14" (a day, no time).
 export type LeadEvent = {
@@ -178,6 +189,7 @@ export type LeadEvent = {
   depot: string | null;
   newInArea: string | null;
   work: Work | null; // null for job ads, new companies and new leaders
+  unsure: boolean; // shown, but nobody can tell if the work uses what the customer rents: tagged "usikker"
   sources: { source: string; url: string }[];
 };
 

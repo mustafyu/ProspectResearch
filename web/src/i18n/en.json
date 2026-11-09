@@ -319,8 +319,20 @@
         "electricalLighting": "electrical and lighting",
         "telecom": "broadband and telecom",
         "services": "operation and services",
-        "elevatorWork": "lift and elevator work"
-      }
+        "elevatorWork": "lift and elevator work",
+        "subsidyCompetition": "subsidy competition",
+        "supplyOrConsultancy": "supplies or consultancy",
+        "roadOperation": "road operation contract",
+        "equipmentHire": "hire of equipment you don’t rent out"
+      },
+      "equipmentHire": "Equipment hire",
+      "unsure": "Unsure",
+      "basisDescription": "(from the description: “{value}”)",
+      "hiddenByAi": "Hidden: the AI judged that the work doesn’t use what you rent (from the text: “{value}”)",
+      "hiddenByAiNoQuote": "Hidden: the AI judged that the work doesn’t use what you rent",
+      "unsureByAi": "Unsure: the AI couldn’t tell from the text whether the work uses what you rent (“{value}”)",
+      "unsureByAiNoQuote": "Unsure: the AI couldn’t tell from the text whether the work uses what you rent",
+      "unsureByRule": "Unsure: {kind}, not settled whether it uses what you rent"
     },
     "errors": {
       "noRentals": "Choose at least one kind of equipment.",

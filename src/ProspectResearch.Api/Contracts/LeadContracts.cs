@@ -67,14 +67,20 @@ public record LeadEventDto(
     string? Depot,
     string? NewInArea,
     WorkDto? Work,
+    bool Unsure,
     List<SourceDto> Sources);
 
 /// <summary>
 /// The kind of work of a tender or contract (Core's TenderRules): Kind = "unclear", "building", "renovation",
-/// "civilWorks", "demolition", "electricalLighting", "telecom" or "services"; Basis = "title", "cpv" or "none",
-/// and BasisValue the word or CPV code that decided it; IsFrameworkAgreement for the "Rammeavtale" tag.
+/// "civilWorks", "demolition", "electricalLighting", "telecom", "services", "elevatorWork",
+/// "subsidyCompetition", "supplyOrConsultancy", "roadOperation" or "equipmentHire"; Basis = "title", "cpv",
+/// "description", "ai" or "none", and BasisValue the word or CPV code that decided it; IsFrameworkAgreement for
+/// the "Rammeavtale" tag, IsEquipmentHire for "Leie av utstyr"; DecidedByAi when the AI's verdict decided
+/// whether it's shown (Q5), with AiQuote the words from the notice it's based on.
+/// (LeadEventDto.Unsure: shown, tagged "usikker".)
 /// </summary>
-public record WorkDto(string Kind, string Basis, string? BasisValue, bool IsFrameworkAgreement);
+public record WorkDto(string Kind, string Basis, string? BasisValue, bool IsFrameworkAgreement, bool IsEquipmentHire,
+    bool DecidedByAi, string? AiQuote);
 
 /// <summary>Where a fact comes from, with a link to check it.</summary>
 public record SourceDto(string Source, string Url);

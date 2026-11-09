@@ -152,6 +152,8 @@ public static partial class EventMerger
             DistanceKm = main.DistanceKm ?? other.DistanceKm,
             NearestDepot = main.NearestDepot ?? other.NearestDepot,
             Work = MergeWork(main.Work, other.Work),
+            // Usikker only if neither copy is a clear yes.
+            IsUnsure = main.IsUnsure && other.IsUnsure,
             Sources = [.. main.Sources, .. other.Sources],
         }, ordered);
     }

@@ -161,10 +161,16 @@ function LeadRow({ lead, day, lang, text, showWhyHidden }: RowProps) {
           {!isProject && <RiskDot level={lead.risk.level} reason={lead.risk.reason} text={text} />}
           <span className="font-medium">{isProject ? lead.name : formatName(lead.name)}</span>
           {main.work?.isFrameworkAgreement && <Badge variant="secondary">{text.work.framework}</Badge>}
+          {main.work?.isEquipmentHire && <Badge variant="secondary">{text.work.equipmentHire}</Badge>}
+          {!showWhyHidden && main.unsure && <Badge variant="outline">{text.work.unsure}</Badge>}
         </div>
         {showWhyHidden && main.work && <div className="text-xs text-muted-foreground">{whyHidden(main.work, text)}</div>}
+        {/* Usikker (Q5): the AI couldn't tell from the text, or the guide leaves this kind of work open. */}
+        {!showWhyHidden && main.unsure && main.work && (
+          <div className="text-xs text-muted-foreground">{whyUnsure(main.work, text)}</div>
+        )}
         {/* Neither the rules nor the AI check could tell the kind of work (or the check hasn't run): shown, and said so. */}
-        {!showWhyHidden && main.work?.kind === "unclear" && (
+        {!showWhyHidden && !main.unsure && main.work?.kind === "unclear" && !main.work.decidedByAi && (
           <div className="text-xs text-muted-foreground">{text.work.unclear}</div>
         )}
         {!isProject && main.title && <div className="text-sm">{main.title}</div>}
@@ -227,16 +233,31 @@ function Place({ event, text }: { event: LeadEvent; text: LeadTexts }) {
   );
 }
 
-// Why a tender or contract was hidden: "Skjult: bredbånd og tele (ut fra tittelen: «bredbånd»)".
+// Why a tender or contract was hidden: "Skjult: bredbånd og tele (ut fra tittelen: «bredbånd»)", or the AI's
+// verdict: "Skjult: AI vurderte at arbeidet ikke bruker det du leier ut (ut fra teksten: «…»)".
 function whyHidden(work: Work, text: LeadTexts): string {
   const t = text.work;
+  if (work.decidedByAi) {
+    return work.aiQuote ? fill(t.hiddenByAi, { value: work.aiQuote }) : t.hiddenByAiNoQuote;
+  }
   const value = { value: work.basisValue ?? "" };
   const basis =
     work.basis === "title" ? fill(t.basisTitle, value)
     : work.basis === "cpv" ? fill(t.basisCpv, value)
+    : work.basis === "description" ? fill(t.basisDescription, value)
     : work.basis === "ai" ? fill(t.basisAi, value)
     : "";
   return fill(t.hiddenBecause, { kind: t.kinds[work.kind], basis }).trim();
+}
+
+// Why a shown row is usikker: the AI couldn't tell ("ut fra teksten: «…»"), or the guide leaves the kind of
+// work open for what the customer rents (e.g. road operation contracts).
+function whyUnsure(work: Work, text: LeadTexts): string {
+  const t = text.work;
+  if (work.decidedByAi) {
+    return work.aiQuote ? fill(t.unsureByAi, { value: work.aiQuote }) : t.unsureByAiNoQuote;
+  }
+  return fill(t.unsureByRule, { kind: t.kinds[work.kind] });
 }
 
 // The "Status" column: a fact with a date.

@@ -319,8 +319,20 @@
         "electricalLighting": "elektro og belysning",
         "telecom": "bredbånd og tele",
         "services": "drift og tjenester",
-        "elevatorWork": "heisarbeid"
-      }
+        "elevatorWork": "heisarbeid",
+        "subsidyCompetition": "tilskuddskonkurranse",
+        "supplyOrConsultancy": "leveranse eller rådgivning",
+        "roadOperation": "driftskontrakt for vei",
+        "equipmentHire": "leie av utstyr dere ikke leier ut"
+      },
+      "equipmentHire": "Leie av utstyr",
+      "unsure": "Usikker",
+      "basisDescription": "(ut fra beskrivelsen: «{value}»)",
+      "hiddenByAi": "Skjult: AI vurderte at arbeidet ikke bruker det du leier ut (ut fra teksten: «{value}»)",
+      "hiddenByAiNoQuote": "Skjult: AI vurderte at arbeidet ikke bruker det du leier ut",
+      "unsureByAi": "Usikker: AI kunne ikke avgjøre ut fra teksten om arbeidet bruker det du leier ut («{value}»)",
+      "unsureByAiNoQuote": "Usikker: AI kunne ikke avgjøre ut fra teksten om arbeidet bruker det du leier ut",
+      "unsureByRule": "Usikker: {kind}, ikke avklart om det bruker det du leier ut"
     },
     "errors": {
       "noRentals": "Velg minst én type utstyr.",

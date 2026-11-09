@@ -104,7 +104,11 @@ public static class LeadEndpoints
             Code(e.Type), e.Title, e.PublishedOn, e.Deadline, e.ValueNok, e.WinnersOnNotice, e.BuyerName,
             Counties.NameOf(e.CountyNumber), e.PlaceName, Code(e.PlaceBasis),
             e.DistanceKm is { } km ? Math.Round(km, 1) : null, e.NearestDepot?.Name, e.NewInAreaReason,
-            e.Work is { } work ? new WorkDto(Code(work.Kind), Code(work.Basis), work.BasisValue, work.IsFrameworkAgreement) : null,
+            e.Work is { } work
+                ? new WorkDto(Code(work.Kind), Code(work.Basis), work.BasisValue, work.IsFrameworkAgreement, work.IsEquipmentHire,
+                    TenderFit.DecidedByAi(work), work.Ai?.Quote)
+                : null,
+            e.IsUnsure,
             e.Sources.Select(s => new SourceDto(s.Source, s.Url)).ToList());
     }
 

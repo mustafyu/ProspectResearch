@@ -49,6 +49,12 @@ public record LeadEvent
     /// </summary>
     public TenderClass? Work { get; init; }
 
+    /// <summary>
+    /// Shown, but nobody can tell whether the work uses what this customer rents (FitResult.IsUnsure, Q5):
+    /// tagged "usikker" on the page.
+    /// </summary>
+    public bool IsUnsure { get; init; }
+
     /// <summary>Every source that has it, main one first (e.g. Doffin, then TED).</summary>
     public required IReadOnlyList<EventSource> Sources { get; init; }
 
@@ -72,6 +78,7 @@ public record LeadEvent
             PlaceBasis = row.WorkPlaceBasis,
             DistanceKm = fit?.DistanceKm,
             NearestDepot = fit?.NearestDepot,
+            IsUnsure = fit?.IsUnsure == true,
             Sources = [new EventSource(e.Source, e.SourceUrl)],
         };
     }
