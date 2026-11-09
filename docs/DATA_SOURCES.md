@@ -228,3 +228,40 @@ What the rules can't sort is read by `claude-haiku-5-5` (`Relevance/TenderChecke
 - **First prompt, hand-checked (97 notices):** 92 sorted with a quote, 5 left unclear. Two systematic mistakes: craft framework agreements ("Rammeavtale på malertjenester", "rørleggertjenester") were called services because of the word "tjenester", and tenders to *hire* scaffolding or modular buildings were called services or building. Fixed in prompt version 2: craft work on buildings is renovation, hiring equipment, scaffolding or modules is unclear (shown). Version 2: 88 of 100 sorted, the craft agreements are renovation, the hire tenders are shown.
 - **Effect** (depot in the centre, 30 km, scaffolding and lifts; rules → rules + AI): Oslo 81 → 80 shown, unclear 7 → 0; Bergen 36 → 30 shown, unclear 8 → 1; Stavanger 11 → 10 shown, unclear 3 → 0. What the AI hid, each with its quote: buying food gas, pipe pressure testing, road operation contracts, airport asphalt, service agreements (automation, fences), a pedestrian bridge (civil works; whether bridges need scaffolding is a question for the rental firm).
 - **Found on the way:** public tenders to **hire** scaffolding ("STILLAS – leie av stillas"), modular buildings and barracks exist. They are direct sales opportunities for a rental firm, not leads about contractors. Not built; a question for the rental firm interviews.
+
+## The lists checked by hand before the rental firm interviews (E7d, 2026-11-08)
+
+One depot in each city centre (Oslo, Bergen, Stavanger), 30 km, two setups: scaffolding + lifts, and site huts + toilets. Data: the real database with Doffin refilled (codes and descriptions) and the AI check run (37 notices, NOK 0.02).
+
+- **Found and fixed:**
+  - **The same tender 2–3 times.** Doffin publishes corrections and moved deadlines as new notices; TED and Doffin weren't merged when their deadlines differed or when one buyer had two tenders on the same deadline ("Himlingsarbeider 2571/2572"). Now: within one source, only the newest notice with the same buyer and title is kept; TED and Doffin are also merged on the buyer plus a project number both titles have ("1263101", "U2940", "EFU-10988"; a year alone doesn't count).
+  - **Oslo rows without a distance** (25 of 79): Oslo is both a county and a municipality, so "county Oslo" now gives the place (Oslo, "fylke og kommune"). Bergen and Stavanger keep their county-only rows (national buyers like Statens vegvesen, Helse Vest).
+  - **A framework agreement's value on every winner** ("NOK 500 M" on four ventilation firms): now "NOK 500 M (hele avtalen, 4 leverandører)".
+  - **Big installers shown as small:** Bravida, Caverion, Assemblin and GK's group companies are on the big contractor list (Assemblin Caverion Norge has 118 employees and no revenue in Brønnøysund, so only its name tells).
+  - Rules: "vedlikeholdsavtale"/"driftsavtale" = services; "demolition and new construction" = building.
+- **The lists after the fixes:**
+
+  | City | Scaffolding + lifts | Site huts + toilets | Without a distance |
+  |---|---|---|---|
+  | Oslo | 72 (27 tenders, 7 contracts won, 40 job ads/new companies/leaders) | 79 (30, 9, 42) | 0 |
+  | Bergen | 32 (14, 1, 17) | 47 (26, 1, 21) | 9 / 17 |
+  | Stavanger | 11 (7, 1, 3) | 18 (13, 1, 5) | 6 / 7 |
+
+- **Contracts won by window** (rows = contractors; same depots and setups, 2026-11-08):
+
+  | City | 21 days | 60 days | 90 days |
+  |---|---|---|---|
+  | Oslo | 7 / 9 | 10 / 15 | 13 / 19 |
+  | Bergen | 1 / 1 | 2 / 4 | 2 / 4 |
+  | Stavanger | 1 / 1 | 3 / 4 | 6 / 7 |
+
+  (scaffolding + lifts / site huts + toilets.) Outside Oslo, 21 days gives about one contract won per list.
+- **Left as it is:** two different contracts with near-identical titles (Bærum kulturhus: steelwork and stage technology) stay two rows; TED's "qualification phase" notice next to its first notice (different title and value) isn't merged.
+
+## Oslo list tightened after a hand read (E7e, 2026-11-08)
+
+The user read all 89 Oslo rows (scaffolding + lifts, 30 km) and found about 20 useful: 51 rows were job ads and new companies from trades that don't use scaffolding or lifts (tiles, plumbing, heat pumps), plus office jobs.
+
+- **NAV's occupation field (checked on real entries):** every ad entry has `categoryList` with an ESCO, a JANZZ and a **STYRK08** code (e.g. 2261 dentist, 7115 carpenter), and `occupationCategories` (e.g. "Helse og sosial / Tannhelse"). Only the STYRK08 code is stored. Site jobs = 7xxx (crafts), 83xx (machine operators, drivers), 93xx (construction labourers), 1323/3123 (construction managers, foremen). Refetching three weeks of ads (7,646, about 35 minutes) gave 183 of 199 contractor ads a code.
+- **SN2025 trade codes (Brønnøysund, 2026-11-08):** 41.000 Oppføring av bygninger (25,431 companies), 43.410 Takarbeid (1,626), 43.420 Annen spesialisert byggevirksomhet ved oppføring av bygninger (277), 43.340 Maler- og glassarbeid (5,065), 43.910 **Murerarbeid** (1,216; in SN2007 43.91 was roofing), 43.990 Annen spesialisert bygge- og anleggsvirksomhet (3,648).
+- **Oslo after the changes** (same depot and setup, data from 8 November): **46 rows: 27 open tenders, 4 contracts won, 15 other signals** (job ads, new companies, new leaders). Hidden: 24 events from trades that don't fit, 10 office/sales jobs, 23 tenders and contracts for work that doesn't use scaffolding or lifts (PU relining of water pipes is now one of them: civil works by its pipe code), 3 big contractors. The ventilation framework agreement is one row: "NOK 800 M (hele avtalen, 7 leverandører)" with the winners' names. 6 national-buyer tenders show "sted ikke kjent" instead of a distance to the head office.
