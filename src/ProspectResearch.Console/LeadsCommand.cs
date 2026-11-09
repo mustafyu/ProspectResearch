@@ -20,7 +20,8 @@ using ProspectResearch.Core.Relevance;
 /// --depot: one or more addresses, separated by ";" (found with Kartverket; check the address it prints).
 /// --radius: km in a straight line (e.g. 15, 30, 50) or "county" (the whole county of each depot); default 50.
 /// --rents: lifts, site-huts, scaffolding, dehumidifiers, toilets, lighting-towers. Add "--database &lt;path&gt;"
-/// for another database file, and "--show-hidden" to also list the tenders and contracts hidden for their kind
+/// for another database file, "--include-openers" to also show job ads, new companies and new leaders (off by
+/// default), and "--show-hidden" to also list the tenders and contracts hidden for their kind
 /// of work (E7b). Run "collect" first. The texts are Norwegian, as on the website.
 /// </summary>
 public static class LeadsCommand
@@ -69,6 +70,7 @@ public static class LeadsCommand
             Depots = depots,
             RadiusKm = radius,
             IncludeBigContractors = args.Contains("--include-big"),
+            IncludeOpeners = args.Contains("--include-openers"),
         };
         if (profile.Validate() is { Count: > 0 } problems)
         {
@@ -261,6 +263,7 @@ public static class LeadsCommand
     {
         FitReason.WorkKindNotRented => "arbeidstype dere ikke leier ut til (vis med --show-hidden)",
         FitReason.JobNotOnSite => "stillinger som ikke er på byggeplass (kontor, salg ...)",
+        FitReason.OpenersOff => "stillingsannonser, nye firma og nye ledere (vis med --include-openers)",
         FitReason.OutsideArea => "utenfor området",
         FitReason.PlaceUnknown => "sted ikke kjent",
         FitReason.Bankrupt => "konkurs eller under avvikling",

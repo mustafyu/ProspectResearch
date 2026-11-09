@@ -8,9 +8,11 @@ namespace ProspectResearch.Api.Contracts;
 /// <summary>
 /// What the website sends: what the firm rents (codes: lifts, siteHuts, scaffolding, dehumidifiers, toilets,
 /// lightingTowers), its depot addresses (found with Kartverket), the radius in km (null = the whole county of
-/// each depot) and whether to show the big contractors.
+/// each depot), whether to show the big contractors, and whether to show job ads, new companies and new leaders
+/// too (IncludeOpeners, off by default).
 /// </summary>
-public record LeadSearchRequest(List<string>? Rents, List<string>? Depots, int? RadiusKm, bool IncludeBigContractors = false);
+public record LeadSearchRequest(List<string>? Rents, List<string>? Depots, int? RadiusKm, bool IncludeBigContractors = false,
+    bool IncludeOpeners = false);
 
 /// <summary>
 /// The answer: the depots as Kartverket found them, the leads in order, what the filter hid (counted, and the
@@ -79,6 +81,6 @@ public record SourceDto(string Source, string Url);
 
 /// <summary>
 /// What the fit filter hid: Reason = "outsideArea", "placeUnknown", "bankrupt", "bigContractor",
-/// "workNotRented", "workKindNotRented" or "jobNotOnSite"; how many events and how many companies.
+/// "workNotRented", "workKindNotRented", "jobNotOnSite" or "openersOff"; how many events and how many companies.
 /// </summary>
 public record HiddenDto(string Reason, int Events, int Companies);

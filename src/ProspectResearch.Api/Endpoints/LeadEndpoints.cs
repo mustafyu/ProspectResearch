@@ -72,6 +72,7 @@ public static class LeadEndpoints
             Depots = found.Select(f => new Depot(f.Text, f.MunicipalityNumber, f.Point)).ToList(),
             RadiusKm = request.RadiusKm,
             IncludeBigContractors = request.IncludeBigContractors,
+            IncludeOpeners = request.IncludeOpeners,
         };
         if (profile.Validate() is { Count: > 0 } problems)
         {
