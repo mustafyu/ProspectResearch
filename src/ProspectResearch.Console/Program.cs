@@ -31,6 +31,16 @@ switch (args[0])
         await LeadsCommand.RunAsync(args);
         break;
 
+    // "relevance-set" turns a labelled review file into the test set; "evaluate-relevance" measures the search
+    // against it (see RelevanceSetCommand.cs and EvaluateRelevanceCommand.cs). The exit code says if the gate passed.
+    case "relevance-set":
+        await RelevanceSetCommand.RunAsync(args);
+        break;
+
+    case "evaluate-relevance":
+        Environment.ExitCode = await EvaluateRelevanceCommand.RunAsync(args);
+        break;
+
     // "export-review" writes the quality review's rows to a CSV file for labelling (see ExportReviewCommand.cs).
     case "export-review":
         await ExportReviewCommand.RunAsync(args);

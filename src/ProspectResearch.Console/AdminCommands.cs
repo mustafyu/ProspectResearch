@@ -169,6 +169,8 @@ public static class AdminCommands
         Console.WriteLine("                  new daglig leder (Brønnøysund), then the Brønnøysund facts");
         Console.WriteLine("                  (or: collect ted, doffin, nav, brreg or organisations; add --from-scratch to read everything again)");
         Console.WriteLine("  events          list the collected events in one county, e.g. events --county 15 (add --days 60)");
+        Console.WriteLine("  evaluate-relevance  precision/recall per rental type against the test set, saved in docs/test-runs (--name, --compare)");
+        Console.WriteLine("  relevance-set   turn a labelled review file into the test set (--labels file --database copy)");
         Console.WriteLine("  export-review   the quality review's rows as CSV for labelling (docs/RELEVANCE_GUIDE.md)");
         Console.WriteLine("  check-tenders   the AI check of tenders the rules can't sort (--dry-run first; --max 3 for a test)");
         Console.WriteLine("  leads           the search for a rental firm, e.g. leads --depot \"Storgata 1, 6413 Molde\" --radius 50 --rents scaffolding,lifts");
