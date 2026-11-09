@@ -1,0 +1,1492 @@
+{
+  "Doffin:2026-115650": {
+    "model": "claude-sonnet-5-5",
+    "kind": "renovation",
+    "quote": "ombygging av deler Christies gate 12",
+    "verdicts": "lifts:yes,siteHuts:yes,scaffolding:yes,dehumidifiers:yes,toilets:yes,lightingTowers:no",
+    "isEquipmentHire": false
+  },
+  "Doffin:2026-116356": {
+    "model": "claude-sonnet-5-5",
+    "kind": "building",
+    "quote": "detaljprosjektering, levering og installasjon av fullt fungerende scenetekniske løsninger",
+    "verdicts": "lifts:yes,siteHuts:unsure,scaffolding:no,dehumidifiers:no,toilets:unsure,lightingTowers:no",
+    "isEquipmentHire": false
+  },
+  "Doffin:2026-115437": {
+    "model": "claude-sonnet-5-5",
+    "kind": "civilWorks",
+    "quote": "entreprise for bygging av Hystadvegen VA-anlegg",
+    "verdicts": "lifts:no,siteHuts:yes,scaffolding:no,dehumidifiers:no,toilets:yes,lightingTowers:yes",
+    "isEquipmentHire": false
+  },
+  "Doffin:2026-115100": {
+    "model": "claude-sonnet-5-5",
+    "kind": "civilWorks",
+    "quote": "entreprise for bygging av Hystadvegen VA-anlegg",
+    "verdicts": "lifts:no,siteHuts:yes,scaffolding:no,dehumidifiers:no,toilets:yes,lightingTowers:yes",
+    "isEquipmentHire": false
+  },
+  "Doffin:2026-116290": {
+    "model": "claude-sonnet-5-5",
+    "verdicts": "lifts:unsure,siteHuts:unsure,scaffolding:unsure,dehumidifiers:unsure,toilets:unsure,lightingTowers:unsure",
+    "isEquipmentHire": false
+  },
+  "Doffin:2026-116430": {
+    "model": "claude-sonnet-5-5",
+    "kind": "civilWorks",
+    "quote": "rehabilitere eksisterende vannledning i Lars Hilles gate",
+    "verdicts": "lifts:no,siteHuts:yes,scaffolding:no,dehumidifiers:no,toilets:yes,lightingTowers:yes",
+    "isEquipmentHire": false
+  },
+  "Doffin:2026-117295": {
+    "model": "claude-sonnet-5-5",
+    "kind": "renovation",
+    "quote": "Klostergarasjen - rehabilitering søyler",
+    "verdicts": "lifts:yes,siteHuts:yes,scaffolding:unsure,dehumidifiers:unsure,toilets:yes,lightingTowers:no",
+    "isEquipmentHire": false
+  },
+  "Doffin:2026-116774": {
+    "model": "claude-sonnet-5-5",
+    "kind": "renovation",
+    "quote": "E0015EBE - Klostergarasjen - rehabilitering søyler",
+    "verdicts": "lifts:yes,siteHuts:yes,scaffolding:unsure,dehumidifiers:unsure,toilets:yes,lightingTowers:no",
+    "isEquipmentHire": false
+  },
+  "Doffin:2026-116426": {
+    "model": "claude-sonnet-5-5",
+    "kind": "electricalLighting",
+    "quote": "utvide og oppgradere ladeanleggene for elbil",
+    "verdicts": "lifts:unsure,siteHuts:unsure,scaffolding:no,dehumidifiers:no,toilets:unsure,lightingTowers:no",
+    "isEquipmentHire": false
+  },
+  "Doffin:2026-116760": {
+    "model": "claude-sonnet-5-5",
+    "kind": "demolition",
+    "quote": "riving av skur 22 og 23 samt etablering av ny nettstasjon",
+    "verdicts": "lifts:yes,siteHuts:yes,scaffolding:yes,dehumidifiers:no,toilets:yes,lightingTowers:yes",
+    "isEquipmentHire": false
+  },
+  "Doffin:2026-117007": {
+    "model": "claude-sonnet-5-5",
+    "kind": "civilWorks",
+    "quote": "Nytt VA-anlegg i Ekro, Rusti og Eikevegen",
+    "verdicts": "lifts:no,siteHuts:yes,scaffolding:no,dehumidifiers:no,toilets:yes,lightingTowers:yes",
+    "isEquipmentHire": false
+  },
+  "Doffin:2026-116759": {
+    "model": "claude-sonnet-5-5",
+    "kind": "civilWorks",
+    "quote": "eksisterende brua over Sørstraumen erstattes med en ny konstruksjon",
+    "verdicts": "lifts:unsure,siteHuts:yes,scaffolding:yes,dehumidifiers:no,toilets:yes,lightingTowers:yes",
+    "isEquipmentHire": false
+  },
+  "Doffin:2026-116306": {
+    "model": "claude-sonnet-5-5",
+    "kind": "renovation",
+    "quote": "Torvsalen utvendig arbeid",
+    "verdicts": "lifts:yes,siteHuts:yes,scaffolding:yes,dehumidifiers:no,toilets:yes,lightingTowers:yes",
+    "isEquipmentHire": false
+  },
+  "Doffin:2026-116457": {
+    "model": "claude-sonnet-5-5",
+    "kind": "services",
+    "quote": "levering av inspisient-anlegg",
+    "verdicts": "lifts:no,siteHuts:no,scaffolding:no,dehumidifiers:no,toilets:no,lightingTowers:no",
+    "isEquipmentHire": false
+  },
+  "Doffin:2026-116639": {
+    "model": "claude-sonnet-5-5",
+    "kind": "services",
+    "quote": "anskaffe et nytt renseanlegg for sigevann",
+    "verdicts": "lifts:no,siteHuts:no,scaffolding:no,dehumidifiers:no,toilets:no,lightingTowers:no",
+    "isEquipmentHire": false
+  },
+  "Doffin:2026-116130": {
+    "model": "claude-sonnet-5-5",
+    "kind": "building",
+    "quote": "eit tilbygg over 3 plan som skal romma 18 nye sjukeheimsplassar",
+    "verdicts": "lifts:yes,siteHuts:yes,scaffolding:yes,dehumidifiers:yes,toilets:yes,lightingTowers:yes",
+    "isEquipmentHire": false
+  },
+  "TED:664830-2026": {
+    "model": "claude-sonnet-5-5",
+    "kind": "civilWorks",
+    "quote": "contract for the construction of Hystadvegen water and sewage installations",
+    "verdicts": "lifts:no,siteHuts:yes,scaffolding:no,dehumidifiers:no,toilets:yes,lightingTowers:yes",
+    "isEquipmentHire": false
+  },
+  "Doffin:2026-117089": {
+    "model": "claude-sonnet-5-5",
+    "kind": "services",
+    "quote": "rammeavtale med èn leverandør om perimeter- og områdesikring",
+    "verdicts": "lifts:no,siteHuts:no,scaffolding:no,dehumidifiers:no,toilets:no,lightingTowers:no",
+    "isEquipmentHire": false
+  },
+  "Doffin:2026-117286": {
+    "model": "claude-sonnet-5-5",
+    "kind": "demolition",
+    "quote": "miljøsanering, demontering og riving av Sandeide prosjektkontor",
+    "verdicts": "lifts:yes,siteHuts:yes,scaffolding:yes,dehumidifiers:no,toilets:yes,lightingTowers:yes",
+    "isEquipmentHire": false
+  },
+  "Doffin:2026-116300": {
+    "model": "claude-sonnet-5-5",
+    "kind": "civilWorks",
+    "quote": "totalentreprise for prosjektering og bygging for breddeutvidelse av strekningen Freim – Djupevik",
+    "verdicts": "lifts:no,siteHuts:yes,scaffolding:no,dehumidifiers:no,toilets:yes,lightingTowers:yes",
+    "isEquipmentHire": false
+  },
+  "Doffin:2026-116429": {
+    "model": "claude-sonnet-5-5",
+    "kind": "civilWorks",
+    "quote": "betongrehabilitering",
+    "verdicts": "lifts:unsure,siteHuts:yes,scaffolding:yes,dehumidifiers:no,toilets:yes,lightingTowers:yes",
+    "isEquipmentHire": false
+  },
+  "Doffin:2026-113993": {
+    "model": "claude-sonnet-5-5",
+    "kind": "building",
+    "quote": "nytt idrettsanlegg",
+    "verdicts": "lifts:yes,siteHuts:yes,scaffolding:yes,dehumidifiers:yes,toilets:yes,lightingTowers:yes",
+    "isEquipmentHire": false
+  },
+  "Doffin:2026-116010": {
+    "model": "claude-sonnet-5-5",
+    "quote": "Bussanlegg Storavatnet",
+    "verdicts": "lifts:unsure,siteHuts:unsure,scaffolding:unsure,dehumidifiers:unsure,toilets:unsure,lightingTowers:unsure",
+    "isEquipmentHire": false
+  },
+  "Doffin:2026-116706": {
+    "model": "claude-sonnet-5-5",
+    "kind": "civilWorks",
+    "quote": "Sjøledning Djupavikjo-Skjersholmane",
+    "verdicts": "lifts:no,siteHuts:yes,scaffolding:no,dehumidifiers:no,toilets:yes,lightingTowers:yes",
+    "isEquipmentHire": false
+  },
+  "Doffin:2026-115912": {
+    "model": "claude-sonnet-5-5",
+    "kind": "building",
+    "quote": "Prosjektering og oppføring av Hybel- og leilegheitsbygg",
+    "verdicts": "lifts:yes,siteHuts:yes,scaffolding:yes,dehumidifiers:yes,toilets:yes,lightingTowers:yes",
+    "isEquipmentHire": false
+  },
+  "TED:752121-2026": {
+    "model": "claude-sonnet-5-5",
+    "kind": "building",
+    "quote": "existing school building shall be renovated and reconstructed. In addition, two buildings shall be demolished and a new building shall be constructed",
+    "verdicts": "lifts:yes,siteHuts:yes,scaffolding:yes,dehumidifiers:yes,toilets:yes,lightingTowers:yes",
+    "isEquipmentHire": false
+  },
+  "Doffin:2026-117218": {
+    "model": "claude-sonnet-5-5",
+    "kind": "building",
+    "quote": "Eksisterende skolebygg skal rehabiliteres og bygges om. I tillegg skal to bygg rives, og det skal bygges ett nytt bygg",
+    "verdicts": "lifts:yes,siteHuts:yes,scaffolding:yes,dehumidifiers:yes,toilets:yes,lightingTowers:yes",
+    "isEquipmentHire": false
+  },
+  "Doffin:2026-116807": {
+    "model": "claude-sonnet-5-5",
+    "kind": "building",
+    "quote": "Storetveit skole - anskaffelse av totalentreprenør",
+    "verdicts": "lifts:yes,siteHuts:yes,scaffolding:yes,dehumidifiers:yes,toilets:yes,lightingTowers:yes",
+    "isEquipmentHire": false
+  },
+  "Doffin:2026-116149": {
+    "model": "claude-sonnet-5-5",
+    "kind": "renovation",
+    "quote": "utbetring av tak, ytterveggar, vindauge og dører",
+    "verdicts": "lifts:yes,siteHuts:yes,scaffolding:yes,dehumidifiers:yes,toilets:yes,lightingTowers:yes",
+    "isEquipmentHire": false
+  },
+  "Doffin:2026-116703": {
+    "model": "claude-sonnet-5-5",
+    "kind": "building",
+    "quote": "totalentreprise i prosjektet H0730 Nedre Totland bofellesskap",
+    "verdicts": "lifts:yes,siteHuts:yes,scaffolding:yes,dehumidifiers:yes,toilets:yes,lightingTowers:yes",
+    "isEquipmentHire": false
+  },
+  "Doffin:2026-116965": {
+    "model": "claude-sonnet-5-5",
+    "kind": "services",
+    "quote": "Service, drift og vedlikehold av alle elektriske anlegg",
+    "verdicts": "lifts:no,siteHuts:no,scaffolding:no,dehumidifiers:no,toilets:no,lightingTowers:no",
+    "isEquipmentHire": false
+  },
+  "Doffin:2026-117285": {
+    "model": "claude-sonnet-5-5",
+    "kind": "building",
+    "quote": "midlertidig kontorbygg",
+    "verdicts": "lifts:no,siteHuts:yes,scaffolding:no,dehumidifiers:no,toilets:unsure,lightingTowers:no",
+    "isEquipmentHire": true
+  },
+  "Doffin:2026-116561": {
+    "model": "claude-sonnet-5-5",
+    "kind": "building",
+    "quote": "Anskaffelse av Modulbygg til barnevern",
+    "verdicts": "lifts:no,siteHuts:yes,scaffolding:no,dehumidifiers:no,toilets:unsure,lightingTowers:no",
+    "isEquipmentHire": true
+  },
+  "Doffin:2026-117283": {
+    "model": "claude-sonnet-5-5",
+    "kind": "civilWorks",
+    "quote": "erstatte den eksisterende, nedslitte brua til Batteriøya i Svelvik med en ny",
+    "verdicts": "lifts:unsure,siteHuts:yes,scaffolding:yes,dehumidifiers:no,toilets:yes,lightingTowers:yes",
+    "isEquipmentHire": false
+  },
+  "TED:730172-2026": {
+    "model": "claude-sonnet-5-5",
+    "kind": "electricalLighting",
+    "quote": "Framework agreement electrical services",
+    "verdicts": "lifts:unsure,siteHuts:unsure,scaffolding:unsure,dehumidifiers:unsure,toilets:unsure,lightingTowers:unsure",
+    "isEquipmentHire": false
+  },
+  "Doffin:2026-117175": {
+    "model": "claude-sonnet-5-5",
+    "kind": "civilWorks",
+    "quote": "riving av eksisterende bru samt bygging av ny bru",
+    "verdicts": "lifts:unsure,siteHuts:yes,scaffolding:yes,dehumidifiers:no,toilets:yes,lightingTowers:yes",
+    "isEquipmentHire": false
+  },
+  "Doffin:2026-117076": {
+    "model": "claude-sonnet-5-5",
+    "kind": "civilWorks",
+    "quote": "skiftes ut eksisterende spillvannsledning",
+    "verdicts": "lifts:no,siteHuts:yes,scaffolding:no,dehumidifiers:no,toilets:yes,lightingTowers:yes",
+    "isEquipmentHire": false
+  },
+  "Doffin:2026-116092": {
+    "model": "claude-sonnet-5-5",
+    "kind": "renovation",
+    "quote": "utvendig og innvendig overflatebehandling i blant annet skoler, barnehager",
+    "verdicts": "lifts:yes,siteHuts:no,scaffolding:yes,dehumidifiers:no,toilets:unsure,lightingTowers:no",
+    "isEquipmentHire": false
+  },
+  "Doffin:2026-116758": {
+    "model": "claude-sonnet-5-5",
+    "kind": "renovation",
+    "quote": "ombyggingsarbeider i bygg A og B",
+    "verdicts": "lifts:yes,siteHuts:yes,scaffolding:no,dehumidifiers:yes,toilets:yes,lightingTowers:no",
+    "isEquipmentHire": false
+  },
+  "Doffin:2026-117343": {
+    "model": "claude-sonnet-5-5",
+    "kind": "renovation",
+    "quote": "bygge- og entreprisearbeider",
+    "verdicts": "lifts:yes,siteHuts:unsure,scaffolding:yes,dehumidifiers:yes,toilets:unsure,lightingTowers:unsure",
+    "isEquipmentHire": false
+  },
+  "Doffin:2026-116532": {
+    "model": "claude-sonnet-5-5",
+    "kind": "electricalLighting",
+    "quote": "rammeavtale for elektrikertjenester på Drammen Eiendom KF sine eiendommer",
+    "verdicts": "lifts:unsure,siteHuts:no,scaffolding:no,dehumidifiers:no,toilets:no,lightingTowers:no",
+    "isEquipmentHire": false
+  },
+  "Doffin:2026-116559": {
+    "model": "claude-sonnet-5-5",
+    "kind": "services",
+    "quote": "rammeavtale om levering av ventilasjonsvedlikehold i kommunale bygg",
+    "verdicts": "lifts:no,siteHuts:no,scaffolding:no,dehumidifiers:no,toilets:no,lightingTowers:no",
+    "isEquipmentHire": false
+  },
+  "Doffin:2026-116261": {
+    "model": "claude-sonnet-5-5",
+    "kind": "renovation",
+    "quote": "levering av glassmestertjenester og utførelse av glassarbeider på Drammen kommunes eiendommer",
+    "verdicts": "lifts:yes,siteHuts:no,scaffolding:unsure,dehumidifiers:no,toilets:no,lightingTowers:no",
+    "isEquipmentHire": false
+  },
+  "Doffin:2026-116293": {
+    "model": "claude-sonnet-5-5",
+    "kind": "civilWorks",
+    "quote": "Rammeavtale utomhusanlegg",
+    "verdicts": "lifts:no,siteHuts:yes,scaffolding:no,dehumidifiers:no,toilets:yes,lightingTowers:yes",
+    "isEquipmentHire": false
+  },
+  "Doffin:2026-116680": {
+    "model": "claude-sonnet-5-5",
+    "kind": "civilWorks",
+    "quote": "rehabilitering av støttemurer, inkludert fundamentering for mur 3 og mur 4",
+    "verdicts": "lifts:no,siteHuts:yes,scaffolding:unsure,dehumidifiers:no,toilets:yes,lightingTowers:yes",
+    "isEquipmentHire": false
+  },
+  "Doffin:2026-116301": {
+    "model": "claude-sonnet-5-5",
+    "verdicts": "lifts:unsure,siteHuts:unsure,scaffolding:unsure,dehumidifiers:unsure,toilets:unsure,lightingTowers:unsure",
+    "isEquipmentHire": false
+  },
+  "Doffin:2026-116186": {
+    "model": "claude-sonnet-5-5",
+    "kind": "civilWorks",
+    "quote": "separere og fornye ledningsnettet for vann og avløp",
+    "verdicts": "lifts:no,siteHuts:yes,scaffolding:no,dehumidifiers:no,toilets:yes,lightingTowers:yes",
+    "isEquipmentHire": false
+  },
+  "TED:692537-2026": {
+    "model": "claude-sonnet-5-5",
+    "kind": "renovation",
+    "quote": "Framework Agreement for Glazing Services",
+    "verdicts": "lifts:yes,siteHuts:no,scaffolding:unsure,dehumidifiers:no,toilets:no,lightingTowers:no",
+    "isEquipmentHire": false
+  },
+  "TED:732745-2026": {
+    "model": "claude-sonnet-5-5",
+    "kind": "services",
+    "quote": "Framework agreement for project development and planning",
+    "verdicts": "lifts:no,siteHuts:no,scaffolding:no,dehumidifiers:no,toilets:no,lightingTowers:no",
+    "isEquipmentHire": false
+  },
+  "Doffin:2026-117146": {
+    "model": "claude-sonnet-5-5",
+    "verdicts": "lifts:unsure,siteHuts:unsure,scaffolding:unsure,dehumidifiers:unsure,toilets:unsure,lightingTowers:unsure",
+    "isEquipmentHire": false
+  },
+  "Doffin:2026-117029": {
+    "model": "claude-sonnet-5-5",
+    "kind": "civilWorks",
+    "quote": "Boring i berg og løsmasser for vann- og avløpsledninger",
+    "verdicts": "lifts:no,siteHuts:yes,scaffolding:no,dehumidifiers:no,toilets:yes,lightingTowers:yes",
+    "isEquipmentHire": false
+  },
+  "TED:739854-2026": {
+    "model": "claude-sonnet-5-5",
+    "kind": "building",
+    "quote": "Tordenskjoldsgate school - Expansion and reconstruction",
+    "verdicts": "lifts:yes,siteHuts:yes,scaffolding:yes,dehumidifiers:yes,toilets:yes,lightingTowers:yes",
+    "isEquipmentHire": false
+  },
+  "TED:721454-2026": {
+    "model": "claude-sonnet-5-5",
+    "kind": "building",
+    "quote": "Tordenskjoldsgate school - Expansion and reconstruction",
+    "verdicts": "lifts:yes,siteHuts:yes,scaffolding:yes,dehumidifiers:yes,toilets:yes,lightingTowers:yes",
+    "isEquipmentHire": false
+  },
+  "Doffin:2026-117148": {
+    "model": "claude-sonnet-5-5",
+    "kind": "building",
+    "quote": "totalentreprise nybygg og renovering ved Tordenskjoldsgate skole",
+    "verdicts": "lifts:yes,siteHuts:yes,scaffolding:yes,dehumidifiers:yes,toilets:yes,lightingTowers:yes",
+    "isEquipmentHire": false
+  },
+  "Doffin:2026-116838": {
+    "model": "claude-sonnet-5-5",
+    "kind": "building",
+    "quote": "rive eksisterende servicebygg og bygge nytt servicebygg",
+    "verdicts": "lifts:yes,siteHuts:yes,scaffolding:yes,dehumidifiers:yes,toilets:yes,lightingTowers:yes",
+    "isEquipmentHire": false
+  },
+  "Doffin:2026-117217": {
+    "model": "claude-sonnet-5-5",
+    "kind": "building",
+    "quote": "etablere ny dobbelthall i Skolevegen",
+    "verdicts": "lifts:yes,siteHuts:yes,scaffolding:yes,dehumidifiers:yes,toilets:yes,lightingTowers:yes",
+    "isEquipmentHire": false
+  },
+  "Doffin:2026-115208": {
+    "model": "claude-sonnet-5-5",
+    "kind": "building",
+    "quote": "Totalentreprise dobbelthall Vennesla",
+    "verdicts": "lifts:yes,siteHuts:yes,scaffolding:yes,dehumidifiers:yes,toilets:yes,lightingTowers:yes",
+    "isEquipmentHire": false
+  },
+  "TED:674344-2026": {
+    "model": "claude-sonnet-5-5",
+    "kind": "building",
+    "quote": "Turnkey contract double hall Vennesla",
+    "verdicts": "lifts:yes,siteHuts:yes,scaffolding:yes,dehumidifiers:yes,toilets:yes,lightingTowers:yes",
+    "isEquipmentHire": false
+  },
+  "Doffin:2026-116894": {
+    "model": "claude-sonnet-5-5",
+    "kind": "services",
+    "quote": "levering og installasjon av nye filterposer ved den årlige revisjonsstansen",
+    "verdicts": "lifts:no,siteHuts:no,scaffolding:no,dehumidifiers:no,toilets:no,lightingTowers:no",
+    "isEquipmentHire": false
+  },
+  "TED:762243-2026": {
+    "model": "claude-sonnet-5-5",
+    "kind": "renovation",
+    "quote": "replacing the existing ventilation aggregates with new aggregates in technical rooms on the roof",
+    "verdicts": "lifts:yes,siteHuts:unsure,scaffolding:unsure,dehumidifiers:no,toilets:unsure,lightingTowers:no",
+    "isEquipmentHire": false
+  },
+  "Doffin:2026-117153": {
+    "model": "claude-sonnet-5-5",
+    "kind": "renovation",
+    "quote": "Fasaderehabilitering - Totalentreprise K202 Nye ventilasjonsaggregater",
+    "verdicts": "lifts:yes,siteHuts:yes,scaffolding:yes,dehumidifiers:unsure,toilets:yes,lightingTowers:unsure",
+    "isEquipmentHire": false
+  },
+  "Doffin:2026-116355": {
+    "model": "claude-sonnet-5-5",
+    "kind": "civilWorks",
+    "quote": "ny nettstasjon og oppstillingsplass",
+    "verdicts": "lifts:no,siteHuts:yes,scaffolding:no,dehumidifiers:no,toilets:yes,lightingTowers:yes",
+    "isEquipmentHire": false
+  },
+  "Doffin:2026-117242": {
+    "model": "claude-sonnet-5-5",
+    "kind": "renovation",
+    "quote": "utskifting og oppgradering av ventilasjonsanlegg samt gjennomføring av energiøkonomiserende tiltak",
+    "verdicts": "lifts:unsure,siteHuts:yes,scaffolding:no,dehumidifiers:unsure,toilets:yes,lightingTowers:no",
+    "isEquipmentHire": false
+  },
+  "Doffin:2026-116443": {
+    "model": "claude-sonnet-5-5",
+    "kind": "civilWorks",
+    "quote": "Rehabilitering av vannledning",
+    "verdicts": "lifts:no,siteHuts:yes,scaffolding:no,dehumidifiers:no,toilets:yes,lightingTowers:yes",
+    "isEquipmentHire": false
+  },
+  "Doffin:2026-116251": {
+    "model": "claude-sonnet-5-5",
+    "verdicts": "lifts:unsure,siteHuts:unsure,scaffolding:unsure,dehumidifiers:unsure,toilets:unsure,lightingTowers:unsure",
+    "isEquipmentHire": false
+  },
+  "TED:764474-2026": {
+    "model": "claude-sonnet-5-5",
+    "kind": "civilWorks",
+    "quote": "increase the platform height to 760 mm above the track top",
+    "verdicts": "lifts:unsure,siteHuts:yes,scaffolding:no,dehumidifiers:no,toilets:yes,lightingTowers:yes",
+    "isEquipmentHire": false
+  },
+  "Doffin:2026-117143": {
+    "model": "claude-sonnet-5-5",
+    "kind": "renovation",
+    "quote": "komplett levering, demontering, remontering av bærende stålkonstruksjon for scenetekniske installasjoner",
+    "verdicts": "lifts:yes,siteHuts:unsure,scaffolding:unsure,dehumidifiers:no,toilets:unsure,lightingTowers:no",
+    "isEquipmentHire": false
+  },
+  "Doffin:2026-117144": {
+    "model": "claude-sonnet-5-5",
+    "kind": "services",
+    "quote": "anskaffelse av nytt styresystem",
+    "verdicts": "lifts:no,siteHuts:no,scaffolding:no,dehumidifiers:no,toilets:no,lightingTowers:no",
+    "isEquipmentHire": false
+  },
+  "Doffin:2026-117135": {
+    "model": "claude-sonnet-5-5",
+    "kind": "civilWorks",
+    "quote": "Sykkeltilrettelegging ved Jerbanetorget",
+    "verdicts": "lifts:no,siteHuts:yes,scaffolding:no,dehumidifiers:no,toilets:yes,lightingTowers:yes",
+    "isEquipmentHire": false
+  },
+  "Doffin:2026-117319": {
+    "model": "claude-sonnet-5-5",
+    "kind": "renovation",
+    "quote": "utbedring av skatebowl i Oslo Skatehall",
+    "verdicts": "lifts:unsure,siteHuts:unsure,scaffolding:unsure,dehumidifiers:unsure,toilets:yes,lightingTowers:no",
+    "isEquipmentHire": false
+  },
+  "Doffin:2026-116750": {
+    "model": "claude-sonnet-5-5",
+    "kind": "renovation",
+    "quote": "utbedring av skatebowl i Oslo Skatehall",
+    "verdicts": "lifts:unsure,siteHuts:unsure,scaffolding:unsure,dehumidifiers:unsure,toilets:yes,lightingTowers:no",
+    "isEquipmentHire": false
+  },
+  "Doffin:2026-117183": {
+    "model": "claude-sonnet-5-5",
+    "kind": "building",
+    "quote": "Oppføring av samisk tun",
+    "verdicts": "lifts:yes,siteHuts:yes,scaffolding:yes,dehumidifiers:yes,toilets:yes,lightingTowers:yes",
+    "isEquipmentHire": false
+  },
+  "Doffin:2026-117082": {
+    "model": "claude-sonnet-5-5",
+    "kind": "civilWorks",
+    "quote": "etablering av ny kyststi i Bestumkilen",
+    "verdicts": "lifts:no,siteHuts:yes,scaffolding:no,dehumidifiers:no,toilets:yes,lightingTowers:yes",
+    "isEquipmentHire": false
+  },
+  "Doffin:2026-116535": {
+    "model": "claude-sonnet-5-5",
+    "kind": "services",
+    "quote": "konsulenttjenester for atomsikkerhet",
+    "verdicts": "lifts:no,siteHuts:no,scaffolding:no,dehumidifiers:no,toilets:no,lightingTowers:no",
+    "isEquipmentHire": false
+  },
+  "Doffin:2026-117102": {
+    "model": "claude-sonnet-5-5",
+    "kind": "renovation",
+    "quote": "Rammeavtale byggearbeider til Oslo universitetssykehus HF",
+    "verdicts": "lifts:yes,siteHuts:unsure,scaffolding:unsure,dehumidifiers:unsure,toilets:unsure,lightingTowers:unsure",
+    "isEquipmentHire": false
+  },
+  "Doffin:2026-116656": {
+    "model": "claude-sonnet-5-5",
+    "kind": "renovation",
+    "quote": "Montasje av lås, beslag, elektromekaniske låser, dørautomatikk",
+    "verdicts": "lifts:no,siteHuts:no,scaffolding:no,dehumidifiers:no,toilets:no,lightingTowers:no",
+    "isEquipmentHire": false
+  },
+  "Doffin:2026-116868": {
+    "model": "claude-sonnet-5-5",
+    "kind": "renovation",
+    "quote": "Nedhengt systemhimling mineralull",
+    "verdicts": "lifts:yes,siteHuts:no,scaffolding:no,dehumidifiers:no,toilets:no,lightingTowers:no",
+    "isEquipmentHire": false
+  },
+  "Doffin:2026-116867": {
+    "model": "claude-sonnet-5-5",
+    "kind": "renovation",
+    "quote": "systemhimlinger metall og spesialhimlinger i hele Somatikkbygget",
+    "verdicts": "lifts:yes,siteHuts:no,scaffolding:no,dehumidifiers:no,toilets:no,lightingTowers:no",
+    "isEquipmentHire": false
+  },
+  "Doffin:2026-116562": {
+    "model": "claude-sonnet-5-5",
+    "kind": "renovation",
+    "quote": "rehabilitering av om lag 180 våtrom",
+    "verdicts": "lifts:no,siteHuts:yes,scaffolding:no,dehumidifiers:yes,toilets:yes,lightingTowers:no",
+    "isEquipmentHire": false
+  },
+  "TED:741413-2026": {
+    "model": "claude-sonnet-5-5",
+    "verdicts": "lifts:unsure,siteHuts:unsure,scaffolding:unsure,dehumidifiers:unsure,toilets:unsure,lightingTowers:unsure",
+    "isEquipmentHire": false
+  },
+  "Doffin:2026-117091": {
+    "model": "claude-sonnet-5-5",
+    "kind": "building",
+    "quote": "oppføring av Fløysbonn ungdomsskole og riving av eksisterende Fløysbonn ungdomsskole",
+    "verdicts": "lifts:yes,siteHuts:yes,scaffolding:yes,dehumidifiers:yes,toilets:yes,lightingTowers:yes",
+    "isEquipmentHire": false
+  },
+  "Doffin:2026-116822": {
+    "model": "claude-sonnet-5-5",
+    "kind": "renovation",
+    "quote": "innvendige arbeider i eksisterende bygg",
+    "verdicts": "lifts:unsure,siteHuts:yes,scaffolding:no,dehumidifiers:yes,toilets:yes,lightingTowers:no",
+    "isEquipmentHire": false
+  },
+  "Doffin:2026-116151": {
+    "model": "claude-sonnet-5-5",
+    "kind": "demolition",
+    "quote": "innvendig lettriving og miljøsanering av eksisterende paviljonger og hovedbygning",
+    "verdicts": "lifts:unsure,siteHuts:yes,scaffolding:no,dehumidifiers:unsure,toilets:yes,lightingTowers:no",
+    "isEquipmentHire": false
+  },
+  "Doffin:2026-116916": {
+    "model": "claude-sonnet-5-5",
+    "kind": "civilWorks",
+    "quote": "rehabilitere ventilkammer ved HB202 Bollerudåsen",
+    "verdicts": "lifts:no,siteHuts:yes,scaffolding:no,dehumidifiers:no,toilets:yes,lightingTowers:yes",
+    "isEquipmentHire": false
+  },
+  "Doffin:2026-116842": {
+    "model": "claude-sonnet-5-5",
+    "kind": "civilWorks",
+    "quote": "rehabilitere ventilkammer ved HB202 Bollerudåsen",
+    "verdicts": "lifts:no,siteHuts:yes,scaffolding:no,dehumidifiers:no,toilets:yes,lightingTowers:yes",
+    "isEquipmentHire": false
+  },
+  "Doffin:2026-116666": {
+    "model": "claude-sonnet-5-5",
+    "kind": "renovation",
+    "quote": "levere og montere komplett med styring og komponenter",
+    "verdicts": "lifts:yes,siteHuts:yes,scaffolding:no,dehumidifiers:no,toilets:yes,lightingTowers:no",
+    "isEquipmentHire": false
+  },
+  "Doffin:2026-117324": {
+    "model": "claude-sonnet-5-5",
+    "kind": "renovation",
+    "quote": "levere og montere komplette rørtekniske anlegg for kjøling og varmeanlegg",
+    "verdicts": "lifts:no,siteHuts:yes,scaffolding:no,dehumidifiers:no,toilets:yes,lightingTowers:no",
+    "isEquipmentHire": false
+  },
+  "Doffin:2026-117347": {
+    "model": "claude-sonnet-5-5",
+    "kind": "renovation",
+    "quote": "levere og montere komplette ventilasjonsanlegg, spesialventilasjon og avtrekkssystemer",
+    "verdicts": "lifts:yes,siteHuts:yes,scaffolding:no,dehumidifiers:no,toilets:yes,lightingTowers:no",
+    "isEquipmentHire": false
+  },
+  "Doffin:2026-116569": {
+    "model": "claude-sonnet-5-5",
+    "verdicts": "lifts:unsure,siteHuts:unsure,scaffolding:unsure,dehumidifiers:unsure,toilets:unsure,lightingTowers:unsure",
+    "isEquipmentHire": false
+  },
+  "Doffin:2026-116925": {
+    "model": "claude-sonnet-5-5",
+    "kind": "civilWorks",
+    "quote": "renovering av vannledninger med innvendig polyuretan (PU-belegg)",
+    "verdicts": "lifts:no,siteHuts:yes,scaffolding:no,dehumidifiers:no,toilets:yes,lightingTowers:yes",
+    "isEquipmentHire": false
+  },
+  "Doffin:2026-116901": {
+    "model": "claude-sonnet-5-5",
+    "kind": "renovation",
+    "quote": "utskifting av vinduer og balkongdører, taknedløp",
+    "verdicts": "lifts:yes,siteHuts:yes,scaffolding:yes,dehumidifiers:yes,toilets:yes,lightingTowers:yes",
+    "isEquipmentHire": false
+  },
+  "Doffin:2026-116955": {
+    "model": "claude-sonnet-5-5",
+    "kind": "demolition",
+    "quote": "rive kennelbygget i Verkseier Furulunds vei 44",
+    "verdicts": "lifts:unsure,siteHuts:yes,scaffolding:yes,dehumidifiers:no,toilets:yes,lightingTowers:yes",
+    "isEquipmentHire": false
+  },
+  "Doffin:2026-116292": {
+    "model": "claude-sonnet-5-5",
+    "verdicts": "lifts:unsure,siteHuts:unsure,scaffolding:unsure,dehumidifiers:unsure,toilets:unsure,lightingTowers:unsure",
+    "isEquipmentHire": false
+  },
+  "Doffin:2026-115237": {
+    "model": "claude-sonnet-5-5",
+    "kind": "building",
+    "quote": "etablere en ny brannstasjon i Oslo Sør",
+    "verdicts": "lifts:yes,siteHuts:yes,scaffolding:yes,dehumidifiers:yes,toilets:yes,lightingTowers:yes",
+    "isEquipmentHire": false
+  },
+  "Doffin:2026-116549": {
+    "model": "claude-sonnet-5-5",
+    "kind": "renovation",
+    "quote": "installasjon av heldekkende automatisk slokkeanlegg",
+    "verdicts": "lifts:yes,siteHuts:yes,scaffolding:no,dehumidifiers:no,toilets:yes,lightingTowers:no",
+    "isEquipmentHire": false
+  },
+  "Doffin:2026-116524": {
+    "model": "claude-sonnet-5-5",
+    "kind": "renovation",
+    "quote": "rehabiliteres og bygges om til fire moderne boenheter",
+    "verdicts": "lifts:yes,siteHuts:yes,scaffolding:yes,dehumidifiers:yes,toilets:yes,lightingTowers:yes",
+    "isEquipmentHire": false
+  },
+  "Doffin:2026-115781": {
+    "model": "claude-sonnet-5-5",
+    "kind": "renovation",
+    "quote": "anskaffelse av ventilasjonsentreprenør til Munkerud miljøbarnehage",
+    "verdicts": "lifts:yes,siteHuts:yes,scaffolding:no,dehumidifiers:no,toilets:yes,lightingTowers:no",
+    "isEquipmentHire": false
+  },
+  "Doffin:2026-116496": {
+    "model": "claude-sonnet-5-5",
+    "kind": "civilWorks",
+    "quote": "Rammeavtalen for anleggsentreprenørarbeid i Holmenkollen nasjonalanlegg",
+    "verdicts": "lifts:no,siteHuts:yes,scaffolding:no,dehumidifiers:no,toilets:yes,lightingTowers:yes",
+    "isEquipmentHire": false
+  },
+  "TED:744083-2026": {
+    "model": "claude-sonnet-5-5",
+    "kind": "renovation",
+    "quote": "Framework agreement for replacing and modernising lifts",
+    "verdicts": "lifts:unsure,siteHuts:unsure,scaffolding:unsure,dehumidifiers:unsure,toilets:unsure,lightingTowers:unsure",
+    "isEquipmentHire": false
+  },
+  "Doffin:2026-116941": {
+    "model": "claude-sonnet-5-5",
+    "kind": "building",
+    "quote": "etablere et tilbygg til Sletteløkka grendehus",
+    "verdicts": "lifts:yes,siteHuts:yes,scaffolding:yes,dehumidifiers:yes,toilets:yes,lightingTowers:yes",
+    "isEquipmentHire": false
+  },
+  "Doffin:2026-116662": {
+    "model": "claude-sonnet-5-5",
+    "kind": "electricalLighting",
+    "quote": "detaljprosjektering og komplett leveranse av sikkerhetsanlegg til Nye Rikshospitalet",
+    "verdicts": "lifts:unsure,siteHuts:unsure,scaffolding:no,dehumidifiers:no,toilets:unsure,lightingTowers:no",
+    "isEquipmentHire": false
+  },
+  "Doffin:2026-116458": {
+    "model": "claude-sonnet-5-5",
+    "kind": "renovation",
+    "quote": "modernisering, installering, service og vedlikehold av ventilasjons- og komfortkjøleanlegg",
+    "verdicts": "lifts:unsure,siteHuts:no,scaffolding:no,dehumidifiers:no,toilets:no,lightingTowers:no",
+    "isEquipmentHire": false
+  },
+  "Doffin:2026-117328": {
+    "model": "claude-sonnet-5-5",
+    "kind": "services",
+    "quote": "pluggrensing av pumpeledninger og visuell kontroll av pumpestasjoner innen VA",
+    "verdicts": "lifts:no,siteHuts:no,scaffolding:no,dehumidifiers:no,toilets:no,lightingTowers:no",
+    "isEquipmentHire": false
+  },
+  "Doffin:2026-116125": {
+    "model": "claude-sonnet-5-5",
+    "kind": "building",
+    "quote": "etablering av nytt aktivitetsanlegg",
+    "verdicts": "lifts:yes,siteHuts:yes,scaffolding:yes,dehumidifiers:yes,toilets:yes,lightingTowers:yes",
+    "isEquipmentHire": false
+  },
+  "Doffin:2026-117279": {
+    "model": "claude-sonnet-5-5",
+    "kind": "civilWorks",
+    "quote": "Sanering av eksisterende vann og avløpsledninger i kommunal vei",
+    "verdicts": "lifts:no,siteHuts:yes,scaffolding:no,dehumidifiers:no,toilets:yes,lightingTowers:yes",
+    "isEquipmentHire": false
+  },
+  "Doffin:2026-116298": {
+    "model": "claude-sonnet-5-5",
+    "kind": "civilWorks",
+    "quote": "Sanering VA Tytebærholen på Bryne",
+    "verdicts": "lifts:no,siteHuts:yes,scaffolding:no,dehumidifiers:no,toilets:yes,lightingTowers:yes",
+    "isEquipmentHire": false
+  },
+  "Doffin:2026-116957": {
+    "model": "claude-sonnet-5-5",
+    "kind": "civilWorks",
+    "quote": "opparbeidelse av et mindre offentlig byrom med natursteinsmur, skiferdekker, smågatestein",
+    "verdicts": "lifts:no,siteHuts:yes,scaffolding:no,dehumidifiers:no,toilets:yes,lightingTowers:yes",
+    "isEquipmentHire": false
+  },
+  "Doffin:2026-116655": {
+    "model": "claude-sonnet-5-5",
+    "kind": "civilWorks",
+    "quote": "utbedringer/oppgradering av APRON 11 (ca. 8100 m2), TWY T, K og B 1-4",
+    "verdicts": "lifts:no,siteHuts:yes,scaffolding:no,dehumidifiers:no,toilets:yes,lightingTowers:yes",
+    "isEquipmentHire": false
+  },
+  "TED:721696-2026": {
+    "model": "claude-sonnet-5-5",
+    "quote": "Framework agreement for inside climate, ventilation and technical energy systems",
+    "verdicts": "lifts:unsure,siteHuts:unsure,scaffolding:unsure,dehumidifiers:unsure,toilets:unsure,lightingTowers:unsure",
+    "isEquipmentHire": false
+  },
+  "Doffin:2026-116688": {
+    "model": "claude-sonnet-5-5",
+    "kind": "civilWorks",
+    "quote": "bygging av en sammenhengende sykkelveg med fortau mellom Vormedal og Røysvegen",
+    "verdicts": "lifts:no,siteHuts:yes,scaffolding:no,dehumidifiers:no,toilets:yes,lightingTowers:yes",
+    "isEquipmentHire": false
+  },
+  "Doffin:2026-115981": {
+    "model": "claude-sonnet-5-5",
+    "kind": "renovation",
+    "quote": "vedlikehold og reparasjon av gulv, mur og betong i sine parkeringshus og -anlegg",
+    "verdicts": "lifts:unsure,siteHuts:yes,scaffolding:unsure,dehumidifiers:unsure,toilets:yes,lightingTowers:unsure",
+    "isEquipmentHire": false
+  },
+  "Doffin:2026-117348": {
+    "model": "claude-sonnet-5-5",
+    "kind": "civilWorks",
+    "quote": "kjøp av grave- og veiarbeid",
+    "verdicts": "lifts:no,siteHuts:yes,scaffolding:no,dehumidifiers:no,toilets:yes,lightingTowers:yes",
+    "isEquipmentHire": false
+  },
+  "Doffin:2026-117274": {
+    "model": "claude-sonnet-5-5",
+    "kind": "civilWorks",
+    "quote": "rehabilitering av utearealet til Rennesøy skole",
+    "verdicts": "lifts:no,siteHuts:yes,scaffolding:no,dehumidifiers:no,toilets:yes,lightingTowers:yes",
+    "isEquipmentHire": false
+  },
+  "Doffin:2026-117260": {
+    "model": "claude-sonnet-5-5",
+    "kind": "building",
+    "quote": "Eksisterende uværsskur skal rives og det skal etableres nytt/nye",
+    "verdicts": "lifts:yes,siteHuts:yes,scaffolding:yes,dehumidifiers:no,toilets:yes,lightingTowers:yes",
+    "isEquipmentHire": false
+  },
+  "Doffin:2026-116912": {
+    "model": "claude-sonnet-5-5",
+    "kind": "building",
+    "quote": "Revheim skole - uværsskur",
+    "verdicts": "lifts:unsure,siteHuts:unsure,scaffolding:unsure,dehumidifiers:unsure,toilets:unsure,lightingTowers:unsure",
+    "isEquipmentHire": false
+  },
+  "Doffin:2026-116573": {
+    "model": "claude-sonnet-5-5",
+    "kind": "civilWorks",
+    "quote": "opparbeidelse av en ny kunstgressbane på Sandved",
+    "verdicts": "lifts:no,siteHuts:yes,scaffolding:no,dehumidifiers:no,toilets:yes,lightingTowers:yes",
+    "isEquipmentHire": false
+  },
+  "Doffin:2026-117212": {
+    "model": "claude-sonnet-5-5",
+    "kind": "building",
+    "quote": "riving av eksisterende bygningsmasse og oppføring av nytt bygg",
+    "verdicts": "lifts:yes,siteHuts:yes,scaffolding:yes,dehumidifiers:yes,toilets:yes,lightingTowers:yes",
+    "isEquipmentHire": false
+  },
+  "TED:744456-2026": {
+    "model": "claude-sonnet-5-5",
+    "kind": "building",
+    "quote": "Turnkey contract for demolition and new construction",
+    "verdicts": "lifts:yes,siteHuts:yes,scaffolding:yes,dehumidifiers:yes,toilets:yes,lightingTowers:yes",
+    "isEquipmentHire": false
+  },
+  "TED:773869-2026": {
+    "model": "claude-sonnet-5-5",
+    "kind": "building",
+    "quote": "demolition of the existing buildings and the construction of a new building",
+    "verdicts": "lifts:yes,siteHuts:yes,scaffolding:yes,dehumidifiers:yes,toilets:yes,lightingTowers:yes",
+    "isEquipmentHire": false
+  },
+  "Doffin:2026-117240": {
+    "model": "claude-sonnet-5-5",
+    "kind": "renovation",
+    "quote": "levering, montering, vedlikehold, service og reparasjoner av dører, porter, beslag, låsekasser",
+    "verdicts": "lifts:unsure,siteHuts:no,scaffolding:no,dehumidifiers:no,toilets:no,lightingTowers:no",
+    "isEquipmentHire": false
+  },
+  "TED:745584-2026": {
+    "model": "claude-sonnet-5-5",
+    "kind": "building",
+    "quote": "Randaberg New Stadium",
+    "verdicts": "lifts:unsure,siteHuts:yes,scaffolding:unsure,dehumidifiers:unsure,toilets:yes,lightingTowers:yes",
+    "isEquipmentHire": false
+  },
+  "Doffin:2026-116155": {
+    "model": "claude-sonnet-5-5",
+    "kind": "renovation",
+    "quote": "utskifting av tre heiser i fylkeshuset",
+    "verdicts": "lifts:unsure,siteHuts:no,scaffolding:no,dehumidifiers:no,toilets:unsure,lightingTowers:no",
+    "isEquipmentHire": false
+  },
+  "Doffin:2026-115686": {
+    "model": "claude-sonnet-5-5",
+    "kind": "building",
+    "quote": "prosjektering og oppføring av en ny lagerhall",
+    "verdicts": "lifts:yes,siteHuts:yes,scaffolding:yes,dehumidifiers:yes,toilets:yes,lightingTowers:yes",
+    "isEquipmentHire": false
+  },
+  "Doffin:2026-117313": {
+    "model": "claude-sonnet-5-5",
+    "kind": "renovation",
+    "quote": "prosjektering og etablering av nytt slukkeanlegg med lettskum",
+    "verdicts": "lifts:unsure,siteHuts:unsure,scaffolding:no,dehumidifiers:no,toilets:unsure,lightingTowers:no",
+    "isEquipmentHire": false
+  },
+  "Doffin:2026-116832": {
+    "model": "claude-sonnet-5-5",
+    "kind": "renovation",
+    "quote": "prosjektering og etablering av nytt slukkeanlegg med lettskum",
+    "verdicts": "lifts:unsure,siteHuts:unsure,scaffolding:no,dehumidifiers:no,toilets:unsure,lightingTowers:no",
+    "isEquipmentHire": false
+  },
+  "TED:722033-2026": {
+    "model": "claude-sonnet-5-5",
+    "kind": "renovation",
+    "quote": "Framework agreements for carpentry services",
+    "verdicts": "lifts:unsure,siteHuts:unsure,scaffolding:unsure,dehumidifiers:unsure,toilets:unsure,lightingTowers:unsure",
+    "isEquipmentHire": false
+  },
+  "Doffin:2026-116402": {
+    "model": "claude-sonnet-5-5",
+    "kind": "renovation",
+    "quote": "Maler- og beleggstjenester",
+    "verdicts": "lifts:yes,siteHuts:no,scaffolding:yes,dehumidifiers:unsure,toilets:unsure,lightingTowers:no",
+    "isEquipmentHire": false
+  },
+  "Doffin:2026-116556": {
+    "model": "claude-sonnet-5-5",
+    "kind": "renovation",
+    "quote": "oppgradere eksisterende kantinekjøkken",
+    "verdicts": "lifts:no,siteHuts:unsure,scaffolding:no,dehumidifiers:unsure,toilets:unsure,lightingTowers:no",
+    "isEquipmentHire": false
+  },
+  "Doffin:2026-116647": {
+    "model": "claude-sonnet-5-5",
+    "kind": "building",
+    "quote": "prosjektering og oppføring av Simulatorsenter Nord-Norge",
+    "verdicts": "lifts:yes,siteHuts:yes,scaffolding:yes,dehumidifiers:yes,toilets:yes,lightingTowers:yes",
+    "isEquipmentHire": false
+  },
+  "Doffin:2026-116205": {
+    "model": "claude-sonnet-5-5",
+    "kind": "renovation",
+    "quote": "Rammeavtaler for snekkertjenester",
+    "verdicts": "lifts:yes,siteHuts:unsure,scaffolding:yes,dehumidifiers:unsure,toilets:unsure,lightingTowers:no",
+    "isEquipmentHire": false
+  },
+  "TED:735170-2026": {
+    "model": "claude-sonnet-5-5",
+    "kind": "services",
+    "quote": "Framework agreement bicycle parking boxes",
+    "verdicts": "lifts:no,siteHuts:no,scaffolding:no,dehumidifiers:no,toilets:no,lightingTowers:no",
+    "isEquipmentHire": false
+  },
+  "Doffin:2026-117104": {
+    "model": "claude-sonnet-5-5",
+    "kind": "building",
+    "quote": "totalentreprise for Sungotmarka barnehage",
+    "verdicts": "lifts:yes,siteHuts:yes,scaffolding:yes,dehumidifiers:yes,toilets:yes,lightingTowers:yes",
+    "isEquipmentHire": false
+  },
+  "Doffin:2026-116436": {
+    "model": "claude-sonnet-5-5",
+    "kind": "renovation",
+    "quote": "totalentreprise for rehabilitering og utbygging av barneavlastningsbolig",
+    "verdicts": "lifts:yes,siteHuts:yes,scaffolding:yes,dehumidifiers:yes,toilets:yes,lightingTowers:yes",
+    "isEquipmentHire": false
+  },
+  "Doffin:2026-116165": {
+    "model": "claude-sonnet-5-5",
+    "kind": "renovation",
+    "quote": "Håndverkertjenester til utførelse av betongarbeid",
+    "verdicts": "lifts:unsure,siteHuts:unsure,scaffolding:yes,dehumidifiers:unsure,toilets:unsure,lightingTowers:unsure",
+    "isEquipmentHire": false
+  },
+  "Doffin:2026-117181": {
+    "model": "claude-sonnet-5-5",
+    "kind": "civilWorks",
+    "quote": "Bygg- og grunnentreprise Tjeldbergodden transformatorstasjon",
+    "verdicts": "lifts:yes,siteHuts:yes,scaffolding:yes,dehumidifiers:no,toilets:yes,lightingTowers:yes",
+    "isEquipmentHire": false
+  },
+  "Doffin:2026-117191": {
+    "model": "claude-sonnet-5-5",
+    "kind": "electricalLighting",
+    "quote": "utskifting av eksisterende belysning ved Hareid sykeheim",
+    "verdicts": "lifts:unsure,siteHuts:no,scaffolding:no,dehumidifiers:no,toilets:no,lightingTowers:no",
+    "isEquipmentHire": false
+  },
+  "Doffin:2026-116764": {
+    "model": "claude-sonnet-5-5",
+    "kind": "renovation",
+    "quote": "ombygging og tilrettelegging av areal i Hareid rådhus til Newton-rom",
+    "verdicts": "lifts:no,siteHuts:unsure,scaffolding:no,dehumidifiers:unsure,toilets:unsure,lightingTowers:no",
+    "isEquipmentHire": false
+  },
+  "Doffin:2026-117311": {
+    "model": "claude-sonnet-5-5",
+    "kind": "building",
+    "quote": "Totalentreprise modulbygg",
+    "verdicts": "lifts:unsure,siteHuts:yes,scaffolding:unsure,dehumidifiers:yes,toilets:yes,lightingTowers:yes",
+    "isEquipmentHire": false
+  },
+  "Doffin:2026-117134": {
+    "model": "claude-sonnet-5-5",
+    "kind": "building",
+    "quote": "Totalentreprise modulbygg",
+    "verdicts": "lifts:unsure,siteHuts:yes,scaffolding:unsure,dehumidifiers:yes,toilets:yes,lightingTowers:yes",
+    "isEquipmentHire": false
+  },
+  "Doffin:2026-116948": {
+    "model": "claude-sonnet-5-5",
+    "kind": "electricalLighting",
+    "quote": "komplett utskifting av innvendig belysning ved Brattvåg barneskule til LED-belysning",
+    "verdicts": "lifts:yes,siteHuts:no,scaffolding:no,dehumidifiers:no,toilets:no,lightingTowers:no",
+    "isEquipmentHire": false
+  },
+  "Doffin:2026-116946": {
+    "model": "claude-sonnet-5-5",
+    "kind": "civilWorks",
+    "quote": "forsterkning og rehabilitering",
+    "verdicts": "lifts:unsure,siteHuts:yes,scaffolding:yes,dehumidifiers:no,toilets:yes,lightingTowers:yes",
+    "isEquipmentHire": false
+  },
+  "Doffin:2026-115910": {
+    "model": "claude-sonnet-5-5",
+    "kind": "renovation",
+    "quote": "Bygningsmessige arbeider i Hamar, Lillehammer og Gjøvik",
+    "verdicts": "lifts:yes,siteHuts:yes,scaffolding:yes,dehumidifiers:yes,toilets:yes,lightingTowers:unsure",
+    "isEquipmentHire": false
+  },
+  "Doffin:2026-117323": {
+    "model": "claude-sonnet-5-5",
+    "kind": "civilWorks",
+    "quote": "Akutt graveberedskap VA",
+    "verdicts": "lifts:no,siteHuts:unsure,scaffolding:no,dehumidifiers:no,toilets:yes,lightingTowers:yes",
+    "isEquipmentHire": false
+  },
+  "Doffin:2026-116530": {
+    "model": "claude-sonnet-5-5",
+    "kind": "renovation",
+    "quote": "restaurere murverket utvendig ved Tanum kirke",
+    "verdicts": "lifts:yes,siteHuts:yes,scaffolding:yes,dehumidifiers:no,toilets:yes,lightingTowers:yes",
+    "isEquipmentHire": false
+  },
+  "Doffin:2026-116285": {
+    "model": "claude-sonnet-5-5",
+    "kind": "renovation",
+    "quote": "rørarbeider i form av både nybygg og ombygging",
+    "verdicts": "lifts:unsure,siteHuts:yes,scaffolding:no,dehumidifiers:unsure,toilets:yes,lightingTowers:no",
+    "isEquipmentHire": false
+  },
+  "Doffin:2026-116509": {
+    "model": "claude-sonnet-5-5",
+    "kind": "renovation",
+    "quote": "Oppgradering tilfluktsrom, totalentreprise",
+    "verdicts": "lifts:unsure,siteHuts:yes,scaffolding:no,dehumidifiers:yes,toilets:yes,lightingTowers:no",
+    "isEquipmentHire": false
+  },
+  "Doffin:2026-117139": {
+    "model": "claude-sonnet-5-5",
+    "kind": "renovation",
+    "quote": "Ombygging Seiersten skole, totalentreprise",
+    "verdicts": "lifts:yes,siteHuts:yes,scaffolding:unsure,dehumidifiers:yes,toilets:yes,lightingTowers:no",
+    "isEquipmentHire": false
+  },
+  "Doffin:2026-116557": {
+    "model": "claude-sonnet-5-5",
+    "kind": "electricalLighting",
+    "quote": "Utskifting til ledbelysning Halden vgs.",
+    "verdicts": "lifts:yes,siteHuts:no,scaffolding:no,dehumidifiers:no,toilets:no,lightingTowers:no",
+    "isEquipmentHire": false
+  },
+  "Doffin:2026-116030": {
+    "model": "claude-sonnet-5-5",
+    "kind": "renovation",
+    "quote": "Rehabilitering av Persaunet leir",
+    "verdicts": "lifts:yes,siteHuts:yes,scaffolding:yes,dehumidifiers:yes,toilets:yes,lightingTowers:yes",
+    "isEquipmentHire": false
+  },
+  "Doffin:2026-115953": {
+    "model": "claude-sonnet-5-5",
+    "kind": "renovation",
+    "quote": "Rehabilitering av Persaunet leir",
+    "verdicts": "lifts:yes,siteHuts:yes,scaffolding:yes,dehumidifiers:yes,toilets:yes,lightingTowers:yes",
+    "isEquipmentHire": false
+  },
+  "Doffin:2026-116055": {
+    "model": "claude-sonnet-5-5",
+    "kind": "civilWorks",
+    "quote": "etableres sykkelparkering på en rekke lokasjoner",
+    "verdicts": "lifts:no,siteHuts:no,scaffolding:no,dehumidifiers:no,toilets:yes,lightingTowers:no",
+    "isEquipmentHire": false
+  },
+  "Doffin:2026-116938": {
+    "model": "claude-sonnet-5-5",
+    "kind": "civilWorks",
+    "quote": "bygging av nytt friidrettsanlegg",
+    "verdicts": "lifts:no,siteHuts:yes,scaffolding:no,dehumidifiers:no,toilets:yes,lightingTowers:yes",
+    "isEquipmentHire": false
+  },
+  "Doffin:2026-116693": {
+    "model": "claude-sonnet-5-5",
+    "kind": "building",
+    "quote": "prosjektering og oppføring av vannbehandlingsanlegget",
+    "verdicts": "lifts:yes,siteHuts:yes,scaffolding:yes,dehumidifiers:yes,toilets:yes,lightingTowers:yes",
+    "isEquipmentHire": false
+  },
+  "Doffin:2026-117315": {
+    "model": "claude-sonnet-5-5",
+    "kind": "renovation",
+    "quote": "innvendig ombygging og rehabilitering av Østre Toten rådhus",
+    "verdicts": "lifts:unsure,siteHuts:yes,scaffolding:no,dehumidifiers:yes,toilets:yes,lightingTowers:no",
+    "isEquipmentHire": false
+  },
+  "TED:770747-2026": {
+    "model": "claude-sonnet-5-5",
+    "kind": "building",
+    "quote": "Construction work Hospital Innlandet HF",
+    "verdicts": "lifts:unsure,siteHuts:unsure,scaffolding:unsure,dehumidifiers:unsure,toilets:unsure,lightingTowers:unsure",
+    "isEquipmentHire": false
+  },
+  "Doffin:2026-116438": {
+    "model": "claude-sonnet-5-5",
+    "verdicts": "lifts:unsure,siteHuts:unsure,scaffolding:unsure,dehumidifiers:unsure,toilets:unsure,lightingTowers:unsure",
+    "isEquipmentHire": false
+  },
+  "Doffin:2026-116783": {
+    "model": "claude-sonnet-5-5",
+    "kind": "civilWorks",
+    "quote": "4 200 meter med T9,5 tunnel",
+    "verdicts": "lifts:no,siteHuts:yes,scaffolding:no,dehumidifiers:no,toilets:yes,lightingTowers:yes",
+    "isEquipmentHire": false
+  },
+  "Doffin:2026-116583": {
+    "model": "claude-sonnet-5-5",
+    "kind": "electricalLighting",
+    "quote": "levering av elektriker tjenester og materiell",
+    "verdicts": "lifts:unsure,siteHuts:no,scaffolding:no,dehumidifiers:no,toilets:no,lightingTowers:no",
+    "isEquipmentHire": false
+  },
+  "Doffin:2026-115642": {
+    "model": "claude-sonnet-5-5",
+    "kind": "building",
+    "quote": "totalentreprise for nytt tilbygg ved Vestad skole",
+    "verdicts": "lifts:yes,siteHuts:yes,scaffolding:yes,dehumidifiers:yes,toilets:yes,lightingTowers:yes",
+    "isEquipmentHire": false
+  },
+  "Doffin:2026-117190": {
+    "model": "claude-sonnet-5-5",
+    "kind": "renovation",
+    "quote": "nytt ventilasjonsanlegg og luktreduksjonsanlegg for fjellanlegget",
+    "verdicts": "lifts:unsure,siteHuts:yes,scaffolding:no,dehumidifiers:no,toilets:yes,lightingTowers:no",
+    "isEquipmentHire": false
+  },
+  "TED:699050-2026": {
+    "model": "claude-sonnet-5-5",
+    "kind": "building",
+    "quote": "Framework agreement for construction work",
+    "verdicts": "lifts:yes,siteHuts:yes,scaffolding:yes,dehumidifiers:yes,toilets:yes,lightingTowers:yes",
+    "isEquipmentHire": false
+  },
+  "TED:697271-2026": {
+    "model": "claude-sonnet-5-5",
+    "kind": "building",
+    "quote": "Framework agreement for construction works",
+    "verdicts": "lifts:yes,siteHuts:yes,scaffolding:yes,dehumidifiers:yes,toilets:yes,lightingTowers:yes",
+    "isEquipmentHire": false
+  },
+  "TED:696974-2026": {
+    "model": "claude-sonnet-5-5",
+    "kind": "electricalLighting",
+    "quote": "Framework agreement for electrician services",
+    "verdicts": "lifts:unsure,siteHuts:unsure,scaffolding:unsure,dehumidifiers:no,toilets:unsure,lightingTowers:no",
+    "isEquipmentHire": false
+  },
+  "TED:697833-2026": {
+    "model": "claude-sonnet-5-5",
+    "kind": "electricalLighting",
+    "quote": "Framework agreement for electrician services",
+    "verdicts": "lifts:unsure,siteHuts:unsure,scaffolding:unsure,dehumidifiers:no,toilets:unsure,lightingTowers:no",
+    "isEquipmentHire": false
+  },
+  "TED:699939-2026": {
+    "model": "claude-sonnet-5-5",
+    "kind": "renovation",
+    "quote": "Framework agreement for painting services",
+    "verdicts": "lifts:yes,siteHuts:unsure,scaffolding:yes,dehumidifiers:unsure,toilets:unsure,lightingTowers:no",
+    "isEquipmentHire": false
+  },
+  "TED:698376-2026": {
+    "model": "claude-sonnet-5-5",
+    "kind": "renovation",
+    "quote": "Framework agreement for plumbing services",
+    "verdicts": "lifts:no,siteHuts:unsure,scaffolding:no,dehumidifiers:unsure,toilets:unsure,lightingTowers:no",
+    "isEquipmentHire": false
+  },
+  "TED:697189-2026": {
+    "model": "claude-sonnet-5-5",
+    "kind": "services",
+    "quote": "Framework agreement for ventilation services",
+    "verdicts": "lifts:no,siteHuts:no,scaffolding:no,dehumidifiers:no,toilets:no,lightingTowers:no",
+    "isEquipmentHire": false
+  },
+  "Doffin:2026-116551": {
+    "model": "claude-sonnet-5-5",
+    "kind": "civilWorks",
+    "quote": "Fv. 6164 Djupdalsbrua",
+    "verdicts": "lifts:unsure,siteHuts:yes,scaffolding:yes,dehumidifiers:no,toilets:yes,lightingTowers:yes",
+    "isEquipmentHire": false
+  },
+  "Doffin:2026-117023": {
+    "model": "claude-sonnet-5-5",
+    "kind": "civilWorks",
+    "quote": "punktvise utbedringer av fv. 835",
+    "verdicts": "lifts:no,siteHuts:yes,scaffolding:no,dehumidifiers:no,toilets:yes,lightingTowers:yes",
+    "isEquipmentHire": false
+  },
+  "Doffin:2026-116902": {
+    "model": "claude-sonnet-5-5",
+    "kind": "civilWorks",
+    "quote": "ny utvendig fettutskiller",
+    "verdicts": "lifts:no,siteHuts:unsure,scaffolding:no,dehumidifiers:no,toilets:yes,lightingTowers:yes",
+    "isEquipmentHire": false
+  },
+  "Doffin:2026-116934": {
+    "model": "claude-sonnet-5-5",
+    "kind": "civilWorks",
+    "quote": "levering av gravemaskintjenester for arkeologiske undersøkelser",
+    "verdicts": "lifts:no,siteHuts:yes,scaffolding:no,dehumidifiers:no,toilets:yes,lightingTowers:unsure",
+    "isEquipmentHire": false
+  },
+  "Doffin:2026-117200": {
+    "model": "claude-sonnet-5-5",
+    "kind": "civilWorks",
+    "quote": "ny gang- og sykkelvei langs Haugsveien",
+    "verdicts": "lifts:no,siteHuts:yes,scaffolding:no,dehumidifiers:no,toilets:yes,lightingTowers:yes",
+    "isEquipmentHire": false
+  },
+  "Doffin:2026-117356": {
+    "model": "claude-sonnet-5-5",
+    "kind": "renovation",
+    "quote": "rørleggertjenester til Helgelandssykehuset Sandnessjøen vedlikeholds- og ombyggingsarbeid",
+    "verdicts": "lifts:no,siteHuts:unsure,scaffolding:no,dehumidifiers:unsure,toilets:unsure,lightingTowers:no",
+    "isEquipmentHire": false
+  },
+  "Doffin:2026-115541": {
+    "model": "claude-sonnet-5-5",
+    "kind": "renovation",
+    "quote": "rehabilitering og vedlikehold av industrigulv",
+    "verdicts": "lifts:no,siteHuts:no,scaffolding:no,dehumidifiers:unsure,toilets:no,lightingTowers:no",
+    "isEquipmentHire": false
+  },
+  "Doffin:2026-116682": {
+    "model": "claude-sonnet-5-5",
+    "kind": "civilWorks",
+    "quote": "g/s-brua over elva",
+    "verdicts": "lifts:unsure,siteHuts:yes,scaffolding:yes,dehumidifiers:no,toilets:yes,lightingTowers:yes",
+    "isEquipmentHire": false
+  },
+  "Doffin:2026-116767": {
+    "model": "claude-sonnet-5-5",
+    "kind": "civilWorks",
+    "quote": "totalrenovering/relining av eksisterende pumpestasjon",
+    "verdicts": "lifts:no,siteHuts:unsure,scaffolding:no,dehumidifiers:no,toilets:yes,lightingTowers:yes",
+    "isEquipmentHire": false
+  },
+  "Doffin:2026-117071": {
+    "model": "claude-sonnet-5-5",
+    "kind": "renovation",
+    "quote": "rehabilitering og innbygging av tre eksisterende tekniske conteinerenheter",
+    "verdicts": "lifts:yes,siteHuts:yes,scaffolding:yes,dehumidifiers:yes,toilets:yes,lightingTowers:yes",
+    "isEquipmentHire": false
+  },
+  "Doffin:2026-116971": {
+    "model": "claude-sonnet-5-5",
+    "kind": "civilWorks",
+    "quote": "etablere ny perimetersikring med tilhørende perimetervei",
+    "verdicts": "lifts:no,siteHuts:yes,scaffolding:no,dehumidifiers:no,toilets:yes,lightingTowers:yes",
+    "isEquipmentHire": false
+  },
+  "Doffin:2026-115792": {
+    "model": "claude-sonnet-5-5",
+    "kind": "civilWorks",
+    "quote": "renovering av vannledninger og kummer",
+    "verdicts": "lifts:no,siteHuts:yes,scaffolding:no,dehumidifiers:no,toilets:yes,lightingTowers:yes",
+    "isEquipmentHire": false
+  },
+  "Doffin:2026-116840": {
+    "model": "claude-sonnet-5-5",
+    "kind": "demolition",
+    "quote": "rive eteldre lagerbygg",
+    "verdicts": "lifts:yes,siteHuts:yes,scaffolding:yes,dehumidifiers:no,toilets:yes,lightingTowers:yes",
+    "isEquipmentHire": false
+  },
+  "Doffin:2026-116908": {
+    "model": "claude-sonnet-5-5",
+    "verdicts": "lifts:unsure,siteHuts:unsure,scaffolding:unsure,dehumidifiers:unsure,toilets:unsure,lightingTowers:unsure",
+    "isEquipmentHire": false
+  },
+  "Doffin:2026-117261": {
+    "model": "claude-sonnet-5-5",
+    "kind": "electricalLighting",
+    "quote": "nytt ladeanlegg med tilhørende teknisk infrastruktur",
+    "verdicts": "lifts:no,siteHuts:yes,scaffolding:no,dehumidifiers:no,toilets:yes,lightingTowers:yes",
+    "isEquipmentHire": false
+  },
+  "Doffin:2026-117278": {
+    "model": "claude-sonnet-5-5",
+    "kind": "renovation",
+    "quote": "kjøp av 15 enkeltstående vanntåkeanlegg",
+    "verdicts": "lifts:no,siteHuts:no,scaffolding:no,dehumidifiers:no,toilets:no,lightingTowers:no",
+    "isEquipmentHire": false
+  },
+  "Doffin:2026-117084": {
+    "model": "claude-sonnet-5-5",
+    "kind": "renovation",
+    "quote": "Skifte av utvendig solskjerming",
+    "verdicts": "lifts:yes,siteHuts:yes,scaffolding:yes,dehumidifiers:no,toilets:yes,lightingTowers:no",
+    "isEquipmentHire": false
+  },
+  "TED:767562-2026": {
+    "model": "claude-sonnet-5-5",
+    "kind": "building",
+    "quote": "construct the New Orkdal health centre",
+    "verdicts": "lifts:yes,siteHuts:yes,scaffolding:yes,dehumidifiers:yes,toilets:yes,lightingTowers:yes",
+    "isEquipmentHire": false
+  },
+  "Doffin:2026-117162": {
+    "model": "claude-sonnet-5-5",
+    "kind": "building",
+    "quote": "skal bygge Nye Orkdal helsetun",
+    "verdicts": "lifts:yes,siteHuts:yes,scaffolding:yes,dehumidifiers:yes,toilets:yes,lightingTowers:yes",
+    "isEquipmentHire": false
+  },
+  "Doffin:2026-116686": {
+    "model": "claude-sonnet-5-5",
+    "kind": "renovation",
+    "quote": "leveranse av nytt ventilasjonsaggregat til Gruben sykehjem",
+    "verdicts": "lifts:unsure,siteHuts:no,scaffolding:no,dehumidifiers:no,toilets:no,lightingTowers:no",
+    "isEquipmentHire": false
+  },
+  "Doffin:2026-115904": {
+    "model": "claude-sonnet-5-5",
+    "kind": "building",
+    "quote": "nøkkelferdig oppføring av modulbygg i 1 eller 2 etasjer",
+    "verdicts": "lifts:yes,siteHuts:yes,scaffolding:yes,dehumidifiers:yes,toilets:yes,lightingTowers:yes",
+    "isEquipmentHire": false
+  },
+  "Doffin:2026-117280": {
+    "model": "claude-sonnet-5-5",
+    "kind": "civilWorks",
+    "quote": "oppgradere eksisterende parkeringsplass på Andenes",
+    "verdicts": "lifts:no,siteHuts:yes,scaffolding:no,dehumidifiers:no,toilets:yes,lightingTowers:yes",
+    "isEquipmentHire": false
+  },
+  "Doffin:2026-116882": {
+    "model": "claude-sonnet-5-5",
+    "kind": "renovation",
+    "quote": "Branntetting til Helse Nord-Trøndelag",
+    "verdicts": "lifts:unsure,siteHuts:unsure,scaffolding:no,dehumidifiers:no,toilets:unsure,lightingTowers:no",
+    "isEquipmentHire": false
+  },
+  "Doffin:2026-115725": {
+    "model": "claude-sonnet-5-5",
+    "kind": "renovation",
+    "quote": "bygningsmessige arbeider (tømrer, grunnarbeider, etc.)",
+    "verdicts": "lifts:yes,siteHuts:yes,scaffolding:yes,dehumidifiers:yes,toilets:yes,lightingTowers:yes",
+    "isEquipmentHire": false
+  },
+  "Doffin:2026-115726": {
+    "model": "claude-sonnet-5-5",
+    "kind": "electricalLighting",
+    "quote": "fagområdet elektrikertjenester (elektro)",
+    "verdicts": "lifts:unsure,siteHuts:unsure,scaffolding:no,dehumidifiers:no,toilets:unsure,lightingTowers:no",
+    "isEquipmentHire": false
+  },
+  "Doffin:2026-115729": {
+    "model": "claude-sonnet-5-5",
+    "kind": "renovation",
+    "quote": "fagområdet malertjenester",
+    "verdicts": "lifts:yes,siteHuts:unsure,scaffolding:yes,dehumidifiers:unsure,toilets:unsure,lightingTowers:no",
+    "isEquipmentHire": false
+  },
+  "Doffin:2026-115727": {
+    "model": "claude-sonnet-5-5",
+    "kind": "renovation",
+    "quote": "fagområdet rørleggertjenester",
+    "verdicts": "lifts:no,siteHuts:unsure,scaffolding:no,dehumidifiers:unsure,toilets:unsure,lightingTowers:no",
+    "isEquipmentHire": false
+  },
+  "Doffin:2026-115728": {
+    "model": "claude-sonnet-5-5",
+    "kind": "renovation",
+    "quote": "fagområdet ventilasjonstjenester",
+    "verdicts": "lifts:unsure,siteHuts:unsure,scaffolding:no,dehumidifiers:no,toilets:unsure,lightingTowers:no",
+    "isEquipmentHire": false
+  },
+  "Doffin:2026-116563": {
+    "model": "claude-sonnet-5-5",
+    "kind": "civilWorks",
+    "quote": "etablere en ny pumpestasjon ved Kvarsevja",
+    "verdicts": "lifts:no,siteHuts:yes,scaffolding:no,dehumidifiers:no,toilets:yes,lightingTowers:yes",
+    "isEquipmentHire": false
+  },
+  "Doffin:2026-116522": {
+    "model": "claude-sonnet-5-5",
+    "kind": "renovation",
+    "quote": "rehabilitering av tak ved Nissedal omsorgssenter",
+    "verdicts": "lifts:yes,siteHuts:yes,scaffolding:yes,dehumidifiers:yes,toilets:yes,lightingTowers:yes",
+    "isEquipmentHire": false
+  },
+  "Doffin:2026-116523": {
+    "model": "claude-sonnet-5-5",
+    "kind": "renovation",
+    "quote": "oppgradere klimaskall/tak, yttervegg og vinduer",
+    "verdicts": "lifts:yes,siteHuts:yes,scaffolding:yes,dehumidifiers:yes,toilets:yes,lightingTowers:yes",
+    "isEquipmentHire": false
+  },
+  "Doffin:2026-115802": {
+    "model": "claude-sonnet-5-5",
+    "kind": "civilWorks",
+    "quote": "Komplett leveranse og montering av prosessteknisk utstyr ved Sandbukta vannbehandlingsanlegg",
+    "verdicts": "lifts:unsure,siteHuts:unsure,scaffolding:unsure,dehumidifiers:unsure,toilets:unsure,lightingTowers:unsure",
+    "isEquipmentHire": false
+  },
+  "Doffin:2026-116184": {
+    "model": "claude-sonnet-5-5",
+    "kind": "building",
+    "quote": "etablere et nytt, moderne svømmeanlegg på Sistranda",
+    "verdicts": "lifts:yes,siteHuts:yes,scaffolding:yes,dehumidifiers:yes,toilets:yes,lightingTowers:yes",
+    "isEquipmentHire": false
+  },
+  "Doffin:2026-115498": {
+    "model": "claude-sonnet-5-5",
+    "kind": "building",
+    "quote": "ny skole",
+    "verdicts": "lifts:yes,siteHuts:yes,scaffolding:yes,dehumidifiers:yes,toilets:yes,lightingTowers:yes",
+    "isEquipmentHire": false
+  },
+  "TED:757799-2026": {
+    "model": "claude-sonnet-5-5",
+    "kind": "civilWorks",
+    "quote": "separate the old AF system to waste water and surface water as well as lay new water pipelines",
+    "verdicts": "lifts:no,siteHuts:yes,scaffolding:no,dehumidifiers:no,toilets:yes,lightingTowers:yes",
+    "isEquipmentHire": false
+  },
+  "TED:718825-2026": {
+    "model": "claude-sonnet-5-5",
+    "verdicts": "lifts:unsure,siteHuts:unsure,scaffolding:unsure,dehumidifiers:unsure,toilets:unsure,lightingTowers:unsure",
+    "isEquipmentHire": false
+  },
+  "Doffin:2026-114834": {
+    "model": "claude-sonnet-5-5",
+    "kind": "renovation",
+    "quote": "rehabilitere eksisterende orgel",
+    "verdicts": "lifts:unsure,siteHuts:no,scaffolding:unsure,dehumidifiers:no,toilets:no,lightingTowers:no",
+    "isEquipmentHire": false
+  },
+  "Doffin:2026-117186": {
+    "model": "claude-sonnet-5-5",
+    "kind": "building",
+    "quote": "skal rives og erstattes med et nytt bygg",
+    "verdicts": "lifts:yes,siteHuts:yes,scaffolding:yes,dehumidifiers:yes,toilets:yes,lightingTowers:yes",
+    "isEquipmentHire": false
+  },
+  "Doffin:2026-115349": {
+    "model": "claude-sonnet-5-5",
+    "kind": "building",
+    "quote": "riving av eksisterende bygningsmasse og bygging av et nytt Øvergårdenbofellesskap",
+    "verdicts": "lifts:yes,siteHuts:yes,scaffolding:yes,dehumidifiers:yes,toilets:yes,lightingTowers:yes",
+    "isEquipmentHire": false
+  },
+  "Doffin:2026-117070": {
+    "model": "claude-sonnet-5-5",
+    "kind": "civilWorks",
+    "quote": "etablering av avløpsledning som undervannsledning",
+    "verdicts": "lifts:no,siteHuts:yes,scaffolding:no,dehumidifiers:no,toilets:yes,lightingTowers:yes",
+    "isEquipmentHire": false
+  },
+  "Doffin:2026-116828": {
+    "model": "claude-sonnet-5-5",
+    "kind": "electricalLighting",
+    "quote": "utskifting av 344 eksisterende veglysarmaturer med LED-armaturer",
+    "verdicts": "lifts:yes,siteHuts:no,scaffolding:no,dehumidifiers:no,toilets:yes,lightingTowers:no",
+    "isEquipmentHire": false
+  },
+  "Doffin:2026-116738": {
+    "model": "claude-sonnet-5-5",
+    "kind": "civilWorks",
+    "quote": "Vardø fiskerihavn – ytre molo",
+    "verdicts": "lifts:no,siteHuts:yes,scaffolding:no,dehumidifiers:no,toilets:yes,lightingTowers:yes",
+    "isEquipmentHire": false
+  },
+  "Doffin:2026-117074": {
+    "model": "claude-sonnet-5-5",
+    "kind": "renovation",
+    "quote": "Varmepumpe Helsetunet blokk C",
+    "verdicts": "lifts:unsure,siteHuts:no,scaffolding:no,dehumidifiers:no,toilets:unsure,lightingTowers:no",
+    "isEquipmentHire": false
+  },
+  "Doffin:2026-117075": {
+    "model": "claude-sonnet-5-5",
+    "kind": "renovation",
+    "quote": "Varmepumpe Vestmyra skole",
+    "verdicts": "lifts:unsure,siteHuts:no,scaffolding:no,dehumidifiers:no,toilets:unsure,lightingTowers:no",
+    "isEquipmentHire": false
+  },
+  "Doffin:2026-116619": {
+    "model": "claude-sonnet-5-5",
+    "kind": "renovation",
+    "quote": "bygge om vaskeriet på Frednes",
+    "verdicts": "lifts:unsure,siteHuts:unsure,scaffolding:no,dehumidifiers:yes,toilets:unsure,lightingTowers:no",
+    "isEquipmentHire": false
+  },
+  "Doffin:2026-116550": {
+    "model": "claude-sonnet-5-5",
+    "kind": "civilWorks",
+    "quote": "etablering av en ny kommunal avløpspumpestasjon",
+    "verdicts": "lifts:no,siteHuts:yes,scaffolding:no,dehumidifiers:no,toilets:yes,lightingTowers:yes",
+    "isEquipmentHire": false
+  },
+  "Doffin:2026-117064": {
+    "model": "claude-sonnet-5-5",
+    "kind": "civilWorks",
+    "quote": "maskinentreprenørtjenester og annet arbeid",
+    "verdicts": "lifts:no,siteHuts:yes,scaffolding:no,dehumidifiers:no,toilets:yes,lightingTowers:yes",
+    "isEquipmentHire": false
+  },
+  "Doffin:2026-116554": {
+    "model": "claude-sonnet-5-5",
+    "kind": "renovation",
+    "quote": "riving og ombygging av aktuelle arealer i eksisterende skolebygg",
+    "verdicts": "lifts:yes,siteHuts:yes,scaffolding:unsure,dehumidifiers:yes,toilets:yes,lightingTowers:no",
+    "isEquipmentHire": false
+  },
+  "Doffin:2026-116793": {
+    "model": "claude-sonnet-5-5",
+    "kind": "services",
+    "quote": "generell service, vedlikehold, ombygging av anlegg, rensing av ventilasjonsanlegg",
+    "verdicts": "lifts:no,siteHuts:no,scaffolding:no,dehumidifiers:no,toilets:no,lightingTowers:no",
+    "isEquipmentHire": false
+  }
+}
