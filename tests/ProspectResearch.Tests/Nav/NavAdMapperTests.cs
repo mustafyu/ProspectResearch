@@ -75,4 +75,20 @@ public class NavAdMapperTests
     {
         Assert.Null(NavAdMapper.ToEvent("x", new NavAdContent { Employer = new NavEmployer() }, SawiBranch, ChangedAt));
     }
+
+    [Fact]
+    public void TheOccupationCode_IsTheStyrk08Code()
+    {
+        const string uuid = "6d76d298-d567-4662-a7a2-4a0d9db4c86f";
+        var content = Content(uuid);
+        content.Categories =
+        [
+            new NavCategory { Type = "ESCO", Code = "http://data.europa.eu/esco/occupation/x" },
+            new NavCategory { Type = "STYRK08", Code = "7115" },
+        ];
+
+        Assert.Equal("7115", NavAdMapper.ToEvent(uuid, content, SawiBranch, ChangedAt)!.OccupationCode);
+        content.Categories = null;
+        Assert.Null(NavAdMapper.ToEvent(uuid, content, SawiBranch, ChangedAt)!.OccupationCode);
+    }
 }

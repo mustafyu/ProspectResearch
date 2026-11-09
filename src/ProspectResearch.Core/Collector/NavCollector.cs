@@ -35,7 +35,8 @@ public class NavCollector : IEventCollector
     private readonly bool _fromScratch;
 
     // The TimeProvider is the clock; tests pass a pretend one. Leave it out to use the real clock.
-    // "fromScratch" reads the whole 3 weeks again (ads already checked are still skipped).
+    // "fromScratch" reads the whole 3 weeks again and fetches every open ad again, also the ones already checked
+    // (E7e: so ads collected before get their occupation code; about 30 minutes).
     public NavCollector(NavClient nav, BrregOrganisationClient brreg, EventStore events, OrganisationStore organisations,
         SeenJobAdStore seen, TimeProvider? time = null, bool fromScratch = false)
     {
@@ -67,7 +68,7 @@ public class NavCollector : IEventCollector
             .Where(item => item.Summary?.Status == "ACTIVE")
             .ToList();
         var seen = await _seen.WhichAreSeenAsync(open.Select(item => item.Id!));
-        var toCheck = open.Where(item => !seen.Contains(item.Id!)).ToList();
+        var toCheck = _fromScratch ? open : open.Where(item => !seen.Contains(item.Id!)).ToList();
         progress?.Report($"{Source}: {open.Count} open ads changed since {since:yyyy-MM-dd HH:mm} UTC, {toCheck.Count} not checked before");
 
         var batch = new Batch();

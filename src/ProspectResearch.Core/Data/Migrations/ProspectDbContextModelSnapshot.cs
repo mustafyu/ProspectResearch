@@ -333,6 +333,9 @@ namespace ProspectResearch.Core.Data.Migrations
                     b.Property<string>("MunicipalityNumber")
                         .HasColumnType("TEXT");
 
+                    b.Property<string>("OccupationCode")
+                        .HasColumnType("TEXT");
+
                     b.Property<DateOnly>("PublishedOn")
                         .HasColumnType("TEXT");
 

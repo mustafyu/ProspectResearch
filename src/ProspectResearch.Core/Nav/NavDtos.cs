@@ -81,6 +81,20 @@ public class NavAdContent
     // The ad on arbeidsplassen.nav.no, for the website's "Sjekk" link.
     [JsonPropertyName("link")]
     public string? Link { get; set; }
+
+    // The occupation in several code lists (ESCO, JANZZ, STYRK08): we only read the STYRK08 code (E7e).
+    [JsonPropertyName("categoryList")]
+    public List<NavCategory>? Categories { get; set; }
+}
+
+/// <summary>One occupation code of an ad, e.g. type "STYRK08", code "7115".</summary>
+public class NavCategory
+{
+    [JsonPropertyName("categoryType")]
+    public string? Type { get; set; }
+
+    [JsonPropertyName("code")]
+    public string? Code { get; set; }
 }
 
 /// <summary>The employer: its name and org number (usually the branch's, a sub-unit).</summary>

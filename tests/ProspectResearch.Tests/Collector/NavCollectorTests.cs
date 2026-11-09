@@ -82,4 +82,18 @@ public class NavCollectorTests : IAsyncLifetime
         var newestChecked = new DateTimeOffset((await _seen.LatestFeedModifiedAtAsync())!.Value, TimeSpan.Zero);
         Assert.Equal(newestChecked.AddHours(-1), nav.FeedStarts.Single()!.Value, TimeSpan.FromSeconds(1));
     }
+
+    [Fact]
+    public async Task AFromScratchRun_FetchesEveryOpenAdAgain_SoOldAdsGetTheirOccupationCode()
+    {
+        await CollectorFor(new FakeNav()).CollectAsync(cancellationToken: TestContext.Current.CancellationToken);
+        var nav = new FakeNav();
+        var fromScratch = new NavCollector(new NavClient("token", new HttpClient(nav), TimeSpan.Zero),
+            new BrregOrganisationClient(new HttpClient(_brreg)), _events, _organisations, _seen, Clock, fromScratch: true);
+
+        var again = await fromScratch.CollectAsync(cancellationToken: TestContext.Current.CancellationToken);
+
+        Assert.Equal(3, nav.EntriesFetched); // all 3 open ads, although they were checked before
+        Assert.Equal(3, again.NoticesRead);
+    }
 }

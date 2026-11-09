@@ -48,6 +48,10 @@ public static class NavAdMapper
             ContractorName = content.Employer.Name?.Trim() ?? employer.Name,
             // Where the job is, as the ad says; else where the branch is registered.
             CountyNumber = Counties.NumberOf(content.WorkLocations?.FirstOrDefault()?.County) ?? employer.CountyNumber,
+            // The occupation's STYRK08 code (E7e: office and sales jobs are filtered out in the search).
+            OccupationCode = content.Categories?
+                .FirstOrDefault(c => string.Equals(c.Type, "STYRK08", StringComparison.OrdinalIgnoreCase) && !string.IsNullOrWhiteSpace(c.Code))?
+                .Code?.Trim(),
         };
     }
 

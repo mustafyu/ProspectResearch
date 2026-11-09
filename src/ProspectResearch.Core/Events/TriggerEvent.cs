@@ -69,6 +69,12 @@ public class TriggerEvent
     // doesn't say (Doffin). TenderRules also looks for "rammeavtale" in the title and description.
     public bool? IsFrameworkAgreement { get; set; }
 
+    // ---- What kind of job (job ads; E7e) ----
+
+    // The job's occupation as NAV's STYRK08 code, e.g. "7115" (carpenter) or "2261" (dentist). Only the code,
+    // never the ad's text. Null for other events, and for ads collected before E7e.
+    public string? OccupationCode { get; set; }
+
     // ---- Where ----
 
     // The county (fylke) as Brønnøysund's 2-digit number, e.g. "15" = Møre og Romsdal. Null if not known.
