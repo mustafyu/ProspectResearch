@@ -153,12 +153,12 @@ export type LeadSearchRequest = {
 };
 
 export type LeadEventType = "openTender" | "contractWon" | "approvedProject" | "jobAd" | "newLeader" | "newCompany";
-export type PlaceBasis = "none" | "source" | "buyer" | "company";
+export type PlaceBasis = "none" | "source" | "buyer" | "company" | "county" | "buyersHeadOffice";
 export type RiskLevel = "unknown" | "green" | "yellow" | "red";
-export type HiddenReason = "outsideArea" | "placeUnknown" | "bankrupt" | "bigContractor" | "workNotRented" | "workKindNotRented";
+export type HiddenReason = "outsideArea" | "placeUnknown" | "bankrupt" | "bigContractor" | "workNotRented" | "workKindNotRented" | "jobNotOnSite";
 
 // The kind of work of a tender or contract (Core's TenderRules), what decided it, and the "Rammeavtale" tag.
-export type WorkKind = "unclear" | "building" | "renovation" | "civilWorks" | "demolition" | "electricalLighting" | "telecom" | "services";
+export type WorkKind = "unclear" | "building" | "renovation" | "civilWorks" | "demolition" | "electricalLighting" | "telecom" | "services" | "elevatorWork";
 export type Work = { kind: WorkKind; basis: "none" | "title" | "cpv" | "ai"; basisValue: string | null; isFrameworkAgreement: boolean };
 
 // Dates come as "2026-11-14" (a day, no time).
@@ -168,6 +168,7 @@ export type LeadEvent = {
   publishedOn: string;
   deadline: string | null;
   valueNok: number | null;
+  winnersOnNotice: number; // more than 1: valueNok is the whole framework agreement's value
   buyerName: string;
   county: string | null;
   place: string | null;
@@ -186,6 +187,7 @@ export type Lead = {
   orgNumber: string | null;
   risk: { level: RiskLevel; reason: string | null };
   events: LeadEvent[];
+  winners: string[]; // a contract won by several companies on one notice: their names (the row is the notice)
 };
 
 // When one collection step last ran. "succeededAt" (UTC) is when that step's data is from; null = not yet.

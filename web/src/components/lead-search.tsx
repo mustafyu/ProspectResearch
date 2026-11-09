@@ -24,6 +24,9 @@ export function LeadSearch({ lang, text }: Props) {
   const { setMe } = useSession();
   const [setup, setSetup] = useState<LeadSearchRequest>(EMPTY_SETUP);
   const [result, setResult] = useState<LeadSearchResponse | null>(null);
+  // Counts the searches: a new search gives the list a new "key", so it starts fresh (filter chip "Alle",
+  // "Vis skjulte" closed) instead of keeping the last search's choices.
+  const [searchNumber, setSearchNumber] = useState(0);
   const [isSearching, setIsSearching] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -69,6 +72,7 @@ export function LeadSearch({ lang, text }: Props) {
     setIsSearching(true);
     try {
       setResult(await searchLeads({ ...setup, depots }));
+      setSearchNumber((n) => n + 1);
     } catch (e) {
       if (isNotLoggedIn(e)) {
         setError(text.errors.loggedOut);
@@ -93,7 +97,7 @@ export function LeadSearch({ lang, text }: Props) {
           <AlertDescription>{error}</AlertDescription>
         </Alert>
       )}
-      {result && <LeadList result={result} lang={lang} text={text} />}
+      {result && <LeadList key={searchNumber} result={result} lang={lang} text={text} />}
     </div>
   );
 }

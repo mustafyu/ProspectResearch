@@ -14,15 +14,29 @@ import { cn } from "@/lib/utils";
 
 type Props = { result: LeadSearchResponse; lang: Locale; text: LeadTexts };
 
+// The filter chips above the list: everything, or one group. "other" = job ads, new companies, new leaders
+// (and approved projects, later).
+type Group = "all" | "contractWon" | "openTender" | "other";
+const groups: Group[] = ["all", "contractWon", "openTender", "other"];
+
+function groupOf(lead: Lead): Group {
+  return lead.category === "contractWon" || lead.category === "openTender" ? lead.category : "other";
+}
+
 /**
  * The results of the new search ("Søkeresultat v2", PRODUCT_DIRECTION.md): one straight list in the order the
  * API sends (by timing), with four columns: Firma / prosjekt · Hva skjedde · Hvor · Status. Every fact shows
- * its source; the status is a fact with a date, never an instruction. Under the list: what the filter hid,
+ * its source; the status is a fact with a date, never an instruction. Above the list, filter chips show one
+ * group at a time ("Alle" by default; the order stays the same). Under the list: what the filter hid,
  * and "Vis skjulte" to check the tenders and contracts hidden for their kind of work (each with why).
  * The side panel with all details comes later (U3).
  */
 export function LeadList({ result, lang, text }: Props) {
   const [showHidden, setShowHidden] = useState(false);
+  const [group, setGroup] = useState<Group>("all");
+
+  const count = (g: Group) => (g === "all" ? result.leads.length : result.leads.filter((lead) => groupOf(lead) === g).length);
+  const shown = group === "all" ? result.leads : result.leads.filter((lead) => groupOf(lead) === group);
 
   // "14. nov." (Norwegian) or "14 Nov" (English). The API sends days as "2026-11-14".
   const day = (iso: string) =>
@@ -40,10 +54,29 @@ export function LeadList({ result, lang, text }: Props) {
         <CollectionStatus runs={result.collection} lang={lang} text={text.collection} />
       </div>
 
+      {result.leads.length > 0 && (
+        <div role="group" aria-label={text.filter.label} className="flex flex-wrap gap-2">
+          {groups.map((g) => (
+            <Button
+              key={g}
+              type="button"
+              size="sm"
+              variant={group === g ? "default" : "outline"}
+              aria-pressed={group === g}
+              onClick={() => setGroup(g)}
+            >
+              {fill(text.filter[g], { count: count(g) })}
+            </Button>
+          ))}
+        </div>
+      )}
+
       {result.leads.length === 0 ? (
         <p className="text-muted-foreground">{text.empty}</p>
+      ) : shown.length === 0 ? (
+        <p className="text-muted-foreground">{text.filter.emptyGroup}</p>
       ) : (
-        <LeadTable leads={result.leads} day={day} lang={lang} text={text} />
+        <LeadTable leads={shown} day={day} lang={lang} text={text} />
       )}
 
       {result.hidden.length > 0 && (
@@ -101,14 +134,22 @@ type RowProps = { lead: Lead; day: (iso: string) => string; lang: Locale; text: 
 // One lead. A project (open tender) is named by its title; a contractor by its name, with its main event's title under it.
 function LeadRow({ lead, day, lang, text, showWhyHidden }: RowProps) {
   const main = lead.events[0];
-  const isProject = lead.category === "openTender";
+  // A row named by a notice's title, not by a company: an open tender, or a contract won by several companies.
+  const isProject = lead.category === "openTender" || lead.winners.length > 0;
+  const winnerNames =
+    lead.winners.slice(0, 5).join(", ") +
+    (lead.winners.length > 5 ? ` ${fill(text.moreWinners, { count: lead.winners.length - 5 })}` : "");
   const others = lead.events.slice(1);
   const newInArea = lead.events.find((e) => e.newInArea)?.newInArea;
 
   // The small grey line: buyer, value, org number.
   const details = [
     main.buyerName && (main.type === "openTender" || main.type === "contractWon") ? fill(text.buyer, { name: main.buyerName }) : null,
-    main.valueNok ? formatNok(main.valueNok, lang) : null,
+    main.valueNok
+      ? main.winnersOnNotice > 1
+        ? fill(text.valueShared, { value: formatNok(main.valueNok, lang), count: main.winnersOnNotice })
+        : formatNok(main.valueNok, lang)
+      : null,
     lead.orgNumber ? fill(text.orgNumber, { number: lead.orgNumber }) : null,
   ].filter(Boolean);
 
@@ -126,6 +167,9 @@ function LeadRow({ lead, day, lang, text, showWhyHidden }: RowProps) {
           <div className="text-xs text-muted-foreground">{text.work.unclear}</div>
         )}
         {!isProject && main.title && <div className="text-sm">{main.title}</div>}
+        {lead.winners.length > 0 && (
+          <div className="text-sm">{fill(text.winners, { count: lead.winners.length, list: winnerNames })}</div>
+        )}
         {details.length > 0 && <div className="text-xs text-muted-foreground">{details.join(" · ")}</div>}
         <Sources event={main} />
         {newInArea && (
@@ -154,8 +198,17 @@ function LeadRow({ lead, day, lang, text, showWhyHidden }: RowProps) {
 
 // The "Hvor" column: the municipality and km from the nearest depot, or the county; and where it comes from.
 function Place({ event, text }: { event: LeadEvent; text: LeadTexts }) {
+  // A national buyer's notice that only names its head office's county: the place isn't known.
+  if (event.placeBasis === "buyersHeadOffice") {
+    return (
+      <>
+        <div>{text.place.unknown}</div>
+        <div className="text-xs text-muted-foreground">{fill(text.place.basisBuyersHeadOffice, { county: event.county ?? "" })}</div>
+      </>
+    );
+  }
   if (event.place && event.distanceKm !== null) {
-    const basis = { source: text.place.basisSource, buyer: text.place.basisBuyer, company: text.place.basisCompany, none: "" }[
+    const basis = { source: text.place.basisSource, buyer: text.place.basisBuyer, company: text.place.basisCompany, county: text.place.basisCounty, none: "" }[
       event.placeBasis
     ];
     return (

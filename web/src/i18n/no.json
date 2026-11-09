@@ -231,6 +231,14 @@
       }
     },
     "resultCount": "{count} leads",
+    "filter": {
+      "label": "Vis",
+      "all": "Alle ({count})",
+      "contractWon": "Vant kontrakt ({count})",
+      "openTender": "Åpne anbud ({count})",
+      "other": "Andre signaler ({count})",
+      "emptyGroup": "Ingen treff i denne gruppen."
+    },
     "empty": "Ingen leads akkurat nå med dette oppsettet. Prøv en større avstand eller flere typer utstyr.",
     "columns": {
       "name": "Firma / prosjekt",
@@ -260,11 +268,16 @@
       "basisSource": "luftlinje fra depot",
       "basisBuyer": "oppdragsgivers kommune, luftlinje",
       "basisCompany": "firmaets adresse, luftlinje",
+      "basisCounty": "Oslo (fylke og kommune), luftlinje",
+      "basisBuyersHeadOffice": "kunngjøringen nevner bare fylket der oppdragsgiver har hovedkontor ({county})",
       "unknownDistance": "avstand ikke kjent",
       "unknown": "Sted ikke kjent"
     },
     "buyer": "Oppdragsgiver: {name}",
     "orgNumber": "Org.nr. {number}",
+    "valueShared": "{value} (hele avtalen, {count} leverandører)",
+    "winners": "{count} leverandører: {list}",
+    "moreWinners": "og {count} til",
     "newInArea": "Ny i området",
     "moreEvents": "+ {count} til: {list}",
     "risk": {
@@ -281,7 +294,8 @@
       "bankrupt": "{events} hendelser fra {companies} firma som er konkurs eller under avvikling",
       "bigContractor": "{events} hendelser fra {companies} store entreprenører",
       "workNotRented": "{events} hendelser fra {companies} firma med arbeid som ikke bruker det du leier ut",
-      "workKindNotRented": "{events} anbud og kontrakter der arbeidet ikke bruker det du leier ut"
+      "workKindNotRented": "{events} anbud og kontrakter der arbeidet ikke bruker det du leier ut",
+      "jobNotOnSite": "{events} stillinger som ikke er på byggeplass (kontor, salg …)"
     },
     "work": {
       "framework": "Rammeavtale",
@@ -301,7 +315,8 @@
         "demolition": "riving",
         "electricalLighting": "elektro og belysning",
         "telecom": "bredbånd og tele",
-        "services": "drift og tjenester"
+        "services": "drift og tjenester",
+        "elevatorWork": "heisarbeid"
       }
     },
     "errors": {
