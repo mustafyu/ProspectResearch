@@ -4,6 +4,7 @@ using ProspectResearch.Core.Geo;
 using ProspectResearch.Core.Models;
 using ProspectResearch.Core.Organisations;
 using ProspectResearch.Core.Overview;
+using ProspectResearch.Core.Relevance;
 
 namespace ProspectResearch.Tests.Fit;
 
@@ -192,5 +193,22 @@ public class FitFilterTests
             Assert.Equal(FitReason.OpenersOff, FitFilter.Check(Opener(type, "41.000", "7115"), Profile).Reason);
             Assert.True(FitFilter.Check(Opener(type, "41.000", "7115"), Profile with { IncludeOpeners = true }).Fits);
         }
+    }
+
+    [Fact]
+    public void TheVerdictForWhatTheCustomerRents_DecidesTendersAndContracts_AndUnsureIsTagged()
+    {
+        var at = new GeoPoint(62.80, 7.30); // inside the area
+        EventRow WithWork(TenderClass work) => Award("15", Builder(), at: at) with { Work = work };
+        var road = new TenderClass(WorkKind.RoadOperation, WorkKindBasis.Title, "driftskontrakt", false) { IsHardRule = true };
+        var huts = Profile with { Rents = new HashSet<RentalCategory> { RentalCategory.SiteHuts } };
+
+        var forScaffolding = FitFilter.Check(WithWork(road), Profile);
+        var forHuts = FitFilter.Check(WithWork(road), huts);
+
+        Assert.Equal(FitReason.WorkKindNotRented, forScaffolding.Reason);
+        Assert.True(forHuts.Fits);
+        Assert.True(forHuts.IsUnsure); // tagged "usikker" on the page
+        Assert.False(FitFilter.Check(WithWork(road with { Kind = WorkKind.Building, IsHardRule = false }), huts).IsUnsure);
     }
 }

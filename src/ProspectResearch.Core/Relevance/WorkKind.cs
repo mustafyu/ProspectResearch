@@ -37,6 +37,30 @@ public enum WorkKind
     /// the shaft, so no rental category uses it.
     /// </summary>
     ElevatorWork,
+
+    /// <summary>
+    /// A broadband or mobile subsidy competition ("tilskuddsordning", "støtte til utbyggere"; Q5): the buyer
+    /// hands out money, the building work comes later from someone else. No rental category uses it.
+    /// </summary>
+    SubsidyCompetition,
+
+    /// <summary>
+    /// Supplies, software or consultancy as the notice's MAIN code (CPV 24, 30, 32, 48, 71; Q5): no building
+    /// site, even when the notice also lists construction codes. No rental category uses it.
+    /// </summary>
+    SupplyOrConsultancy,
+
+    /// <summary>
+    /// A road operation contract ("driftskontrakt", "drift og vedlikehold av riksvei"; Q5): years of running a
+    /// road. Usikker for site huts, toilets and lighting towers until the rental firms are asked; no for the rest.
+    /// </summary>
+    RoadOperation,
+
+    /// <summary>
+    /// A tender to HIRE equipment ("leie av stillas", "leie av brakkemoduler"; Q5): a direct chance to bid, for
+    /// the matching rental category only (TenderClass.HiredCategory). Tagged "Leie av utstyr".
+    /// </summary>
+    EquipmentHire,
 }
 
 /// <summary>Where a WorkKind comes from, so the page can say why something was hidden.</summary>
@@ -51,6 +75,9 @@ public enum WorkKindBasis
     /// <summary>A CPV code, e.g. "45231600".</summary>
     Cpv,
 
+    /// <summary>Words in the description, e.g. "leie av stillas" for a notice titled "STILLAS" (Q5).</summary>
+    Description,
+
     /// <summary>The AI check (E7c), with a quote from the notice's text, e.g. "legging av fiberkabel".</summary>
     Ai,
 }
@@ -63,4 +90,21 @@ public enum WorkKindBasis
 /// <param name="Basis">What decided it.</param>
 /// <param name="BasisValue">The word or code that decided it, e.g. "bredbånd" or "45231600"; null for None.</param>
 /// <param name="IsFrameworkAgreement">True if the source or the title/description says it's a framework agreement.</param>
-public record TenderClass(WorkKind Kind, WorkKindBasis Basis, string? BasisValue, bool IsFrameworkAgreement);
+public record TenderClass(WorkKind Kind, WorkKindBasis Basis, string? BasisValue, bool IsFrameworkAgreement)
+{
+    /// <summary>
+    /// True when a hard rule decided it (Q5: obvious junk such as subsidy competitions, road marking or a
+    /// service word in the title; road operation contracts; equipment hire; lift installation). Then the AI's
+    /// verdict isn't asked for and isn't used.
+    /// </summary>
+    public bool IsHardRule { get; init; }
+
+    /// <summary>For WorkKind.EquipmentHire: the rental category being hired (e.g. scaffolding for "leie av stillas").</summary>
+    public Fit.RentalCategory? HiredCategory { get; init; }
+
+    /// <summary>The AI's verdict per rental type (Q5), when it has checked this very text; null otherwise.</summary>
+    public AiVerdicts? Ai { get; init; }
+
+    /// <summary>A tender to hire equipment, by the rules or by the AI: tagged "Leie av utstyr".</summary>
+    public bool IsEquipmentHire => Kind == WorkKind.EquipmentHire || Ai?.IsEquipmentHire == true;
+}

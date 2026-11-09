@@ -54,8 +54,18 @@ public static class WorkTypes
         [RentalCategory.Scaffolding] = [WorkKind.Building, WorkKind.Renovation, WorkKind.Demolition],
         // Drying buildings.
         [RentalCategory.Dehumidifiers] = [WorkKind.Building, WorkKind.Renovation],
-        // Outdoor sites in the dark season.
-        [RentalCategory.LightingTowers] = [WorkKind.CivilWorks],
+        // Outdoor sites in the dark season: civil works, and building sites and demolition, which are outdoor
+        // sites through a winter (Q5, docs/RELEVANCE_GUIDE.md; start dates are rarely known, so all year).
+        [RentalCategory.LightingTowers] = [WorkKind.CivilWorks, WorkKind.Building, WorkKind.Demolition],
+    };
+
+    // The kinds the guide leaves open for a category until the rental firms are asked (docs/RELEVANCE_GUIDE.md):
+    // shown, tagged "usikker".
+    private static readonly Dictionary<RentalCategory, WorkKind[]> UnsureKinds = new()
+    {
+        [RentalCategory.SiteHuts] = [WorkKind.RoadOperation],
+        [RentalCategory.Toilets] = [WorkKind.RoadOperation],
+        [RentalCategory.LightingTowers] = [WorkKind.RoadOperation],
     };
 
     /// <summary>
@@ -64,7 +74,20 @@ public static class WorkTypes
     /// </summary>
     public static bool UsesAny(WorkKind kind, IEnumerable<RentalCategory> rents)
     {
-        return kind == WorkKind.Unclear || rents.Any(category => Kinds[category].Contains(kind));
+        return kind == WorkKind.Unclear || rents.Any(category => VerdictFor(kind, category) != Verdict.No);
+    }
+
+    /// <summary>
+    /// The rules' verdict for one kind of work and one category (Q5): Yes if the category uses it, Unsure for
+    /// the guide's open cases (road operation contracts), No otherwise. (WorkKind.Unclear: Unsure.)
+    /// </summary>
+    public static Verdict VerdictFor(WorkKind kind, RentalCategory category)
+    {
+        if (kind == WorkKind.Unclear || UnsureKinds.GetValueOrDefault(category, []).Contains(kind))
+        {
+            return Verdict.Unsure;
+        }
+        return Kinds[category].Contains(kind) ? Verdict.Yes : Verdict.No;
     }
 
     /// <summary>The industry code prefixes of the contractors that use one category.</summary>

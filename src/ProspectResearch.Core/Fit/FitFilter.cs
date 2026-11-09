@@ -43,7 +43,12 @@ public enum FitReason
 /// <param name="Detail">For BigContractor: why it counts as big, e.g. "over 200 ansatte (Brønnøysund)".</param>
 /// <param name="DistanceKm">Straight-line km from the nearest depot, if the work's municipality is known.</param>
 /// <param name="NearestDepot">That depot.</param>
-public record FitResult(FitReason Reason, string? Detail = null, double? DistanceKm = null, Depot? NearestDepot = null)
+/// <param name="IsUnsure">
+/// Shown, but nobody can tell whether the work uses what the customer rents (TenderFit said Unsure: the AI
+/// couldn't tell, or a case the guide leaves open): tagged "usikker" (Q5).
+/// </param>
+public record FitResult(FitReason Reason, string? Detail = null, double? DistanceKm = null, Depot? NearestDepot = null,
+    bool IsUnsure = false)
 {
     /// <summary>True if the event should be shown.</summary>
     public bool Fits => Reason == FitReason.Fits;
@@ -58,9 +63,9 @@ public record FitResult(FitReason Reason, string? Detail = null, double? Distanc
 ///    job ads only for work on a building site (SiteJobs);
 /// 2. the contractor must not be bankrupt or being wound up;
 /// 3. the contractor must not be big, unless the customer wants to see those;
-/// 4. the work must use something the customer rents (WorkTypes): for tenders and contracts the kind of work
-///    (Relevance/TenderRules, E7b), checked right after the place; for the rest, and for contracts whose kind is
-///    unclear, the contractor's industry.
+/// 4. the work must use something the customer rents: for tenders and contracts TenderFit (the hard rules,
+///    the AI's verdict per rental type, or the kind of work; Q5), checked right after the place; for the rest,
+///    and for contracts nobody can tell about, the contractor's industry (WorkTypes).
 /// A contractor Brønnøysund hasn't been asked about yet passes 2–4 (it's looked up within a few hours). Step 2 of the pipeline (a recent event) and the order by
 /// timing belong to the search (E6).
 /// </summary>
@@ -70,7 +75,14 @@ public static class FitFilter
     public static FitResult Check(EventRow row, CustomerProfile profile)
     {
         var area = DeliveryArea.Check(row, profile);
-        FitResult Result(FitReason reason, string? detail = null) => new(reason, detail, area.DistanceKm, area.NearestDepot);
+
+        // Tenders and contracts: the kind of work and the verdict for what the customer rents. (Null for job
+        // ads, new companies and new leaders.)
+        var work = row.Work ?? TenderRules.Classify(row.Event);
+        var verdict = work == null ? null : TenderFit.Judge(work, profile.Rents);
+
+        FitResult Result(FitReason reason, string? detail = null) =>
+            new(reason, detail, area.DistanceKm, area.NearestDepot, reason == FitReason.Fits && verdict == Verdict.Unsure);
 
         if (!area.Known)
         {
@@ -81,9 +93,7 @@ public static class FitFilter
             return Result(FitReason.OutsideArea);
         }
 
-        // Tenders and contracts: the kind of work. (Null for job ads, new companies and new leaders.)
-        var work = row.Work ?? TenderRules.Classify(row.Event);
-        if (work != null && !WorkTypes.UsesAny(work.Kind, profile.Rents))
+        if (verdict == Verdict.No)
         {
             return Result(FitReason.WorkKindNotRented);
         }
@@ -117,8 +127,8 @@ public static class FitFilter
             return Result(FitReason.BigContractor, whyBig);
         }
 
-        // A known kind of work already said yes; otherwise the contractor's industry decides.
-        if (work is { Kind: not WorkKind.Unclear })
+        // The work already said yes (or usikker); otherwise the contractor's industry decides.
+        if (verdict != null)
         {
             return Result(FitReason.Fits);
         }
