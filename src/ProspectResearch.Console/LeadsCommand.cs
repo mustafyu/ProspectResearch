@@ -247,16 +247,22 @@ public static class LeadsCommand
             WorkKind.Telecom => "bredbånd/tele",
             WorkKind.Services => "drift/tjenester",
             WorkKind.ElevatorWork => "heisarbeid",
+            WorkKind.SubsidyCompetition => "tilskuddskonkurranse",
+            WorkKind.SupplyOrConsultancy => "leveranse/rådgivning",
+            WorkKind.RoadOperation => "driftskontrakt for vei",
+            WorkKind.EquipmentHire => "leie av utstyr",
             _ => "uklart",
         };
         var basis = work.Basis switch
         {
             WorkKindBasis.Title => $" (tittel: «{work.BasisValue}»)",
             WorkKindBasis.Cpv => $" (CPV {work.BasisValue})",
+            WorkKindBasis.Description => $" (beskrivelse: «{work.BasisValue}»)",
             WorkKindBasis.Ai => $" (AI: «{work.BasisValue}»)",
             _ => "",
         };
-        return $"arbeid: {kind}{basis}" + (work.IsFrameworkAgreement ? " · [Rammeavtale]" : "");
+        return $"arbeid: {kind}{basis}" + (work.IsFrameworkAgreement ? " · [Rammeavtale]" : "")
+            + (work.IsEquipmentHire ? " · [Leie av utstyr]" : "");
     }
 
     private static string HiddenText(FitReason reason) => reason switch

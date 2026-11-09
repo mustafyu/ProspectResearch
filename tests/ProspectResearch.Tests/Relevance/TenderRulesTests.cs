@@ -5,8 +5,8 @@ namespace ProspectResearch.Tests.Relevance;
 
 /// <summary>
 /// Tests for TenderRules, on real titles and CPV code lists from Doffin and TED (November 2026): title words
-/// first, then the main CPV code (or the first specific one after a general main code), else Unclear; and the
-/// framework agreement flag.
+/// first, then the main CPV code (or the first specific one after a general main code), else Unclear; the
+/// framework agreement flag; the hard rules (Q5) and equipment hire; and the AI's saved check.
 /// </summary>
 public class TenderRulesTests
 {
@@ -89,7 +89,7 @@ public class TenderRulesTests
     {
         Assert.Equal(WorkKind.Unclear, Classify("45000000,71000000", "Storavatnet bussanlegg").Kind);
         Assert.Equal(WorkKind.Unclear, Classify(null, "Prosjekt 1276801").Kind);
-        Assert.Equal(WorkKind.Unclear, Classify("44211000,45000000", "Leie av brakkerigg").Kind);
+        Assert.Equal(WorkKind.Unclear, Classify("44211000,45000000", "Prosjekt 4471 Mjelde").Kind);
     }
 
     [Fact]
@@ -170,5 +170,99 @@ public class TenderRulesTests
         Assert.False(ProspectResearch.Core.Fit.WorkTypes.UsesAny(work.Kind, Enum.GetValues<ProspectResearch.Core.Fit.RentalCategory>()));
         // A lifting-equipment main code (42) is skipped: the elevator code after it decides.
         Assert.Equal(WorkKind.ElevatorWork, Classify("42410000,45313000,42000000", "Utskiftning av heis - Martina Hansens Hospital").Kind);
+    }
+
+    // ---- Hard rules (Q5): decided here, never by the AI ----
+
+    [Theory]
+    [InlineData("Drift og utbedring av riksvei 13 Skare-Voss 2027-2032", "63700000,45223000")]
+    [InlineData("Operation and improvement of national road 13 Skare-Voss 2027-2032", null)]
+    [InlineData("Driftskontrakt veg 1507 Ålesund 2027-2032", "45233139")]
+    public void RoadOperationContracts_AreAHardRule(string title, string? cpv)
+    {
+        var work = Classify(cpv, title);
+
+        Assert.Equal(WorkKind.RoadOperation, work.Kind);
+        Assert.True(work.IsHardRule);
+    }
+
+    [Fact]
+    public void BroadbandSubsidyCompetitions_AreAHardRule_ButOrdinaryBroadbandWorkIsnt()
+    {
+        var subsidy = Classify("45231600", "IFK-26-01-GA Utbygging av bredbåndsinfrastruktur i Gausdal kommune",
+            "Fylkeskommunen gir støtte til utbyggere i områder uten godt nok bredbånd.");
+        var work = Classify("45231600", "Utbygging av bredbånd i Gausdal", "Graving og legging av rør.");
+
+        Assert.Equal(WorkKind.SubsidyCompetition, subsidy.Kind);
+        Assert.True(subsidy.IsHardRule);
+        Assert.Equal(WorkKind.Telecom, work.Kind);
+        Assert.False(work.IsHardRule); // the AI may still judge it
+    }
+
+    [Fact]
+    public void RoadMarking_AndServiceWords_AreServices_UnlessTheTitleSaysWorks()
+    {
+        Assert.Equal(WorkKind.Services, Classify("45233221", "Tverrgående vegoppmerking Innlandet 2027-2029").Kind);
+        Assert.Equal(WorkKind.Services, Classify("45330000", "Rammeavtale håndverkertjenester: Kjøleservice").Kind);
+        Assert.Equal(WorkKind.Services, Classify(null, "Inspections, service, maintenance and repairs of fire alarms").Kind);
+        // "installering" says there's installation work too: not a hard rule.
+        var mixed = Classify("71300000,50700000", "Parallelle rammeavtaler for modernisering, installering, service og vedlikehold");
+        Assert.False(mixed.IsHardRule);
+    }
+
+    [Fact]
+    public void Supplies_Software_OrConsultancy_AsTheMainCode_AreAHardRule()
+    {
+        Assert.Equal(WorkKind.SupplyOrConsultancy, Classify("71351000,45120000", "Setningsmålinger og terrengscanninger").Kind);
+        Assert.Equal(WorkKind.SupplyOrConsultancy, Classify("32410000,45314000", "Skjermløsning for driftssentralen").Kind);
+        // Only the MAIN code counts: design-and-build with 71 after a general code isn't consultancy.
+        Assert.Equal(WorkKind.Unclear, Classify("45000000,71000000", "Storavatnet bussanlegg").Kind);
+        // A works word in the title leaves it to the other rules.
+        Assert.False(Classify("48900000,32500000", "Kontrakt Entreprise 5401 Sikkerhetssystemer").IsHardRule);
+    }
+
+    [Fact]
+    public void EquipmentHire_IsForTheHiredCategoryOnly()
+    {
+        var huts = Classify("44200000,45223000", "Leie av brakkemoduler - Tordenskjolds gate skole");
+        var scaffolding = Classify("44212000,45262120", "STILLAS", "Konkurranse om leie av stillas i forbindelse med revisjonsstans.");
+
+        Assert.Equal((WorkKind.EquipmentHire, ProspectResearch.Core.Fit.RentalCategory.SiteHuts), (huts.Kind, huts.HiredCategory!.Value));
+        Assert.True(huts.IsEquipmentHire);
+        Assert.Equal(ProspectResearch.Core.Fit.RentalCategory.Scaffolding, scaffolding.HiredCategory);
+        Assert.Equal(WorkKindBasis.Description, scaffolding.Basis);
+    }
+
+    [Fact]
+    public void ABuildingTender_ThatMentionsHiringScaffolding_IsntEquipmentHire()
+    {
+        var work = Classify("45210000", "Rehabilitering av fasade, Storgata 1", "Entreprenøren står for leie av stillas og lift.");
+
+        Assert.Equal(WorkKind.Building, work.Kind);
+    }
+
+    // ---- The AI's saved check ----
+
+    [Fact]
+    public void TheAiVerdicts_AreAttached_OnlyForACheckOfThisVeryText()
+    {
+        var e = new TriggerEvent
+        {
+            Source = "Doffin", SourceId = "1", Type = EventType.OpenTender, Title = "Ny barnehage", CpvCodes = "45214100",
+        };
+        var check = new TenderCheck
+        {
+            Source = "Doffin", SourceId = "1", TextHash = TenderCheck.HashOf(e), Quote = "Ny barnehage",
+            Verdicts = "lifts:yes,scaffolding:no",
+        };
+
+        var work = TenderRules.Classify(e, check)!;
+        var stale = TenderRules.Classify(e, new TenderCheck { TextHash = "old", Verdicts = "lifts:no" })!;
+
+        Assert.Equal(WorkKind.Building, work.Kind); // the rules' kind stays (they could tell)
+        Assert.Equal(Verdict.Yes, work.Ai!.For(ProspectResearch.Core.Fit.RentalCategory.Lifts));
+        Assert.Equal(Verdict.No, work.Ai.For(ProspectResearch.Core.Fit.RentalCategory.Scaffolding));
+        Assert.Equal(Verdict.Unsure, work.Ai.For(ProspectResearch.Core.Fit.RentalCategory.Toilets)); // not given
+        Assert.Null(stale.Ai);
     }
 }

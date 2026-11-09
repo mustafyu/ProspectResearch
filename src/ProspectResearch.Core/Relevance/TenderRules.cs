@@ -1,11 +1,17 @@
 using System.Text.RegularExpressions;
 using ProspectResearch.Core.Events;
+using ProspectResearch.Core.Fit;
 
 namespace ProspectResearch.Core.Relevance;
 
 /// <summary>
 /// The rules that say what kind of work a tender or a contract is (E7b, "rules first"): plain code, no AI.
 /// In order, the first that decides wins:
+/// 0. the hard rules (Q5, the quality review; docs/RELEVANCE_GUIDE.md): obvious junk and the guide's fixed
+///    cases, decided here and never sent to the AI: tenders to hire equipment ("leie av stillas": only for
+///    that category, tagged "Leie av utstyr"), road operation contracts, broadband/mobile subsidy
+///    competitions, road marking, a service word in the title ("kjøleservice", "inspections"; not when the
+///    title also says installation or rebuilding), and supplies/software/consultancy as the MAIN CPV code;
 /// 1. a clear word in the title for work that isn't a building site for most rental firms: broadband/fiber
 ///    (Telecom), LED/lighting (ElectricalLighting), cleaning/snow clearing/operation and maintenance (Services),
 ///    and demolition ("riving", unless the title also says it's a new building);
@@ -81,17 +87,21 @@ public static partial class TenderRules
     }
 
     /// <summary>
-    /// The kind of work of a saved event, using the AI's check (E7c) when the rules can't tell: only a check of
-    /// this very text (same TenderCheck.HashOf) that found a kind counts. Null for job ads etc., like Classify.
+    /// The kind of work of a saved event, with the AI's check (E7c, Q5) of this very text (same
+    /// TenderCheck.HashOf): its kind when the rules can't tell, and its verdict per rental type (TenderClass.Ai,
+    /// which Fit/TenderFit uses unless a hard rule decides). Null for job ads etc., like Classify.
     /// </summary>
     public static TenderClass? Classify(TriggerEvent e, TenderCheck? check)
     {
         var rules = Classify(e);
-        if (rules is { Kind: WorkKind.Unclear } && check is { Kind: { } kind } && check.TextHash == TenderCheck.HashOf(e))
+        if (rules == null || check == null || check.TextHash != TenderCheck.HashOf(e))
         {
-            return new TenderClass(kind, WorkKindBasis.Ai, check.Quote, rules.IsFrameworkAgreement);
+            return rules;
         }
-        return rules;
+        var work = rules.Kind == WorkKind.Unclear && check.Kind is { } kind
+            ? new TenderClass(kind, WorkKindBasis.Ai, check.Quote, rules.IsFrameworkAgreement)
+            : rules;
+        return work with { Ai = check.ToVerdicts() };
     }
 
     /// <summary>
@@ -104,13 +114,19 @@ public static partial class TenderRules
             || Framework().IsMatch(title)
             || (description != null && Framework().IsMatch(description));
 
-        // 1. A clear word in the title.
+        // 0. The hard rules (Q5).
+        if (HardRule(cpvCodes, title, description, framework) is { } hard)
+        {
+            return hard with { IsHardRule = true };
+        }
+
+        // 1. A clear word in the title. A service word ("renhold", "brøyting") is a hard rule too.
         foreach (var (pattern, kind) in TitleWords)
         {
             var match = pattern.Match(title);
             if (match.Success)
             {
-                return new TenderClass(kind, WorkKindBasis.Title, match.Value, framework);
+                return new TenderClass(kind, WorkKindBasis.Title, match.Value, framework) { IsHardRule = kind == WorkKind.Services };
             }
         }
         if (Demolition().Match(title) is { Success: true } demolition && !NewBuilding().IsMatch(title))
@@ -128,7 +144,11 @@ public static partial class TenderRules
             {
                 return new TenderClass(WorkKind.Unclear, WorkKindBasis.None, null, framework);
             }
-            return new TenderClass(fromCpv.Value.Kind, WorkKindBasis.Cpv, fromCpv.Value.Code, framework);
+            // Lift installation (E7e) is decided for good; the other codes can be overruled by the AI's verdict.
+            return new TenderClass(fromCpv.Value.Kind, WorkKindBasis.Cpv, fromCpv.Value.Code, framework)
+            {
+                IsHardRule = fromCpv.Value.Kind == WorkKind.ElevatorWork,
+            };
         }
 
         // 4. The codes say nothing: words in the title about building work.
@@ -144,6 +164,75 @@ public static partial class TenderRules
         // 5. Nothing decided it.
         return new TenderClass(WorkKind.Unclear, WorkKindBasis.None, null, framework);
     }
+
+    // Step 0: the hard rules (Q5), or null if none decides. Each was checked on the labelled test set: it hides
+    // no row labelled good there (docs/test-runs/).
+    private static TenderClass? HardRule(string? cpvCodes, string title, string? description, bool framework)
+    {
+        if (EquipmentHire(title, description) is { } hire)
+        {
+            return new TenderClass(WorkKind.EquipmentHire, hire.Basis, hire.Words, framework) { HiredCategory = hire.Category };
+        }
+        if (RoadOperation().Match(title) is { Success: true } road)
+        {
+            return new TenderClass(WorkKind.RoadOperation, WorkKindBasis.Title, road.Value, framework);
+        }
+        // A broadband or mobile rollout that only hands out subsidies: the title says broadband, the title or
+        // the description says subsidy.
+        if (Telecom().IsMatch(title) && Subsidy().Match($"{title} {description}") is { Success: true } subsidy)
+        {
+            return new TenderClass(WorkKind.SubsidyCompetition, WorkKindBasis.Title, subsidy.Value, framework);
+        }
+        if (RoadMarking().Match(title) is { Success: true } marking)
+        {
+            return new TenderClass(WorkKind.Services, WorkKindBasis.Title, marking.Value, framework);
+        }
+        if (ServiceWord().Match(title) is { Success: true } service && !WorksWord().IsMatch(title))
+        {
+            return new TenderClass(WorkKind.Services, WorkKindBasis.Title, service.Value, framework);
+        }
+        // The MAIN code (the first) says supplies, software or consultancy; a works word in the title
+        // ("Entreprise 5401 Sikkerhetssystemer", "installering") leaves it to the other rules.
+        var main = (cpvCodes ?? "").Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).FirstOrDefault();
+        if (main != null && SupplyMainCodes.Any(main.StartsWith) && !WorksWord().IsMatch(title))
+        {
+            return new TenderClass(WorkKind.SupplyOrConsultancy, WorkKindBasis.Cpv, main, framework);
+        }
+        return null;
+    }
+
+    // A tender to hire equipment, and which category: "Leie av brakkemoduler" (the title), or a title that only
+    // names the equipment ("STILLAS") with "leie av stillas" in the description. Not a building tender whose
+    // description mentions hiring scaffolding: then the title doesn't name the equipment.
+    private static (RentalCategory Category, string Words, WorkKindBasis Basis)? EquipmentHire(string title, string? description)
+    {
+        var match = Hire().Match(title);
+        var basis = WorkKindBasis.Title;
+        if (!match.Success && description != null && EquipmentWord().IsMatch(title) && !WorksWord().IsMatch(title))
+        {
+            match = Hire().Match(description);
+            basis = WorkKindBasis.Description;
+        }
+        if (!match.Success)
+        {
+            return null;
+        }
+        var equipment = match.Groups["equipment"].Value.ToLowerInvariant();
+        RentalCategory category =
+            equipment.StartsWith("stillas") || equipment.StartsWith("scaffold") ? RentalCategory.Scaffolding
+            : equipment.StartsWith("toalett") || equipment.StartsWith("toilet") ? RentalCategory.Toilets
+            : equipment.StartsWith("lift") || equipment.StartsWith("personløfter") ? RentalCategory.Lifts
+            : equipment.StartsWith("avfukt") || equipment.StartsWith("dehumidif") || equipment.StartsWith("byggtørk") ? RentalCategory.Dehumidifiers
+            : equipment.StartsWith("lystårn") || equipment.StartsWith("lysmast") || equipment.StartsWith("lighting") ? RentalCategory.LightingTowers
+            : RentalCategory.SiteHuts; // brakker, moduler, rigg, containere, paviljonger
+        return (category, match.Value, basis);
+    }
+
+    // Main CPV codes for supplies, software and consultancy (Q5): 24 chemicals (fire mist systems bought as
+    // goods), 30 computer equipment, 32 radio/telecom equipment, 48 software, 71 architecture, engineering and
+    // surveying. Not 31 (electrical equipment, often installed), 39 (furniture, also artificial turf pitches),
+    // 42 (machinery, also ventilation contracts) or 44 (building materials, also relining and painting).
+    private static readonly string[] SupplyMainCodes = ["24", "30", "32", "48", "71"];
 
     // The kind from the first code a rule covers, skipping general codes and codes no rule covers (the main
     // code comes first); null if the codes say nothing (none, or only general and uncovered codes).
@@ -222,6 +311,35 @@ public static partial class TenderRules
     // A title about a new building as well ("Totalentreprise for riving og nybygg") isn't demolition work only.
     [GeneratedRegex(@"\b(nybygg\w*|oppføring|new build\w*|new construction)\b", RegexOptions.IgnoreCase)]
     private static partial Regex NewBuilding();
+
+    // The equipment rental firms hire out, as a word.
+    private const string Equipment = @"(?<equipment>stillas\w*|scaffold\w*|brakke\w*|modul\w*|rigg\w*|container\w*|paviljong\w*|barrack\w*|toalett\w*|toilets?|lift\w*|personløfter\w*|avfukt\w*|dehumidif\w*|byggtørk\w*|lystårn\w*|lysmast\w*|lighting towers?)";
+
+    // "leie av brakkemoduler", "leige av stillas", "hire of site huts": up to three words between.
+    [GeneratedRegex(@"\b(leie|leige|utleie|hire|rental|renting)( av| of)? (\w+ ){0,3}?" + Equipment, RegexOptions.IgnoreCase)]
+    private static partial Regex Hire();
+
+    [GeneratedRegex(@"\b" + Equipment, RegexOptions.IgnoreCase)]
+    private static partial Regex EquipmentWord();
+
+    // Road operation contracts: "Driftskontrakt for veg", "Drift og utbedring av riksvei 13", "Operation and
+    // improvement of national road 13".
+    [GeneratedRegex(@"\b(driftskontrakt\w*|drift og (vedlikehold|vedlikehald|utbedring) av (\w+ ){0,2}(riksve\w*|fylkesve\w*|ve[gi]\w*)|operation and (maintenance|improvement) of (\w+ ){0,2}roads?)\b", RegexOptions.IgnoreCase)]
+    private static partial Regex RoadOperation();
+
+    [GeneratedRegex(@"\b(tilskudd\w*|tilskot\w*|støtteberettig\w*|statsstøtte|offentlig støtte|støtte til utbygg\w*|subsid\w*|state aid)", RegexOptions.IgnoreCase)]
+    private static partial Regex Subsidy();
+
+    [GeneratedRegex(@"\b\w*(vegoppmerking|veioppmerking|vegmerking|road markings?)\b", RegexOptions.IgnoreCase)]
+    private static partial Regex RoadMarking();
+
+    // "Kjøleservice", "service og vedlikehold", "Inspections, service, ...", "kontroll og vedlikehold".
+    [GeneratedRegex(@"\b\w*service\b|\binspeksjon\w*|\binspections?\b|\bkontroll(,| og) (service|vedlikehold)", RegexOptions.IgnoreCase)]
+    private static partial Regex ServiceWord();
+
+    // Words that say there's building or installation work after all.
+    [GeneratedRegex(@"\b(\w*entreprise\w*|install\w*|montering\w*|ombygging\w*|modernisering\w*|utskifting\w*|nybygg\w*|rehabilitering\w*|oppgradering\w*)\b", RegexOptions.IgnoreCase)]
+    private static partial Regex WorksWord();
 
     [GeneratedRegex(@"\b(rammeavtale\w*|framework agreement\w*)", RegexOptions.IgnoreCase)]
     private static partial Regex Framework();
