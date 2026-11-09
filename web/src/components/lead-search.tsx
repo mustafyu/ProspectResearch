@@ -14,7 +14,7 @@ type Props = { lang: Locale; text: LeadTexts };
 // The setup is remembered in this browser, so the user doesn't type it again next time. (Later it's saved in
 // their account's settings, U1.) Only a convenience: if the browser blocks storage, the form simply starts empty.
 const STORAGE_KEY = "leadSetup";
-const EMPTY_SETUP: LeadSearchRequest = { rents: [], depots: [""], radiusKm: 30, includeBigContractors: false };
+const EMPTY_SETUP: LeadSearchRequest = { rents: [], depots: [""], radiusKm: 30, includeBigContractors: false, includeOpeners: false };
 
 /**
  * The new search page's client part: the setup form, then the lead list. The search is quick (the API only

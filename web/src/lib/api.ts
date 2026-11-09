@@ -150,12 +150,13 @@ export type LeadSearchRequest = {
   depots: string[];
   radiusKm: number | null;
   includeBigContractors: boolean;
+  includeOpeners: boolean; // also job ads, new companies and new leaders (off by default)
 };
 
 export type LeadEventType = "openTender" | "contractWon" | "approvedProject" | "jobAd" | "newLeader" | "newCompany";
 export type PlaceBasis = "none" | "source" | "buyer" | "company" | "county" | "buyersHeadOffice";
 export type RiskLevel = "unknown" | "green" | "yellow" | "red";
-export type HiddenReason = "outsideArea" | "placeUnknown" | "bankrupt" | "bigContractor" | "workNotRented" | "workKindNotRented" | "jobNotOnSite";
+export type HiddenReason = "outsideArea" | "placeUnknown" | "bankrupt" | "bigContractor" | "workNotRented" | "workKindNotRented" | "jobNotOnSite" | "openersOff";
 
 // The kind of work of a tender or contract (Core's TenderRules), what decided it, and the "Rammeavtale" tag.
 export type WorkKind = "unclear" | "building" | "renovation" | "civilWorks" | "demolition" | "electricalLighting" | "telecom" | "services" | "elevatorWork";

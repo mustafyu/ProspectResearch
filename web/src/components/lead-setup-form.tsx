@@ -130,6 +130,18 @@ export function LeadSetupForm({ setup, onChange, onSubmit, isSearching, text }: 
         </div>
       </div>
 
+      <div className="flex items-start gap-3">
+        <Switch
+          id="include-openers"
+          checked={setup.includeOpeners}
+          onCheckedChange={(on) => onChange({ ...setup, includeOpeners: on })}
+        />
+        <div className="grid gap-1">
+          <Label htmlFor="include-openers">{text.includeOpeners}</Label>
+          <p className="text-xs text-muted-foreground">{text.includeOpenersHelp}</p>
+        </div>
+      </div>
+
       <Button type="submit" disabled={isSearching} className="w-fit">
         <SearchIcon />
         {isSearching ? text.submitting : text.submit}

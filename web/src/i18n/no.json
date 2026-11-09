@@ -210,6 +210,8 @@
     "radiusCounty": "Hele fylket",
     "includeBig": "Vis også de store entreprenørene",
     "includeBigHelp": "Skjult som standard: de har ofte rammeavtaler med de store utleiekjedene.",
+    "includeOpeners": "Vis også stillingsannonser og nye firma",
+    "includeOpenersHelp": "Stillingsannonser, nye firma og nye daglige ledere er skjult som standard: de sier mindre enn anbud og tildelte kontrakter.",
     "submit": "Søk",
     "submitting": "Søker…",
     "depotFound": "Depot: {name} ({municipality})",
@@ -295,7 +297,8 @@
       "bigContractor": "{events} hendelser fra {companies} store entreprenører",
       "workNotRented": "{events} hendelser fra {companies} firma med arbeid som ikke bruker det du leier ut",
       "workKindNotRented": "{events} anbud og kontrakter der arbeidet ikke bruker det du leier ut",
-      "jobNotOnSite": "{events} stillinger som ikke er på byggeplass (kontor, salg …)"
+      "jobNotOnSite": "{events} stillinger som ikke er på byggeplass (kontor, salg …)",
+      "openersOff": "{events} stillingsannonser, nye firma og nye ledere (slått av i oppsettet)"
     },
     "work": {
       "framework": "Rammeavtale",

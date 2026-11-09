@@ -56,7 +56,8 @@ export function LeadList({ result, lang, text }: Props) {
 
       {result.leads.length > 0 && (
         <div role="group" aria-label={text.filter.label} className="flex flex-wrap gap-2">
-          {groups.map((g) => (
+          {/* "Andre signaler" only when there are any: job ads etc. are off unless the setup switches them on. */}
+          {groups.filter((g) => g !== "other" || count("other") > 0).map((g) => (
             <Button
               key={g}
               type="button"

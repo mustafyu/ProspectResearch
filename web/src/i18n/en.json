@@ -210,6 +210,8 @@
     "radiusCounty": "Whole county",
     "includeBig": "Also show the big contractors",
     "includeBigHelp": "Hidden by default: they often have framework deals with the big rental chains.",
+    "includeOpeners": "Also show job ads and new companies",
+    "includeOpenersHelp": "Job ads, new companies and new general managers are hidden by default: they say less than tenders and contracts won.",
     "submit": "Search",
     "submitting": "Searching…",
     "depotFound": "Depot: {name} ({municipality})",
@@ -295,7 +297,8 @@
       "bigContractor": "{events} events from {companies} big contractors",
       "workNotRented": "{events} events from {companies} companies whose work doesn't use what you rent",
       "workKindNotRented": "{events} tenders and contracts whose work doesn't use what you rent",
-      "jobNotOnSite": "{events} jobs that aren't on a building site (office, sales …)"
+      "jobNotOnSite": "{events} jobs that aren't on a building site (office, sales …)",
+      "openersOff": "{events} job ads, new companies and new leaders (switched off in the setup)"
     },
     "work": {
       "framework": "Framework agreement",
