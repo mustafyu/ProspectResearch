@@ -40,6 +40,9 @@ public record RelevanceRun
     /// <summary>The AI verdicts file the run used (relative to the repository root), or null for rules only.</summary>
     public string? VerdictsFile { get; init; }
 
+    /// <summary>"A" or "B" if the run only measured one half of the set (RelevanceSet.HalfOf, Q7); null = the whole set.</summary>
+    public string? Half { get; init; }
+
     /// <summary>Reads a saved run.</summary>
     public static RelevanceRun Load(string path) =>
         JsonSerializer.Deserialize<RelevanceRun>(File.ReadAllText(path), RelevanceSet.JsonOptions)!;

@@ -15,6 +15,7 @@ using ProspectResearch.Core.Relevance;
 /// --verdicts &lt;file&gt;: use the AI's saved verdicts (from "check-relevance-set", Q5), e.g.
 /// tests/ProspectResearch.Tests/Relevance/Fixtures/relevance-verdicts-sonnet.json.
 /// Exit code 1 when the gate fails (a type under 80 % precision or 90 % recall, or worse than the compared run).
+/// --half A|B: measure one half only (RelevanceSet.HalfOf: A for tuning, B held out; Q7).
 /// No database, no internet, no AI: only the set file (and the verdicts file).
 /// </summary>
 public static class EvaluateRelevanceCommand
@@ -28,6 +29,12 @@ public static class EvaluateRelevanceCommand
         var name = OptionValue(args, "--name") ?? "run";
         var compare = OptionValue(args, "--compare");
         var verdictsPath = OptionValue(args, "--verdicts");
+        var half = OptionValue(args, "--half")?.ToUpperInvariant();
+        if (half is not (null or "A" or "B"))
+        {
+            Console.WriteLine("--half takes A or B.");
+            return Task.FromResult(2);
+        }
         var date = OptionValue(args, "--date") is { } d ? DateOnly.Parse(d, CultureInfo.InvariantCulture) : DateOnly.FromDateTime(DateTime.Today);
         if (!File.Exists(setPath))
         {
@@ -41,9 +48,9 @@ public static class EvaluateRelevanceCommand
             return Task.FromResult(2);
         }
 
-        var items = RelevanceSet.Load(setPath);
+        var items = RelevanceSet.Load(setPath).Where(i => half == null || RelevanceSet.HalfOf(i) == half).ToList();
         var verdicts = verdictsPath != null ? RelevanceSet.LoadVerdicts(verdictsPath) : null;
-        var run = RelevanceEvaluator.Evaluate(items, name, date, verdicts, verdictsPath?.Replace('\\', '/'));
+        var run = RelevanceEvaluator.Evaluate(items, name, date, verdicts, verdictsPath?.Replace('\\', '/')) with { Half = half };
         var previous = compare != null ? RelevanceRun.Load(compare) : null;
         var changes = previous != null ? RelevanceEvaluator.Changes(previous, run, items) : [];
         var failures = RelevanceEvaluator.GateFailures(run, previous);
@@ -70,6 +77,10 @@ public static class EvaluateRelevanceCommand
         md.AppendLine($"- **Command:** `{command.Trim()}`");
         md.AppendLine($"- **Test set:** `{setPath}` ({run.Items} notices; labels per `docs/RELEVANCE_GUIDE.md`, checked by the owner)");
         md.AppendLine($"- **Compared with:** {(previous == null ? "nothing (first run)" : $"`{previous.Name}` ({previous.Date:yyyy-MM-dd})")}");
+        if (run.Half != null)
+        {
+            md.AppendLine($"- **Half:** {run.Half} only ({(run.Half == "A" ? "the tuning half" : "the held-out half")}; RelevanceSet.HalfOf)");
+        }
         md.AppendLine($"- **AI verdicts:** {(run.VerdictsFile == null ? "none (rules only)" : $"`{run.VerdictsFile}`")}");
         md.AppendLine("- **Counting:** shown rows labelled good or usikker are right; precision = right / shown; recall = good shown / good. Rows hidden by distance or the big-contractor setting when the set was made don't count.");
         md.AppendLine();

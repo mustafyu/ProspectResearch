@@ -122,6 +122,18 @@ public static class RelevanceSet
         File.WriteAllText(path, JsonSerializer.Serialize(verdicts, Options) + "\n");
     }
 
+    /// <summary>
+    /// Which half of the set a notice is in (Q7): "A" (for tuning) or "B" (held out, to check that a change also
+    /// works on notices it wasn't tuned on). By the buyer's name, so the TED and Doffin copies of a notice land
+    /// in the same half. Always the same for the same notice.
+    /// </summary>
+    public static string HalfOf(RelevanceItem item)
+    {
+        var buyer = new string(item.BuyerName.ToLowerInvariant().Where(char.IsLetterOrDigit).ToArray());
+        var hash = System.Security.Cryptography.SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(buyer));
+        return hash[0] % 2 == 0 ? "A" : "B";
+    }
+
     /// <summary>The options used for the set, also for a run's JSON (see RelevanceEvaluator).</summary>
     public static JsonSerializerOptions JsonOptions => Options;
 }

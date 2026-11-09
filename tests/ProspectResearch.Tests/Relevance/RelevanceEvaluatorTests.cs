@@ -79,7 +79,9 @@ public class RelevanceEvaluatorTests
     {
         var root = RepositoryRoot();
         var items = RelevanceSet.Load(Path.Combine(root, "tests", "ProspectResearch.Tests", "Relevance", "Fixtures", "relevance-set.json"));
-        var newest = Directory.GetFiles(Path.Combine(root, "docs", "test-runs"), "*.json").Order().Last();
+        // The newest run of the whole set (half runs, Q7, measure fewer notices).
+        var newest = Directory.GetFiles(Path.Combine(root, "docs", "test-runs"), "*.json").Order()
+            .Last(f => RelevanceRun.Load(f).Half == null);
         var saved = RelevanceRun.Load(newest);
         // The AI's saved verdicts, if the newest run used them (Q5): no AI call here.
         var verdicts = saved.VerdictsFile != null ? RelevanceSet.LoadVerdicts(Path.Combine(root, saved.VerdictsFile)) : null;
