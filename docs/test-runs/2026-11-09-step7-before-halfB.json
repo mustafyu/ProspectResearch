@@ -1,0 +1,2723 @@
+{
+  "name": "step7-before-halfB",
+  "date": "2026-11-09",
+  "items": 102,
+  "scores": [
+    {
+      "rental": "lifts",
+      "shown": 57,
+      "wronglyShown": 7,
+      "good": 28,
+      "missed": 0,
+      "usikkerHidden": 2,
+      "precision": 0.8771929824561403,
+      "recall": 1
+    },
+    {
+      "rental": "siteHuts",
+      "shown": 73,
+      "wronglyShown": 2,
+      "good": 58,
+      "missed": 0,
+      "usikkerHidden": 1,
+      "precision": 0.9726027397260274,
+      "recall": 1
+    },
+    {
+      "rental": "scaffolding",
+      "shown": 43,
+      "wronglyShown": 4,
+      "good": 27,
+      "missed": 0,
+      "usikkerHidden": 3,
+      "precision": 0.9069767441860465,
+      "recall": 1
+    },
+    {
+      "rental": "dehumidifiers",
+      "shown": 39,
+      "wronglyShown": 5,
+      "good": 20,
+      "missed": 0,
+      "usikkerHidden": 1,
+      "precision": 0.8717948717948718,
+      "recall": 1
+    },
+    {
+      "rental": "toilets",
+      "shown": 74,
+      "wronglyShown": 2,
+      "good": 57,
+      "missed": 0,
+      "usikkerHidden": 0,
+      "precision": 0.972972972972973,
+      "recall": 1
+    },
+    {
+      "rental": "lightingTowers",
+      "shown": 57,
+      "wronglyShown": 4,
+      "good": 48,
+      "missed": 0,
+      "usikkerHidden": 1,
+      "precision": 0.9298245614035088,
+      "recall": 1
+    }
+  ],
+  "decisions": {
+    "Doffin:2026-115650": {
+      "lifts": {
+        "shown": true,
+        "reason": "shown — AI yes: «ombygging av deler Christies gate 12»"
+      },
+      "siteHuts": {
+        "shown": true,
+        "reason": "shown — AI yes: «ombygging av deler Christies gate 12»"
+      },
+      "scaffolding": {
+        "shown": true,
+        "reason": "shown — AI yes: «ombygging av deler Christies gate 12»"
+      },
+      "dehumidifiers": {
+        "shown": true,
+        "reason": "shown — AI yes: «ombygging av deler Christies gate 12»"
+      },
+      "toilets": {
+        "shown": true,
+        "reason": "shown — AI yes: «ombygging av deler Christies gate 12»"
+      },
+      "lightingTowers": {
+        "shown": false,
+        "reason": "hidden: WorkKindNotRented — AI no: «ombygging av deler Christies gate 12»"
+      }
+    },
+    "Doffin:2026-116356": {
+      "lifts": {
+        "shown": true,
+        "reason": "shown — AI yes: «detaljprosjektering, levering og installasjon av fullt fungerende scenetekniske løsninger»"
+      },
+      "siteHuts": {
+        "shown": true,
+        "reason": "shown (usikker) — AI unsure: «detaljprosjektering, levering og installasjon av fullt fungerende scenetekniske løsninger»"
+      },
+      "scaffolding": {
+        "shown": false,
+        "reason": "hidden: WorkKindNotRented — AI no: «detaljprosjektering, levering og installasjon av fullt fungerende scenetekniske løsninger»"
+      },
+      "dehumidifiers": {
+        "shown": false,
+        "reason": "hidden: WorkKindNotRented — AI no: «detaljprosjektering, levering og installasjon av fullt fungerende scenetekniske løsninger»"
+      },
+      "toilets": {
+        "shown": true,
+        "reason": "shown (usikker) — AI unsure: «detaljprosjektering, levering og installasjon av fullt fungerende scenetekniske løsninger»"
+      },
+      "lightingTowers": {
+        "shown": false,
+        "reason": "hidden: WorkKindNotRented — AI no: «detaljprosjektering, levering og installasjon av fullt fungerende scenetekniske løsninger»"
+      }
+    },
+    "Doffin:2026-116384": {
+      "lifts": {
+        "shown": false,
+        "reason": "hidden: WorkKindNotRented — RoadOperation (Title: Drift og utbedring av riksvei)"
+      },
+      "siteHuts": {
+        "shown": true,
+        "reason": "shown (usikker) — RoadOperation (Title: Drift og utbedring av riksvei)"
+      },
+      "scaffolding": {
+        "shown": false,
+        "reason": "hidden: WorkKindNotRented — RoadOperation (Title: Drift og utbedring av riksvei)"
+      },
+      "dehumidifiers": {
+        "shown": false,
+        "reason": "hidden: WorkKindNotRented — RoadOperation (Title: Drift og utbedring av riksvei)"
+      },
+      "toilets": {
+        "shown": true,
+        "reason": "shown (usikker) — RoadOperation (Title: Drift og utbedring av riksvei)"
+      },
+      "lightingTowers": {
+        "shown": true,
+        "reason": "shown (usikker) — RoadOperation (Title: Drift og utbedring av riksvei)"
+      }
+    },
+    "Doffin:2026-116169": {
+      "lifts": {
+        "shown": false,
+        "reason": "hidden: WorkKindNotRented — RoadOperation (Title: Drift og utbedring av riksvei)"
+      },
+      "siteHuts": {
+        "shown": true,
+        "reason": "shown (usikker) — RoadOperation (Title: Drift og utbedring av riksvei)"
+      },
+      "scaffolding": {
+        "shown": false,
+        "reason": "hidden: WorkKindNotRented — RoadOperation (Title: Drift og utbedring av riksvei)"
+      },
+      "dehumidifiers": {
+        "shown": false,
+        "reason": "hidden: WorkKindNotRented — RoadOperation (Title: Drift og utbedring av riksvei)"
+      },
+      "toilets": {
+        "shown": true,
+        "reason": "shown (usikker) — RoadOperation (Title: Drift og utbedring av riksvei)"
+      },
+      "lightingTowers": {
+        "shown": true,
+        "reason": "shown (usikker) — RoadOperation (Title: Drift og utbedring av riksvei)"
+      }
+    },
+    "Doffin:2026-117295": {
+      "lifts": {
+        "shown": true,
+        "reason": "shown — AI yes: «Klostergarasjen - rehabilitering søyler»"
+      },
+      "siteHuts": {
+        "shown": true,
+        "reason": "shown — AI yes: «Klostergarasjen - rehabilitering søyler»"
+      },
+      "scaffolding": {
+        "shown": true,
+        "reason": "shown (usikker) — AI unsure: «Klostergarasjen - rehabilitering søyler»"
+      },
+      "dehumidifiers": {
+        "shown": true,
+        "reason": "shown (usikker) — AI unsure: «Klostergarasjen - rehabilitering søyler»"
+      },
+      "toilets": {
+        "shown": true,
+        "reason": "shown — AI yes: «Klostergarasjen - rehabilitering søyler»"
+      },
+      "lightingTowers": {
+        "shown": false,
+        "reason": "hidden: WorkKindNotRented — AI no: «Klostergarasjen - rehabilitering søyler»"
+      }
+    },
+    "Doffin:2026-116774": {
+      "lifts": {
+        "shown": true,
+        "reason": "shown — AI yes: «E0015EBE - Klostergarasjen - rehabilitering søyler»"
+      },
+      "siteHuts": {
+        "shown": true,
+        "reason": "shown — AI yes: «E0015EBE - Klostergarasjen - rehabilitering søyler»"
+      },
+      "scaffolding": {
+        "shown": true,
+        "reason": "shown (usikker) — AI unsure: «E0015EBE - Klostergarasjen - rehabilitering søyler»"
+      },
+      "dehumidifiers": {
+        "shown": true,
+        "reason": "shown (usikker) — AI unsure: «E0015EBE - Klostergarasjen - rehabilitering søyler»"
+      },
+      "toilets": {
+        "shown": true,
+        "reason": "shown — AI yes: «E0015EBE - Klostergarasjen - rehabilitering søyler»"
+      },
+      "lightingTowers": {
+        "shown": false,
+        "reason": "hidden: WorkKindNotRented — AI no: «E0015EBE - Klostergarasjen - rehabilitering søyler»"
+      }
+    },
+    "Doffin:2026-116426": {
+      "lifts": {
+        "shown": true,
+        "reason": "shown (usikker) — AI unsure: «utvide og oppgradere ladeanleggene for elbil»"
+      },
+      "siteHuts": {
+        "shown": true,
+        "reason": "shown (usikker) — AI unsure: «utvide og oppgradere ladeanleggene for elbil»"
+      },
+      "scaffolding": {
+        "shown": false,
+        "reason": "hidden: WorkKindNotRented — AI no: «utvide og oppgradere ladeanleggene for elbil»"
+      },
+      "dehumidifiers": {
+        "shown": false,
+        "reason": "hidden: WorkKindNotRented — AI no: «utvide og oppgradere ladeanleggene for elbil»"
+      },
+      "toilets": {
+        "shown": true,
+        "reason": "shown (usikker) — AI unsure: «utvide og oppgradere ladeanleggene for elbil»"
+      },
+      "lightingTowers": {
+        "shown": false,
+        "reason": "hidden: WorkKindNotRented — AI no: «utvide og oppgradere ladeanleggene for elbil»"
+      }
+    },
+    "Doffin:2026-117007": {
+      "lifts": {
+        "shown": false,
+        "reason": "hidden: WorkKindNotRented — AI no: «Nytt VA-anlegg i Ekro, Rusti og Eikevegen»"
+      },
+      "siteHuts": {
+        "shown": true,
+        "reason": "shown — AI yes: «Nytt VA-anlegg i Ekro, Rusti og Eikevegen»"
+      },
+      "scaffolding": {
+        "shown": false,
+        "reason": "hidden: WorkKindNotRented — AI no: «Nytt VA-anlegg i Ekro, Rusti og Eikevegen»"
+      },
+      "dehumidifiers": {
+        "shown": false,
+        "reason": "hidden: WorkKindNotRented — AI no: «Nytt VA-anlegg i Ekro, Rusti og Eikevegen»"
+      },
+      "toilets": {
+        "shown": true,
+        "reason": "shown — AI yes: «Nytt VA-anlegg i Ekro, Rusti og Eikevegen»"
+      },
+      "lightingTowers": {
+        "shown": true,
+        "reason": "shown — AI yes: «Nytt VA-anlegg i Ekro, Rusti og Eikevegen»"
+      }
+    },
+    "Doffin:2026-116457": {
+      "lifts": {
+        "shown": false,
+        "reason": "hidden: WorkKindNotRented — AI no: «levering av inspisient-anlegg»"
+      },
+      "siteHuts": {
+        "shown": false,
+        "reason": "hidden: WorkKindNotRented — AI no: «levering av inspisient-anlegg»"
+      },
+      "scaffolding": {
+        "shown": false,
+        "reason": "hidden: WorkKindNotRented — AI no: «levering av inspisient-anlegg»"
+      },
+      "dehumidifiers": {
+        "shown": false,
+        "reason": "hidden: WorkKindNotRented — AI no: «levering av inspisient-anlegg»"
+      },
+      "toilets": {
+        "shown": false,
+        "reason": "hidden: WorkKindNotRented — AI no: «levering av inspisient-anlegg»"
+      },
+      "lightingTowers": {
+        "shown": false,
+        "reason": "hidden: WorkKindNotRented — AI no: «levering av inspisient-anlegg»"
+      }
+    },
+    "Doffin:2026-116639": {
+      "lifts": {
+        "shown": false,
+        "reason": "hidden: WorkKindNotRented — AI no: «anskaffe et nytt renseanlegg for sigevann»"
+      },
+      "siteHuts": {
+        "shown": false,
+        "reason": "hidden: WorkKindNotRented — AI no: «anskaffe et nytt renseanlegg for sigevann»"
+      },
+      "scaffolding": {
+        "shown": false,
+        "reason": "hidden: WorkKindNotRented — AI no: «anskaffe et nytt renseanlegg for sigevann»"
+      },
+      "dehumidifiers": {
+        "shown": false,
+        "reason": "hidden: WorkKindNotRented — AI no: «anskaffe et nytt renseanlegg for sigevann»"
+      },
+      "toilets": {
+        "shown": false,
+        "reason": "hidden: WorkKindNotRented — AI no: «anskaffe et nytt renseanlegg for sigevann»"
+      },
+      "lightingTowers": {
+        "shown": false,
+        "reason": "hidden: WorkKindNotRented — AI no: «anskaffe et nytt renseanlegg for sigevann»"
+      }
+    },
+    "TED:720000-2026": {
+      "lifts": {
+        "shown": false,
+        "reason": "hidden: WorkKindNotRented — RoadOperation (Title: Operation and improvement of national road)"
+      },
+      "siteHuts": {
+        "shown": true,
+        "reason": "shown (usikker) — RoadOperation (Title: Operation and improvement of national road)"
+      },
+      "scaffolding": {
+        "shown": false,
+        "reason": "hidden: WorkKindNotRented — RoadOperation (Title: Operation and improvement of national road)"
+      },
+      "dehumidifiers": {
+        "shown": false,
+        "reason": "hidden: WorkKindNotRented — RoadOperation (Title: Operation and improvement of national road)"
+      },
+      "toilets": {
+        "shown": true,
+        "reason": "shown (usikker) — RoadOperation (Title: Operation and improvement of national road)"
+      },
+      "lightingTowers": {
+        "shown": true,
+        "reason": "shown (usikker) — RoadOperation (Title: Operation and improvement of national road)"
+      }
+    },
+    "TED:761602-2026": {
+      "lifts": {
+        "shown": false,
+        "reason": "hidden: WorkKindNotRented — SupplyOrConsultancy (Cpv: 71356100)"
+      },
+      "siteHuts": {
+        "shown": false,
+        "reason": "hidden: WorkKindNotRented — SupplyOrConsultancy (Cpv: 71356100)"
+      },
+      "scaffolding": {
+        "shown": false,
+        "reason": "hidden: WorkKindNotRented — SupplyOrConsultancy (Cpv: 71356100)"
+      },
+      "dehumidifiers": {
+        "shown": false,
+        "reason": "hidden: WorkKindNotRented — SupplyOrConsultancy (Cpv: 71356100)"
+      },
+      "toilets": {
+        "shown": false,
+        "reason": "hidden: WorkKindNotRented — SupplyOrConsultancy (Cpv: 71356100)"
+      },
+      "lightingTowers": {
+        "shown": false,
+        "reason": "hidden: WorkKindNotRented — SupplyOrConsultancy (Cpv: 71356100)"
+      }
+    },
+    "Doffin:2026-117089": {
+      "lifts": {
+        "shown": false,
+        "reason": "hidden: WorkKindNotRented — AI no: «rammeavtale med èn leverandør om perimeter- og områdesikring»"
+      },
+      "siteHuts": {
+        "shown": false,
+        "reason": "hidden: WorkKindNotRented — AI no: «rammeavtale med èn leverandør om perimeter- og områdesikring»"
+      },
+      "scaffolding": {
+        "shown": false,
+        "reason": "hidden: WorkKindNotRented — AI no: «rammeavtale med èn leverandør om perimeter- og områdesikring»"
+      },
+      "dehumidifiers": {
+        "shown": false,
+        "reason": "hidden: WorkKindNotRented — AI no: «rammeavtale med èn leverandør om perimeter- og områdesikring»"
+      },
+      "toilets": {
+        "shown": false,
+        "reason": "hidden: WorkKindNotRented — AI no: «rammeavtale med èn leverandør om perimeter- og områdesikring»"
+      },
+      "lightingTowers": {
+        "shown": false,
+        "reason": "hidden: WorkKindNotRented — AI no: «rammeavtale med èn leverandør om perimeter- og områdesikring»"
+      }
+    },
+    "Doffin:2026-117286": {
+      "lifts": {
+        "shown": true,
+        "reason": "shown — AI yes: «miljøsanering, demontering og riving av Sandeide prosjektkontor»"
+      },
+      "siteHuts": {
+        "shown": true,
+        "reason": "shown — AI yes: «miljøsanering, demontering og riving av Sandeide prosjektkontor»"
+      },
+      "scaffolding": {
+        "shown": true,
+        "reason": "shown — AI yes: «miljøsanering, demontering og riving av Sandeide prosjektkontor»"
+      },
+      "dehumidifiers": {
+        "shown": false,
+        "reason": "hidden: WorkKindNotRented — AI no: «miljøsanering, demontering og riving av Sandeide prosjektkontor»"
+      },
+      "toilets": {
+        "shown": true,
+        "reason": "shown — AI yes: «miljøsanering, demontering og riving av Sandeide prosjektkontor»"
+      },
+      "lightingTowers": {
+        "shown": true,
+        "reason": "shown — AI yes: «miljøsanering, demontering og riving av Sandeide prosjektkontor»"
+      }
+    },
+    "Doffin:2026-116300": {
+      "lifts": {
+        "shown": false,
+        "reason": "hidden: WorkKindNotRented — AI no: «totalentreprise for prosjektering og bygging for breddeutvidelse av strekningen Freim – Djupevik»"
+      },
+      "siteHuts": {
+        "shown": true,
+        "reason": "shown — AI yes: «totalentreprise for prosjektering og bygging for breddeutvidelse av strekningen Freim – Djupevik»"
+      },
+      "scaffolding": {
+        "shown": false,
+        "reason": "hidden: WorkKindNotRented — AI no: «totalentreprise for prosjektering og bygging for breddeutvidelse av strekningen Freim – Djupevik»"
+      },
+      "dehumidifiers": {
+        "shown": false,
+        "reason": "hidden: WorkKindNotRented — AI no: «totalentreprise for prosjektering og bygging for breddeutvidelse av strekningen Freim – Djupevik»"
+      },
+      "toilets": {
+        "shown": true,
+        "reason": "shown — AI yes: «totalentreprise for prosjektering og bygging for breddeutvidelse av strekningen Freim – Djupevik»"
+      },
+      "lightingTowers": {
+        "shown": true,
+        "reason": "shown — AI yes: «totalentreprise for prosjektering og bygging for breddeutvidelse av strekningen Freim – Djupevik»"
+      }
+    },
+    "Doffin:2026-115912": {
+      "lifts": {
+        "shown": true,
+        "reason": "shown — AI yes: «Prosjektering og oppføring av Hybel- og leilegheitsbygg»"
+      },
+      "siteHuts": {
+        "shown": true,
+        "reason": "shown — AI yes: «Prosjektering og oppføring av Hybel- og leilegheitsbygg»"
+      },
+      "scaffolding": {
+        "shown": true,
+        "reason": "shown — AI yes: «Prosjektering og oppføring av Hybel- og leilegheitsbygg»"
+      },
+      "dehumidifiers": {
+        "shown": true,
+        "reason": "shown — AI yes: «Prosjektering og oppføring av Hybel- og leilegheitsbygg»"
+      },
+      "toilets": {
+        "shown": true,
+        "reason": "shown — AI yes: «Prosjektering og oppføring av Hybel- og leilegheitsbygg»"
+      },
+      "lightingTowers": {
+        "shown": true,
+        "reason": "shown — AI yes: «Prosjektering og oppføring av Hybel- og leilegheitsbygg»"
+      }
+    },
+    "Doffin:2026-116149": {
+      "lifts": {
+        "shown": true,
+        "reason": "shown — AI yes: «utbetring av tak, ytterveggar, vindauge og dører»"
+      },
+      "siteHuts": {
+        "shown": true,
+        "reason": "shown — AI yes: «utbetring av tak, ytterveggar, vindauge og dører»"
+      },
+      "scaffolding": {
+        "shown": true,
+        "reason": "shown — AI yes: «utbetring av tak, ytterveggar, vindauge og dører»"
+      },
+      "dehumidifiers": {
+        "shown": true,
+        "reason": "shown — AI yes: «utbetring av tak, ytterveggar, vindauge og dører»"
+      },
+      "toilets": {
+        "shown": true,
+        "reason": "shown — AI yes: «utbetring av tak, ytterveggar, vindauge og dører»"
+      },
+      "lightingTowers": {
+        "shown": true,
+        "reason": "shown — AI yes: «utbetring av tak, ytterveggar, vindauge og dører»"
+      }
+    },
+    "TED:728256-2026": {
+      "lifts": {
+        "shown": false,
+        "reason": "hidden: WorkKindNotRented — RoadOperation (Title: Operation and improvement of national road)"
+      },
+      "siteHuts": {
+        "shown": true,
+        "reason": "shown (usikker) — RoadOperation (Title: Operation and improvement of national road)"
+      },
+      "scaffolding": {
+        "shown": false,
+        "reason": "hidden: WorkKindNotRented — RoadOperation (Title: Operation and improvement of national road)"
+      },
+      "dehumidifiers": {
+        "shown": false,
+        "reason": "hidden: WorkKindNotRented — RoadOperation (Title: Operation and improvement of national road)"
+      },
+      "toilets": {
+        "shown": true,
+        "reason": "shown (usikker) — RoadOperation (Title: Operation and improvement of national road)"
+      },
+      "lightingTowers": {
+        "shown": true,
+        "reason": "shown (usikker) — RoadOperation (Title: Operation and improvement of national road)"
+      }
+    },
+    "Doffin:2026-117283": {
+      "lifts": {
+        "shown": true,
+        "reason": "shown (usikker) — AI unsure: «erstatte den eksisterende, nedslitte brua til Batteriøya i Svelvik med en ny»"
+      },
+      "siteHuts": {
+        "shown": true,
+        "reason": "shown — AI yes: «erstatte den eksisterende, nedslitte brua til Batteriøya i Svelvik med en ny»"
+      },
+      "scaffolding": {
+        "shown": true,
+        "reason": "shown — AI yes: «erstatte den eksisterende, nedslitte brua til Batteriøya i Svelvik med en ny»"
+      },
+      "dehumidifiers": {
+        "shown": false,
+        "reason": "hidden: WorkKindNotRented — AI no: «erstatte den eksisterende, nedslitte brua til Batteriøya i Svelvik med en ny»"
+      },
+      "toilets": {
+        "shown": true,
+        "reason": "shown — AI yes: «erstatte den eksisterende, nedslitte brua til Batteriøya i Svelvik med en ny»"
+      },
+      "lightingTowers": {
+        "shown": true,
+        "reason": "shown — AI yes: «erstatte den eksisterende, nedslitte brua til Batteriøya i Svelvik med en ny»"
+      }
+    },
+    "Doffin:2026-117201": {
+      "lifts": {
+        "shown": false,
+        "reason": "hidden: WorkKindNotRented — SubsidyCompetition (Title: tilskuddsordning)"
+      },
+      "siteHuts": {
+        "shown": false,
+        "reason": "hidden: WorkKindNotRented — SubsidyCompetition (Title: tilskuddsordning)"
+      },
+      "scaffolding": {
+        "shown": false,
+        "reason": "hidden: WorkKindNotRented — SubsidyCompetition (Title: tilskuddsordning)"
+      },
+      "dehumidifiers": {
+        "shown": false,
+        "reason": "hidden: WorkKindNotRented — SubsidyCompetition (Title: tilskuddsordning)"
+      },
+      "toilets": {
+        "shown": false,
+        "reason": "hidden: WorkKindNotRented — SubsidyCompetition (Title: tilskuddsordning)"
+      },
+      "lightingTowers": {
+        "shown": false,
+        "reason": "hidden: WorkKindNotRented — SubsidyCompetition (Title: tilskuddsordning)"
+      }
+    },
+    "TED:730172-2026": {
+      "lifts": {
+        "shown": true,
+        "reason": "shown (usikker) — AI unsure: «Framework agreement electrical services»"
+      },
+      "siteHuts": {
+        "shown": true,
+        "reason": "shown (usikker) — AI unsure: «Framework agreement electrical services»"
+      },
+      "scaffolding": {
+        "shown": true,
+        "reason": "shown (usikker) — AI unsure: «Framework agreement electrical services»"
+      },
+      "dehumidifiers": {
+        "shown": true,
+        "reason": "shown (usikker) — AI unsure: «Framework agreement electrical services»"
+      },
+      "toilets": {
+        "shown": true,
+        "reason": "shown (usikker) — AI unsure: «Framework agreement electrical services»"
+      },
+      "lightingTowers": {
+        "shown": true,
+        "reason": "shown (usikker) — AI unsure: «Framework agreement electrical services»"
+      }
+    },
+    "Doffin:2026-117175": {
+      "lifts": {
+        "shown": true,
+        "reason": "shown (usikker) — AI unsure: «riving av eksisterende bru samt bygging av ny bru»"
+      },
+      "siteHuts": {
+        "shown": true,
+        "reason": "shown — AI yes: «riving av eksisterende bru samt bygging av ny bru»"
+      },
+      "scaffolding": {
+        "shown": true,
+        "reason": "shown — AI yes: «riving av eksisterende bru samt bygging av ny bru»"
+      },
+      "dehumidifiers": {
+        "shown": false,
+        "reason": "hidden: WorkKindNotRented — AI no: «riving av eksisterende bru samt bygging av ny bru»"
+      },
+      "toilets": {
+        "shown": true,
+        "reason": "shown — AI yes: «riving av eksisterende bru samt bygging av ny bru»"
+      },
+      "lightingTowers": {
+        "shown": true,
+        "reason": "shown — AI yes: «riving av eksisterende bru samt bygging av ny bru»"
+      }
+    },
+    "TED:695811-2026": {
+      "lifts": {
+        "shown": false,
+        "reason": "hidden: WorkKindNotRented — Services (Title: Inspections)"
+      },
+      "siteHuts": {
+        "shown": false,
+        "reason": "hidden: WorkKindNotRented — Services (Title: Inspections)"
+      },
+      "scaffolding": {
+        "shown": false,
+        "reason": "hidden: WorkKindNotRented — Services (Title: Inspections)"
+      },
+      "dehumidifiers": {
+        "shown": false,
+        "reason": "hidden: WorkKindNotRented — Services (Title: Inspections)"
+      },
+      "toilets": {
+        "shown": false,
+        "reason": "hidden: WorkKindNotRented — Services (Title: Inspections)"
+      },
+      "lightingTowers": {
+        "shown": false,
+        "reason": "hidden: WorkKindNotRented — Services (Title: Inspections)"
+      }
+    },
+    "Doffin:2026-117076": {
+      "lifts": {
+        "shown": false,
+        "reason": "hidden: WorkKindNotRented — AI no: «skiftes ut eksisterende spillvannsledning»"
+      },
+      "siteHuts": {
+        "shown": true,
+        "reason": "shown — AI yes: «skiftes ut eksisterende spillvannsledning»"
+      },
+      "scaffolding": {
+        "shown": false,
+        "reason": "hidden: WorkKindNotRented — AI no: «skiftes ut eksisterende spillvannsledning»"
+      },
+      "dehumidifiers": {
+        "shown": false,
+        "reason": "hidden: WorkKindNotRented — AI no: «skiftes ut eksisterende spillvannsledning»"
+      },
+      "toilets": {
+        "shown": true,
+        "reason": "shown — AI yes: «skiftes ut eksisterende spillvannsledning»"
+      },
+      "lightingTowers": {
+        "shown": true,
+        "reason": "shown — AI yes: «skiftes ut eksisterende spillvannsledning»"
+      }
+    },
+    "Doffin:2026-116758": {
+      "lifts": {
+        "shown": true,
+        "reason": "shown — AI yes: «ombyggingsarbeider i bygg A og B»"
+      },
+      "siteHuts": {
+        "shown": true,
+        "reason": "shown — AI yes: «ombyggingsarbeider i bygg A og B»"
+      },
+      "scaffolding": {
+        "shown": false,
+        "reason": "hidden: WorkKindNotRented — AI no: «ombyggingsarbeider i bygg A og B»"
+      },
+      "dehumidifiers": {
+        "shown": true,
+        "reason": "shown — AI yes: «ombyggingsarbeider i bygg A og B»"
+      },
+      "toilets": {
+        "shown": true,
+        "reason": "shown — AI yes: «ombyggingsarbeider i bygg A og B»"
+      },
+      "lightingTowers": {
+        "shown": false,
+        "reason": "hidden: WorkKindNotRented — AI no: «ombyggingsarbeider i bygg A og B»"
+      }
+    },
+    "Doffin:2026-117343": {
+      "lifts": {
+        "shown": true,
+        "reason": "shown — AI yes: «bygge- og entreprisearbeider»"
+      },
+      "siteHuts": {
+        "shown": true,
+        "reason": "shown (usikker) — AI unsure: «bygge- og entreprisearbeider»"
+      },
+      "scaffolding": {
+        "shown": true,
+        "reason": "shown — AI yes: «bygge- og entreprisearbeider»"
+      },
+      "dehumidifiers": {
+        "shown": true,
+        "reason": "shown — AI yes: «bygge- og entreprisearbeider»"
+      },
+      "toilets": {
+        "shown": true,
+        "reason": "shown (usikker) — AI unsure: «bygge- og entreprisearbeider»"
+      },
+      "lightingTowers": {
+        "shown": true,
+        "reason": "shown (usikker) — AI unsure: «bygge- og entreprisearbeider»"
+      }
+    },
+    "Doffin:2026-116532": {
+      "lifts": {
+        "shown": true,
+        "reason": "shown (usikker) — AI unsure: «rammeavtale for elektrikertjenester på Drammen Eiendom KF sine eiendommer»"
+      },
+      "siteHuts": {
+        "shown": false,
+        "reason": "hidden: WorkKindNotRented — AI no: «rammeavtale for elektrikertjenester på Drammen Eiendom KF sine eiendommer»"
+      },
+      "scaffolding": {
+        "shown": false,
+        "reason": "hidden: WorkKindNotRented — AI no: «rammeavtale for elektrikertjenester på Drammen Eiendom KF sine eiendommer»"
+      },
+      "dehumidifiers": {
+        "shown": false,
+        "reason": "hidden: WorkKindNotRented — AI no: «rammeavtale for elektrikertjenester på Drammen Eiendom KF sine eiendommer»"
+      },
+      "toilets": {
+        "shown": false,
+        "reason": "hidden: WorkKindNotRented — AI no: «rammeavtale for elektrikertjenester på Drammen Eiendom KF sine eiendommer»"
+      },
+      "lightingTowers": {
+        "shown": false,
+        "reason": "hidden: WorkKindNotRented — AI no: «rammeavtale for elektrikertjenester på Drammen Eiendom KF sine eiendommer»"
+      }
+    },
+    "Doffin:2026-116559": {
+      "lifts": {
+        "shown": false,
+        "reason": "hidden: WorkKindNotRented — AI no: «rammeavtale om levering av ventilasjonsvedlikehold i kommunale bygg»"
+      },
+      "siteHuts": {
+        "shown": false,
+        "reason": "hidden: WorkKindNotRented — AI no: «rammeavtale om levering av ventilasjonsvedlikehold i kommunale bygg»"
+      },
+      "scaffolding": {
+        "shown": false,
+        "reason": "hidden: WorkKindNotRented — AI no: «rammeavtale om levering av ventilasjonsvedlikehold i kommunale bygg»"
+      },
+      "dehumidifiers": {
+        "shown": false,
+        "reason": "hidden: WorkKindNotRented — AI no: «rammeavtale om levering av ventilasjonsvedlikehold i kommunale bygg»"
+      },
+      "toilets": {
+        "shown": false,
+        "reason": "hidden: WorkKindNotRented — AI no: «rammeavtale om levering av ventilasjonsvedlikehold i kommunale bygg»"
+      },
+      "lightingTowers": {
+        "shown": false,
+        "reason": "hidden: WorkKindNotRented — AI no: «rammeavtale om levering av ventilasjonsvedlikehold i kommunale bygg»"
+      }
+    },
+    "Doffin:2026-116261": {
+      "lifts": {
+        "shown": true,
+        "reason": "shown — AI yes: «levering av glassmestertjenester og utførelse av glassarbeider på Drammen kommunes eiendommer»"
+      },
+      "siteHuts": {
+        "shown": false,
+        "reason": "hidden: WorkKindNotRented — AI no: «levering av glassmestertjenester og utførelse av glassarbeider på Drammen kommunes eiendommer»"
+      },
+      "scaffolding": {
+        "shown": true,
+        "reason": "shown (usikker) — AI unsure: «levering av glassmestertjenester og utførelse av glassarbeider på Drammen kommunes eiendommer»"
+      },
+      "dehumidifiers": {
+        "shown": false,
+        "reason": "hidden: WorkKindNotRented — AI no: «levering av glassmestertjenester og utførelse av glassarbeider på Drammen kommunes eiendommer»"
+      },
+      "toilets": {
+        "shown": false,
+        "reason": "hidden: WorkKindNotRented — AI no: «levering av glassmestertjenester og utførelse av glassarbeider på Drammen kommunes eiendommer»"
+      },
+      "lightingTowers": {
+        "shown": false,
+        "reason": "hidden: WorkKindNotRented — AI no: «levering av glassmestertjenester og utførelse av glassarbeider på Drammen kommunes eiendommer»"
+      }
+    },
+    "Doffin:2026-116293": {
+      "lifts": {
+        "shown": false,
+        "reason": "hidden: WorkKindNotRented — AI no: «Rammeavtale utomhusanlegg»"
+      },
+      "siteHuts": {
+        "shown": true,
+        "reason": "shown — AI yes: «Rammeavtale utomhusanlegg»"
+      },
+      "scaffolding": {
+        "shown": false,
+        "reason": "hidden: WorkKindNotRented — AI no: «Rammeavtale utomhusanlegg»"
+      },
+      "dehumidifiers": {
+        "shown": false,
+        "reason": "hidden: WorkKindNotRented — AI no: «Rammeavtale utomhusanlegg»"
+      },
+      "toilets": {
+        "shown": true,
+        "reason": "shown — AI yes: «Rammeavtale utomhusanlegg»"
+      },
+      "lightingTowers": {
+        "shown": true,
+        "reason": "shown — AI yes: «Rammeavtale utomhusanlegg»"
+      }
+    },
+    "Doffin:2026-116680": {
+      "lifts": {
+        "shown": false,
+        "reason": "hidden: WorkKindNotRented — AI no: «rehabilitering av støttemurer, inkludert fundamentering for mur 3 og mur 4»"
+      },
+      "siteHuts": {
+        "shown": true,
+        "reason": "shown — AI yes: «rehabilitering av støttemurer, inkludert fundamentering for mur 3 og mur 4»"
+      },
+      "scaffolding": {
+        "shown": true,
+        "reason": "shown (usikker) — AI unsure: «rehabilitering av støttemurer, inkludert fundamentering for mur 3 og mur 4»"
+      },
+      "dehumidifiers": {
+        "shown": false,
+        "reason": "hidden: WorkKindNotRented — AI no: «rehabilitering av støttemurer, inkludert fundamentering for mur 3 og mur 4»"
+      },
+      "toilets": {
+        "shown": true,
+        "reason": "shown — AI yes: «rehabilitering av støttemurer, inkludert fundamentering for mur 3 og mur 4»"
+      },
+      "lightingTowers": {
+        "shown": true,
+        "reason": "shown — AI yes: «rehabilitering av støttemurer, inkludert fundamentering for mur 3 og mur 4»"
+      }
+    },
+    "Doffin:2026-116301": {
+      "lifts": {
+        "shown": true,
+        "reason": "shown (usikker) — AI unsure"
+      },
+      "siteHuts": {
+        "shown": true,
+        "reason": "shown (usikker) — AI unsure"
+      },
+      "scaffolding": {
+        "shown": true,
+        "reason": "shown (usikker) — AI unsure"
+      },
+      "dehumidifiers": {
+        "shown": true,
+        "reason": "shown (usikker) — AI unsure"
+      },
+      "toilets": {
+        "shown": true,
+        "reason": "shown (usikker) — AI unsure"
+      },
+      "lightingTowers": {
+        "shown": true,
+        "reason": "shown (usikker) — AI unsure"
+      }
+    },
+    "Doffin:2026-116186": {
+      "lifts": {
+        "shown": false,
+        "reason": "hidden: WorkKindNotRented — AI no: «separere og fornye ledningsnettet for vann og avløp»"
+      },
+      "siteHuts": {
+        "shown": true,
+        "reason": "shown — AI yes: «separere og fornye ledningsnettet for vann og avløp»"
+      },
+      "scaffolding": {
+        "shown": false,
+        "reason": "hidden: WorkKindNotRented — AI no: «separere og fornye ledningsnettet for vann og avløp»"
+      },
+      "dehumidifiers": {
+        "shown": false,
+        "reason": "hidden: WorkKindNotRented — AI no: «separere og fornye ledningsnettet for vann og avløp»"
+      },
+      "toilets": {
+        "shown": true,
+        "reason": "shown — AI yes: «separere og fornye ledningsnettet for vann og avløp»"
+      },
+      "lightingTowers": {
+        "shown": true,
+        "reason": "shown — AI yes: «separere og fornye ledningsnettet for vann og avløp»"
+      }
+    },
+    "Doffin:2026-116200": {
+      "lifts": {
+        "shown": false,
+        "reason": "hidden: WorkKindNotRented — SupplyOrConsultancy (Cpv: 48900000)"
+      },
+      "siteHuts": {
+        "shown": false,
+        "reason": "hidden: WorkKindNotRented — SupplyOrConsultancy (Cpv: 48900000)"
+      },
+      "scaffolding": {
+        "shown": false,
+        "reason": "hidden: WorkKindNotRented — SupplyOrConsultancy (Cpv: 48900000)"
+      },
+      "dehumidifiers": {
+        "shown": false,
+        "reason": "hidden: WorkKindNotRented — SupplyOrConsultancy (Cpv: 48900000)"
+      },
+      "toilets": {
+        "shown": false,
+        "reason": "hidden: WorkKindNotRented — SupplyOrConsultancy (Cpv: 48900000)"
+      },
+      "lightingTowers": {
+        "shown": false,
+        "reason": "hidden: WorkKindNotRented — SupplyOrConsultancy (Cpv: 48900000)"
+      }
+    },
+    "TED:732745-2026": {
+      "lifts": {
+        "shown": false,
+        "reason": "hidden: WorkKindNotRented — AI no: «Framework agreement for project development and planning»"
+      },
+      "siteHuts": {
+        "shown": false,
+        "reason": "hidden: WorkKindNotRented — AI no: «Framework agreement for project development and planning»"
+      },
+      "scaffolding": {
+        "shown": false,
+        "reason": "hidden: WorkKindNotRented — AI no: «Framework agreement for project development and planning»"
+      },
+      "dehumidifiers": {
+        "shown": false,
+        "reason": "hidden: WorkKindNotRented — AI no: «Framework agreement for project development and planning»"
+      },
+      "toilets": {
+        "shown": false,
+        "reason": "hidden: WorkKindNotRented — AI no: «Framework agreement for project development and planning»"
+      },
+      "lightingTowers": {
+        "shown": false,
+        "reason": "hidden: WorkKindNotRented — AI no: «Framework agreement for project development and planning»"
+      }
+    },
+    "Doffin:2026-117029": {
+      "lifts": {
+        "shown": false,
+        "reason": "hidden: WorkKindNotRented — AI no: «Boring i berg og løsmasser for vann- og avløpsledninger»"
+      },
+      "siteHuts": {
+        "shown": true,
+        "reason": "shown — AI yes: «Boring i berg og løsmasser for vann- og avløpsledninger»"
+      },
+      "scaffolding": {
+        "shown": false,
+        "reason": "hidden: WorkKindNotRented — AI no: «Boring i berg og løsmasser for vann- og avløpsledninger»"
+      },
+      "dehumidifiers": {
+        "shown": false,
+        "reason": "hidden: WorkKindNotRented — AI no: «Boring i berg og løsmasser for vann- og avløpsledninger»"
+      },
+      "toilets": {
+        "shown": true,
+        "reason": "shown — AI yes: «Boring i berg og løsmasser for vann- og avløpsledninger»"
+      },
+      "lightingTowers": {
+        "shown": true,
+        "reason": "shown — AI yes: «Boring i berg og løsmasser for vann- og avløpsledninger»"
+      }
+    },
+    "Doffin:2026-116794": {
+      "lifts": {
+        "shown": false,
+        "reason": "hidden: WorkKindNotRented — EquipmentHire (Description: leie av stillas)"
+      },
+      "siteHuts": {
+        "shown": false,
+        "reason": "hidden: WorkKindNotRented — EquipmentHire (Description: leie av stillas)"
+      },
+      "scaffolding": {
+        "shown": true,
+        "reason": "shown — EquipmentHire (Description: leie av stillas)"
+      },
+      "dehumidifiers": {
+        "shown": false,
+        "reason": "hidden: WorkKindNotRented — EquipmentHire (Description: leie av stillas)"
+      },
+      "toilets": {
+        "shown": false,
+        "reason": "hidden: WorkKindNotRented — EquipmentHire (Description: leie av stillas)"
+      },
+      "lightingTowers": {
+        "shown": false,
+        "reason": "hidden: WorkKindNotRented — EquipmentHire (Description: leie av stillas)"
+      }
+    },
+    "Doffin:2026-116838": {
+      "lifts": {
+        "shown": true,
+        "reason": "shown — AI yes: «rive eksisterende servicebygg og bygge nytt servicebygg»"
+      },
+      "siteHuts": {
+        "shown": true,
+        "reason": "shown — AI yes: «rive eksisterende servicebygg og bygge nytt servicebygg»"
+      },
+      "scaffolding": {
+        "shown": true,
+        "reason": "shown — AI yes: «rive eksisterende servicebygg og bygge nytt servicebygg»"
+      },
+      "dehumidifiers": {
+        "shown": true,
+        "reason": "shown — AI yes: «rive eksisterende servicebygg og bygge nytt servicebygg»"
+      },
+      "toilets": {
+        "shown": true,
+        "reason": "shown — AI yes: «rive eksisterende servicebygg og bygge nytt servicebygg»"
+      },
+      "lightingTowers": {
+        "shown": true,
+        "reason": "shown — AI yes: «rive eksisterende servicebygg og bygge nytt servicebygg»"
+      }
+    },
+    "Doffin:2026-117217": {
+      "lifts": {
+        "shown": true,
+        "reason": "shown — AI yes: «etablere ny dobbelthall i Skolevegen»"
+      },
+      "siteHuts": {
+        "shown": true,
+        "reason": "shown — AI yes: «etablere ny dobbelthall i Skolevegen»"
+      },
+      "scaffolding": {
+        "shown": true,
+        "reason": "shown — AI yes: «etablere ny dobbelthall i Skolevegen»"
+      },
+      "dehumidifiers": {
+        "shown": true,
+        "reason": "shown — AI yes: «etablere ny dobbelthall i Skolevegen»"
+      },
+      "toilets": {
+        "shown": true,
+        "reason": "shown — AI yes: «etablere ny dobbelthall i Skolevegen»"
+      },
+      "lightingTowers": {
+        "shown": true,
+        "reason": "shown — AI yes: «etablere ny dobbelthall i Skolevegen»"
+      }
+    },
+    "Doffin:2026-115208": {
+      "lifts": {
+        "shown": true,
+        "reason": "shown — AI yes: «Totalentreprise dobbelthall Vennesla»"
+      },
+      "siteHuts": {
+        "shown": true,
+        "reason": "shown — AI yes: «Totalentreprise dobbelthall Vennesla»"
+      },
+      "scaffolding": {
+        "shown": true,
+        "reason": "shown — AI yes: «Totalentreprise dobbelthall Vennesla»"
+      },
+      "dehumidifiers": {
+        "shown": true,
+        "reason": "shown — AI yes: «Totalentreprise dobbelthall Vennesla»"
+      },
+      "toilets": {
+        "shown": true,
+        "reason": "shown — AI yes: «Totalentreprise dobbelthall Vennesla»"
+      },
+      "lightingTowers": {
+        "shown": true,
+        "reason": "shown — AI yes: «Totalentreprise dobbelthall Vennesla»"
+      }
+    },
+    "TED:674344-2026": {
+      "lifts": {
+        "shown": true,
+        "reason": "shown — AI yes: «Turnkey contract double hall Vennesla»"
+      },
+      "siteHuts": {
+        "shown": true,
+        "reason": "shown — AI yes: «Turnkey contract double hall Vennesla»"
+      },
+      "scaffolding": {
+        "shown": true,
+        "reason": "shown — AI yes: «Turnkey contract double hall Vennesla»"
+      },
+      "dehumidifiers": {
+        "shown": true,
+        "reason": "shown — AI yes: «Turnkey contract double hall Vennesla»"
+      },
+      "toilets": {
+        "shown": true,
+        "reason": "shown — AI yes: «Turnkey contract double hall Vennesla»"
+      },
+      "lightingTowers": {
+        "shown": true,
+        "reason": "shown — AI yes: «Turnkey contract double hall Vennesla»"
+      }
+    },
+    "Doffin:2026-116894": {
+      "lifts": {
+        "shown": false,
+        "reason": "hidden: WorkKindNotRented — AI no: «levering og installasjon av nye filterposer ved den årlige revisjonsstansen»"
+      },
+      "siteHuts": {
+        "shown": false,
+        "reason": "hidden: WorkKindNotRented — AI no: «levering og installasjon av nye filterposer ved den årlige revisjonsstansen»"
+      },
+      "scaffolding": {
+        "shown": false,
+        "reason": "hidden: WorkKindNotRented — AI no: «levering og installasjon av nye filterposer ved den årlige revisjonsstansen»"
+      },
+      "dehumidifiers": {
+        "shown": false,
+        "reason": "hidden: WorkKindNotRented — AI no: «levering og installasjon av nye filterposer ved den årlige revisjonsstansen»"
+      },
+      "toilets": {
+        "shown": false,
+        "reason": "hidden: WorkKindNotRented — AI no: «levering og installasjon av nye filterposer ved den årlige revisjonsstansen»"
+      },
+      "lightingTowers": {
+        "shown": false,
+        "reason": "hidden: WorkKindNotRented — AI no: «levering og installasjon av nye filterposer ved den årlige revisjonsstansen»"
+      }
+    },
+    "Doffin:2026-116355": {
+      "lifts": {
+        "shown": false,
+        "reason": "hidden: WorkKindNotRented — AI no: «ny nettstasjon og oppstillingsplass»"
+      },
+      "siteHuts": {
+        "shown": true,
+        "reason": "shown — AI yes: «ny nettstasjon og oppstillingsplass»"
+      },
+      "scaffolding": {
+        "shown": false,
+        "reason": "hidden: WorkKindNotRented — AI no: «ny nettstasjon og oppstillingsplass»"
+      },
+      "dehumidifiers": {
+        "shown": false,
+        "reason": "hidden: WorkKindNotRented — AI no: «ny nettstasjon og oppstillingsplass»"
+      },
+      "toilets": {
+        "shown": true,
+        "reason": "shown — AI yes: «ny nettstasjon og oppstillingsplass»"
+      },
+      "lightingTowers": {
+        "shown": true,
+        "reason": "shown — AI yes: «ny nettstasjon og oppstillingsplass»"
+      }
+    },
+    "Doffin:2026-116443": {
+      "lifts": {
+        "shown": false,
+        "reason": "hidden: WorkKindNotRented — AI no: «Rehabilitering av vannledning»"
+      },
+      "siteHuts": {
+        "shown": true,
+        "reason": "shown — AI yes: «Rehabilitering av vannledning»"
+      },
+      "scaffolding": {
+        "shown": false,
+        "reason": "hidden: WorkKindNotRented — AI no: «Rehabilitering av vannledning»"
+      },
+      "dehumidifiers": {
+        "shown": false,
+        "reason": "hidden: WorkKindNotRented — AI no: «Rehabilitering av vannledning»"
+      },
+      "toilets": {
+        "shown": true,
+        "reason": "shown — AI yes: «Rehabilitering av vannledning»"
+      },
+      "lightingTowers": {
+        "shown": true,
+        "reason": "shown — AI yes: «Rehabilitering av vannledning»"
+      }
+    },
+    "Doffin:2026-115785": {
+      "lifts": {
+        "shown": false,
+        "reason": "hidden: WorkKindNotRented — ElevatorWork (Cpv: 45313000)"
+      },
+      "siteHuts": {
+        "shown": false,
+        "reason": "hidden: WorkKindNotRented — ElevatorWork (Cpv: 45313000)"
+      },
+      "scaffolding": {
+        "shown": false,
+        "reason": "hidden: WorkKindNotRented — ElevatorWork (Cpv: 45313000)"
+      },
+      "dehumidifiers": {
+        "shown": false,
+        "reason": "hidden: WorkKindNotRented — ElevatorWork (Cpv: 45313000)"
+      },
+      "toilets": {
+        "shown": false,
+        "reason": "hidden: WorkKindNotRented — ElevatorWork (Cpv: 45313000)"
+      },
+      "lightingTowers": {
+        "shown": false,
+        "reason": "hidden: WorkKindNotRented — ElevatorWork (Cpv: 45313000)"
+      }
+    },
+    "Doffin:2026-116251": {
+      "lifts": {
+        "shown": true,
+        "reason": "shown (usikker) — AI unsure"
+      },
+      "siteHuts": {
+        "shown": true,
+        "reason": "shown (usikker) — AI unsure"
+      },
+      "scaffolding": {
+        "shown": true,
+        "reason": "shown (usikker) — AI unsure"
+      },
+      "dehumidifiers": {
+        "shown": true,
+        "reason": "shown (usikker) — AI unsure"
+      },
+      "toilets": {
+        "shown": true,
+        "reason": "shown (usikker) — AI unsure"
+      },
+      "lightingTowers": {
+        "shown": true,
+        "reason": "shown (usikker) — AI unsure"
+      }
+    },
+    "TED:764474-2026": {
+      "lifts": {
+        "shown": true,
+        "reason": "shown (usikker) — AI unsure: «increase the platform height to 760 mm above the track top»"
+      },
+      "siteHuts": {
+        "shown": true,
+        "reason": "shown — AI yes: «increase the platform height to 760 mm above the track top»"
+      },
+      "scaffolding": {
+        "shown": false,
+        "reason": "hidden: WorkKindNotRented — AI no: «increase the platform height to 760 mm above the track top»"
+      },
+      "dehumidifiers": {
+        "shown": false,
+        "reason": "hidden: WorkKindNotRented — AI no: «increase the platform height to 760 mm above the track top»"
+      },
+      "toilets": {
+        "shown": true,
+        "reason": "shown — AI yes: «increase the platform height to 760 mm above the track top»"
+      },
+      "lightingTowers": {
+        "shown": true,
+        "reason": "shown — AI yes: «increase the platform height to 760 mm above the track top»"
+      }
+    },
+    "Doffin:2026-117135": {
+      "lifts": {
+        "shown": false,
+        "reason": "hidden: WorkKindNotRented — AI no: «Sykkeltilrettelegging ved Jerbanetorget»"
+      },
+      "siteHuts": {
+        "shown": true,
+        "reason": "shown — AI yes: «Sykkeltilrettelegging ved Jerbanetorget»"
+      },
+      "scaffolding": {
+        "shown": false,
+        "reason": "hidden: WorkKindNotRented — AI no: «Sykkeltilrettelegging ved Jerbanetorget»"
+      },
+      "dehumidifiers": {
+        "shown": false,
+        "reason": "hidden: WorkKindNotRented — AI no: «Sykkeltilrettelegging ved Jerbanetorget»"
+      },
+      "toilets": {
+        "shown": true,
+        "reason": "shown — AI yes: «Sykkeltilrettelegging ved Jerbanetorget»"
+      },
+      "lightingTowers": {
+        "shown": true,
+        "reason": "shown — AI yes: «Sykkeltilrettelegging ved Jerbanetorget»"
+      }
+    },
+    "Doffin:2026-117319": {
+      "lifts": {
+        "shown": true,
+        "reason": "shown (usikker) — AI unsure: «utbedring av skatebowl i Oslo Skatehall»"
+      },
+      "siteHuts": {
+        "shown": true,
+        "reason": "shown (usikker) — AI unsure: «utbedring av skatebowl i Oslo Skatehall»"
+      },
+      "scaffolding": {
+        "shown": true,
+        "reason": "shown (usikker) — AI unsure: «utbedring av skatebowl i Oslo Skatehall»"
+      },
+      "dehumidifiers": {
+        "shown": true,
+        "reason": "shown (usikker) — AI unsure: «utbedring av skatebowl i Oslo Skatehall»"
+      },
+      "toilets": {
+        "shown": true,
+        "reason": "shown — AI yes: «utbedring av skatebowl i Oslo Skatehall»"
+      },
+      "lightingTowers": {
+        "shown": false,
+        "reason": "hidden: WorkKindNotRented — AI no: «utbedring av skatebowl i Oslo Skatehall»"
+      }
+    },
+    "Doffin:2026-116750": {
+      "lifts": {
+        "shown": true,
+        "reason": "shown (usikker) — AI unsure: «utbedring av skatebowl i Oslo Skatehall»"
+      },
+      "siteHuts": {
+        "shown": true,
+        "reason": "shown (usikker) — AI unsure: «utbedring av skatebowl i Oslo Skatehall»"
+      },
+      "scaffolding": {
+        "shown": true,
+        "reason": "shown (usikker) — AI unsure: «utbedring av skatebowl i Oslo Skatehall»"
+      },
+      "dehumidifiers": {
+        "shown": true,
+        "reason": "shown (usikker) — AI unsure: «utbedring av skatebowl i Oslo Skatehall»"
+      },
+      "toilets": {
+        "shown": true,
+        "reason": "shown — AI yes: «utbedring av skatebowl i Oslo Skatehall»"
+      },
+      "lightingTowers": {
+        "shown": false,
+        "reason": "hidden: WorkKindNotRented — AI no: «utbedring av skatebowl i Oslo Skatehall»"
+      }
+    },
+    "Doffin:2026-117183": {
+      "lifts": {
+        "shown": true,
+        "reason": "shown — AI yes: «Oppføring av samisk tun»"
+      },
+      "siteHuts": {
+        "shown": true,
+        "reason": "shown — AI yes: «Oppføring av samisk tun»"
+      },
+      "scaffolding": {
+        "shown": true,
+        "reason": "shown — AI yes: «Oppføring av samisk tun»"
+      },
+      "dehumidifiers": {
+        "shown": true,
+        "reason": "shown — AI yes: «Oppføring av samisk tun»"
+      },
+      "toilets": {
+        "shown": true,
+        "reason": "shown — AI yes: «Oppføring av samisk tun»"
+      },
+      "lightingTowers": {
+        "shown": true,
+        "reason": "shown — AI yes: «Oppføring av samisk tun»"
+      }
+    },
+    "Doffin:2026-117082": {
+      "lifts": {
+        "shown": false,
+        "reason": "hidden: WorkKindNotRented — AI no: «etablering av ny kyststi i Bestumkilen»"
+      },
+      "siteHuts": {
+        "shown": true,
+        "reason": "shown — AI yes: «etablering av ny kyststi i Bestumkilen»"
+      },
+      "scaffolding": {
+        "shown": false,
+        "reason": "hidden: WorkKindNotRented — AI no: «etablering av ny kyststi i Bestumkilen»"
+      },
+      "dehumidifiers": {
+        "shown": false,
+        "reason": "hidden: WorkKindNotRented — AI no: «etablering av ny kyststi i Bestumkilen»"
+      },
+      "toilets": {
+        "shown": true,
+        "reason": "shown — AI yes: «etablering av ny kyststi i Bestumkilen»"
+      },
+      "lightingTowers": {
+        "shown": true,
+        "reason": "shown — AI yes: «etablering av ny kyststi i Bestumkilen»"
+      }
+    },
+    "TED:741413-2026": {
+      "lifts": {
+        "shown": true,
+        "reason": "shown (usikker) — AI unsure"
+      },
+      "siteHuts": {
+        "shown": true,
+        "reason": "shown (usikker) — AI unsure"
+      },
+      "scaffolding": {
+        "shown": true,
+        "reason": "shown (usikker) — AI unsure"
+      },
+      "dehumidifiers": {
+        "shown": true,
+        "reason": "shown (usikker) — AI unsure"
+      },
+      "toilets": {
+        "shown": true,
+        "reason": "shown (usikker) — AI unsure"
+      },
+      "lightingTowers": {
+        "shown": true,
+        "reason": "shown (usikker) — AI unsure"
+      }
+    },
+    "Doffin:2026-117091": {
+      "lifts": {
+        "shown": true,
+        "reason": "shown — AI yes: «oppføring av Fløysbonn ungdomsskole og riving av eksisterende Fløysbonn ungdomsskole»"
+      },
+      "siteHuts": {
+        "shown": true,
+        "reason": "shown — AI yes: «oppføring av Fløysbonn ungdomsskole og riving av eksisterende Fløysbonn ungdomsskole»"
+      },
+      "scaffolding": {
+        "shown": true,
+        "reason": "shown — AI yes: «oppføring av Fløysbonn ungdomsskole og riving av eksisterende Fløysbonn ungdomsskole»"
+      },
+      "dehumidifiers": {
+        "shown": true,
+        "reason": "shown — AI yes: «oppføring av Fløysbonn ungdomsskole og riving av eksisterende Fløysbonn ungdomsskole»"
+      },
+      "toilets": {
+        "shown": true,
+        "reason": "shown — AI yes: «oppføring av Fløysbonn ungdomsskole og riving av eksisterende Fløysbonn ungdomsskole»"
+      },
+      "lightingTowers": {
+        "shown": true,
+        "reason": "shown — AI yes: «oppføring av Fløysbonn ungdomsskole og riving av eksisterende Fløysbonn ungdomsskole»"
+      }
+    },
+    "Doffin:2026-116822": {
+      "lifts": {
+        "shown": true,
+        "reason": "shown (usikker) — AI unsure: «innvendige arbeider i eksisterende bygg»"
+      },
+      "siteHuts": {
+        "shown": true,
+        "reason": "shown — AI yes: «innvendige arbeider i eksisterende bygg»"
+      },
+      "scaffolding": {
+        "shown": false,
+        "reason": "hidden: WorkKindNotRented — AI no: «innvendige arbeider i eksisterende bygg»"
+      },
+      "dehumidifiers": {
+        "shown": true,
+        "reason": "shown — AI yes: «innvendige arbeider i eksisterende bygg»"
+      },
+      "toilets": {
+        "shown": true,
+        "reason": "shown — AI yes: «innvendige arbeider i eksisterende bygg»"
+      },
+      "lightingTowers": {
+        "shown": false,
+        "reason": "hidden: WorkKindNotRented — AI no: «innvendige arbeider i eksisterende bygg»"
+      }
+    },
+    "Doffin:2026-116151": {
+      "lifts": {
+        "shown": true,
+        "reason": "shown (usikker) — AI unsure: «innvendig lettriving og miljøsanering av eksisterende paviljonger og hovedbygning»"
+      },
+      "siteHuts": {
+        "shown": true,
+        "reason": "shown — AI yes: «innvendig lettriving og miljøsanering av eksisterende paviljonger og hovedbygning»"
+      },
+      "scaffolding": {
+        "shown": false,
+        "reason": "hidden: WorkKindNotRented — AI no: «innvendig lettriving og miljøsanering av eksisterende paviljonger og hovedbygning»"
+      },
+      "dehumidifiers": {
+        "shown": true,
+        "reason": "shown (usikker) — AI unsure: «innvendig lettriving og miljøsanering av eksisterende paviljonger og hovedbygning»"
+      },
+      "toilets": {
+        "shown": true,
+        "reason": "shown — AI yes: «innvendig lettriving og miljøsanering av eksisterende paviljonger og hovedbygning»"
+      },
+      "lightingTowers": {
+        "shown": false,
+        "reason": "hidden: WorkKindNotRented — AI no: «innvendig lettriving og miljøsanering av eksisterende paviljonger og hovedbygning»"
+      }
+    },
+    "Doffin:2026-115237": {
+      "lifts": {
+        "shown": true,
+        "reason": "shown — AI yes: «etablere en ny brannstasjon i Oslo Sør»"
+      },
+      "siteHuts": {
+        "shown": true,
+        "reason": "shown — AI yes: «etablere en ny brannstasjon i Oslo Sør»"
+      },
+      "scaffolding": {
+        "shown": true,
+        "reason": "shown — AI yes: «etablere en ny brannstasjon i Oslo Sør»"
+      },
+      "dehumidifiers": {
+        "shown": true,
+        "reason": "shown — AI yes: «etablere en ny brannstasjon i Oslo Sør»"
+      },
+      "toilets": {
+        "shown": true,
+        "reason": "shown — AI yes: «etablere en ny brannstasjon i Oslo Sør»"
+      },
+      "lightingTowers": {
+        "shown": true,
+        "reason": "shown — AI yes: «etablere en ny brannstasjon i Oslo Sør»"
+      }
+    },
+    "Doffin:2026-115781": {
+      "lifts": {
+        "shown": true,
+        "reason": "shown — AI yes: «anskaffelse av ventilasjonsentreprenør til Munkerud miljøbarnehage»"
+      },
+      "siteHuts": {
+        "shown": true,
+        "reason": "shown — AI yes: «anskaffelse av ventilasjonsentreprenør til Munkerud miljøbarnehage»"
+      },
+      "scaffolding": {
+        "shown": false,
+        "reason": "hidden: WorkKindNotRented — AI no: «anskaffelse av ventilasjonsentreprenør til Munkerud miljøbarnehage»"
+      },
+      "dehumidifiers": {
+        "shown": false,
+        "reason": "hidden: WorkKindNotRented — AI no: «anskaffelse av ventilasjonsentreprenør til Munkerud miljøbarnehage»"
+      },
+      "toilets": {
+        "shown": true,
+        "reason": "shown — AI yes: «anskaffelse av ventilasjonsentreprenør til Munkerud miljøbarnehage»"
+      },
+      "lightingTowers": {
+        "shown": false,
+        "reason": "hidden: WorkKindNotRented — AI no: «anskaffelse av ventilasjonsentreprenør til Munkerud miljøbarnehage»"
+      }
+    },
+    "Doffin:2026-116496": {
+      "lifts": {
+        "shown": false,
+        "reason": "hidden: WorkKindNotRented — AI no: «Rammeavtalen for anleggsentreprenørarbeid i Holmenkollen nasjonalanlegg»"
+      },
+      "siteHuts": {
+        "shown": true,
+        "reason": "shown — AI yes: «Rammeavtalen for anleggsentreprenørarbeid i Holmenkollen nasjonalanlegg»"
+      },
+      "scaffolding": {
+        "shown": false,
+        "reason": "hidden: WorkKindNotRented — AI no: «Rammeavtalen for anleggsentreprenørarbeid i Holmenkollen nasjonalanlegg»"
+      },
+      "dehumidifiers": {
+        "shown": false,
+        "reason": "hidden: WorkKindNotRented — AI no: «Rammeavtalen for anleggsentreprenørarbeid i Holmenkollen nasjonalanlegg»"
+      },
+      "toilets": {
+        "shown": true,
+        "reason": "shown — AI yes: «Rammeavtalen for anleggsentreprenørarbeid i Holmenkollen nasjonalanlegg»"
+      },
+      "lightingTowers": {
+        "shown": true,
+        "reason": "shown — AI yes: «Rammeavtalen for anleggsentreprenørarbeid i Holmenkollen nasjonalanlegg»"
+      }
+    },
+    "Doffin:2026-116458": {
+      "lifts": {
+        "shown": true,
+        "reason": "shown (usikker) — AI unsure: «modernisering, installering, service og vedlikehold av ventilasjons- og komfortkjøleanlegg»"
+      },
+      "siteHuts": {
+        "shown": false,
+        "reason": "hidden: WorkKindNotRented — AI no: «modernisering, installering, service og vedlikehold av ventilasjons- og komfortkjøleanlegg»"
+      },
+      "scaffolding": {
+        "shown": false,
+        "reason": "hidden: WorkKindNotRented — AI no: «modernisering, installering, service og vedlikehold av ventilasjons- og komfortkjøleanlegg»"
+      },
+      "dehumidifiers": {
+        "shown": false,
+        "reason": "hidden: WorkKindNotRented — AI no: «modernisering, installering, service og vedlikehold av ventilasjons- og komfortkjøleanlegg»"
+      },
+      "toilets": {
+        "shown": false,
+        "reason": "hidden: WorkKindNotRented — AI no: «modernisering, installering, service og vedlikehold av ventilasjons- og komfortkjøleanlegg»"
+      },
+      "lightingTowers": {
+        "shown": false,
+        "reason": "hidden: WorkKindNotRented — AI no: «modernisering, installering, service og vedlikehold av ventilasjons- og komfortkjøleanlegg»"
+      }
+    },
+    "Doffin:2026-117279": {
+      "lifts": {
+        "shown": false,
+        "reason": "hidden: WorkKindNotRented — AI no: «Sanering av eksisterende vann og avløpsledninger i kommunal vei»"
+      },
+      "siteHuts": {
+        "shown": true,
+        "reason": "shown — AI yes: «Sanering av eksisterende vann og avløpsledninger i kommunal vei»"
+      },
+      "scaffolding": {
+        "shown": false,
+        "reason": "hidden: WorkKindNotRented — AI no: «Sanering av eksisterende vann og avløpsledninger i kommunal vei»"
+      },
+      "dehumidifiers": {
+        "shown": false,
+        "reason": "hidden: WorkKindNotRented — AI no: «Sanering av eksisterende vann og avløpsledninger i kommunal vei»"
+      },
+      "toilets": {
+        "shown": true,
+        "reason": "shown — AI yes: «Sanering av eksisterende vann og avløpsledninger i kommunal vei»"
+      },
+      "lightingTowers": {
+        "shown": true,
+        "reason": "shown — AI yes: «Sanering av eksisterende vann og avløpsledninger i kommunal vei»"
+      }
+    },
+    "Doffin:2026-116298": {
+      "lifts": {
+        "shown": false,
+        "reason": "hidden: WorkKindNotRented — AI no: «Sanering VA Tytebærholen på Bryne»"
+      },
+      "siteHuts": {
+        "shown": true,
+        "reason": "shown — AI yes: «Sanering VA Tytebærholen på Bryne»"
+      },
+      "scaffolding": {
+        "shown": false,
+        "reason": "hidden: WorkKindNotRented — AI no: «Sanering VA Tytebærholen på Bryne»"
+      },
+      "dehumidifiers": {
+        "shown": false,
+        "reason": "hidden: WorkKindNotRented — AI no: «Sanering VA Tytebærholen på Bryne»"
+      },
+      "toilets": {
+        "shown": true,
+        "reason": "shown — AI yes: «Sanering VA Tytebærholen på Bryne»"
+      },
+      "lightingTowers": {
+        "shown": true,
+        "reason": "shown — AI yes: «Sanering VA Tytebærholen på Bryne»"
+      }
+    },
+    "Doffin:2026-117212": {
+      "lifts": {
+        "shown": true,
+        "reason": "shown — AI yes: «riving av eksisterende bygningsmasse og oppføring av nytt bygg»"
+      },
+      "siteHuts": {
+        "shown": true,
+        "reason": "shown — AI yes: «riving av eksisterende bygningsmasse og oppføring av nytt bygg»"
+      },
+      "scaffolding": {
+        "shown": true,
+        "reason": "shown — AI yes: «riving av eksisterende bygningsmasse og oppføring av nytt bygg»"
+      },
+      "dehumidifiers": {
+        "shown": true,
+        "reason": "shown — AI yes: «riving av eksisterende bygningsmasse og oppføring av nytt bygg»"
+      },
+      "toilets": {
+        "shown": true,
+        "reason": "shown — AI yes: «riving av eksisterende bygningsmasse og oppføring av nytt bygg»"
+      },
+      "lightingTowers": {
+        "shown": true,
+        "reason": "shown — AI yes: «riving av eksisterende bygningsmasse og oppføring av nytt bygg»"
+      }
+    },
+    "TED:744456-2026": {
+      "lifts": {
+        "shown": true,
+        "reason": "shown — AI yes: «Turnkey contract for demolition and new construction»"
+      },
+      "siteHuts": {
+        "shown": true,
+        "reason": "shown — AI yes: «Turnkey contract for demolition and new construction»"
+      },
+      "scaffolding": {
+        "shown": true,
+        "reason": "shown — AI yes: «Turnkey contract for demolition and new construction»"
+      },
+      "dehumidifiers": {
+        "shown": true,
+        "reason": "shown — AI yes: «Turnkey contract for demolition and new construction»"
+      },
+      "toilets": {
+        "shown": true,
+        "reason": "shown — AI yes: «Turnkey contract for demolition and new construction»"
+      },
+      "lightingTowers": {
+        "shown": true,
+        "reason": "shown — AI yes: «Turnkey contract for demolition and new construction»"
+      }
+    },
+    "TED:773869-2026": {
+      "lifts": {
+        "shown": true,
+        "reason": "shown — AI yes: «demolition of the existing buildings and the construction of a new building»"
+      },
+      "siteHuts": {
+        "shown": true,
+        "reason": "shown — AI yes: «demolition of the existing buildings and the construction of a new building»"
+      },
+      "scaffolding": {
+        "shown": true,
+        "reason": "shown — AI yes: «demolition of the existing buildings and the construction of a new building»"
+      },
+      "dehumidifiers": {
+        "shown": true,
+        "reason": "shown — AI yes: «demolition of the existing buildings and the construction of a new building»"
+      },
+      "toilets": {
+        "shown": true,
+        "reason": "shown — AI yes: «demolition of the existing buildings and the construction of a new building»"
+      },
+      "lightingTowers": {
+        "shown": true,
+        "reason": "shown — AI yes: «demolition of the existing buildings and the construction of a new building»"
+      }
+    },
+    "Doffin:2026-115686": {
+      "lifts": {
+        "shown": true,
+        "reason": "shown — AI yes: «prosjektering og oppføring av en ny lagerhall»"
+      },
+      "siteHuts": {
+        "shown": true,
+        "reason": "shown — AI yes: «prosjektering og oppføring av en ny lagerhall»"
+      },
+      "scaffolding": {
+        "shown": true,
+        "reason": "shown — AI yes: «prosjektering og oppføring av en ny lagerhall»"
+      },
+      "dehumidifiers": {
+        "shown": true,
+        "reason": "shown — AI yes: «prosjektering og oppføring av en ny lagerhall»"
+      },
+      "toilets": {
+        "shown": true,
+        "reason": "shown — AI yes: «prosjektering og oppføring av en ny lagerhall»"
+      },
+      "lightingTowers": {
+        "shown": true,
+        "reason": "shown — AI yes: «prosjektering og oppføring av en ny lagerhall»"
+      }
+    },
+    "Doffin:2026-117313": {
+      "lifts": {
+        "shown": true,
+        "reason": "shown (usikker) — AI unsure: «prosjektering og etablering av nytt slukkeanlegg med lettskum»"
+      },
+      "siteHuts": {
+        "shown": true,
+        "reason": "shown (usikker) — AI unsure: «prosjektering og etablering av nytt slukkeanlegg med lettskum»"
+      },
+      "scaffolding": {
+        "shown": false,
+        "reason": "hidden: WorkKindNotRented — AI no: «prosjektering og etablering av nytt slukkeanlegg med lettskum»"
+      },
+      "dehumidifiers": {
+        "shown": false,
+        "reason": "hidden: WorkKindNotRented — AI no: «prosjektering og etablering av nytt slukkeanlegg med lettskum»"
+      },
+      "toilets": {
+        "shown": true,
+        "reason": "shown (usikker) — AI unsure: «prosjektering og etablering av nytt slukkeanlegg med lettskum»"
+      },
+      "lightingTowers": {
+        "shown": false,
+        "reason": "hidden: WorkKindNotRented — AI no: «prosjektering og etablering av nytt slukkeanlegg med lettskum»"
+      }
+    },
+    "Doffin:2026-116832": {
+      "lifts": {
+        "shown": true,
+        "reason": "shown (usikker) — AI unsure: «prosjektering og etablering av nytt slukkeanlegg med lettskum»"
+      },
+      "siteHuts": {
+        "shown": true,
+        "reason": "shown (usikker) — AI unsure: «prosjektering og etablering av nytt slukkeanlegg med lettskum»"
+      },
+      "scaffolding": {
+        "shown": false,
+        "reason": "hidden: WorkKindNotRented — AI no: «prosjektering og etablering av nytt slukkeanlegg med lettskum»"
+      },
+      "dehumidifiers": {
+        "shown": false,
+        "reason": "hidden: WorkKindNotRented — AI no: «prosjektering og etablering av nytt slukkeanlegg med lettskum»"
+      },
+      "toilets": {
+        "shown": true,
+        "reason": "shown (usikker) — AI unsure: «prosjektering og etablering av nytt slukkeanlegg med lettskum»"
+      },
+      "lightingTowers": {
+        "shown": false,
+        "reason": "hidden: WorkKindNotRented — AI no: «prosjektering og etablering av nytt slukkeanlegg med lettskum»"
+      }
+    },
+    "Doffin:2026-116198": {
+      "lifts": {
+        "shown": false,
+        "reason": "hidden: WorkKindNotRented — EquipmentHire (Title: leie av modullbygg)"
+      },
+      "siteHuts": {
+        "shown": true,
+        "reason": "shown — EquipmentHire (Title: leie av modullbygg)"
+      },
+      "scaffolding": {
+        "shown": false,
+        "reason": "hidden: WorkKindNotRented — EquipmentHire (Title: leie av modullbygg)"
+      },
+      "dehumidifiers": {
+        "shown": false,
+        "reason": "hidden: WorkKindNotRented — EquipmentHire (Title: leie av modullbygg)"
+      },
+      "toilets": {
+        "shown": true,
+        "reason": "shown (usikker) — EquipmentHire (Title: leie av modullbygg)"
+      },
+      "lightingTowers": {
+        "shown": false,
+        "reason": "hidden: WorkKindNotRented — EquipmentHire (Title: leie av modullbygg)"
+      }
+    },
+    "Doffin:2026-116647": {
+      "lifts": {
+        "shown": true,
+        "reason": "shown — AI yes: «prosjektering og oppføring av Simulatorsenter Nord-Norge»"
+      },
+      "siteHuts": {
+        "shown": true,
+        "reason": "shown — AI yes: «prosjektering og oppføring av Simulatorsenter Nord-Norge»"
+      },
+      "scaffolding": {
+        "shown": true,
+        "reason": "shown — AI yes: «prosjektering og oppføring av Simulatorsenter Nord-Norge»"
+      },
+      "dehumidifiers": {
+        "shown": true,
+        "reason": "shown — AI yes: «prosjektering og oppføring av Simulatorsenter Nord-Norge»"
+      },
+      "toilets": {
+        "shown": true,
+        "reason": "shown — AI yes: «prosjektering og oppføring av Simulatorsenter Nord-Norge»"
+      },
+      "lightingTowers": {
+        "shown": true,
+        "reason": "shown — AI yes: «prosjektering og oppføring av Simulatorsenter Nord-Norge»"
+      }
+    },
+    "Doffin:2026-117181": {
+      "lifts": {
+        "shown": true,
+        "reason": "shown — AI yes: «Bygg- og grunnentreprise Tjeldbergodden transformatorstasjon»"
+      },
+      "siteHuts": {
+        "shown": true,
+        "reason": "shown — AI yes: «Bygg- og grunnentreprise Tjeldbergodden transformatorstasjon»"
+      },
+      "scaffolding": {
+        "shown": true,
+        "reason": "shown — AI yes: «Bygg- og grunnentreprise Tjeldbergodden transformatorstasjon»"
+      },
+      "dehumidifiers": {
+        "shown": false,
+        "reason": "hidden: WorkKindNotRented — AI no: «Bygg- og grunnentreprise Tjeldbergodden transformatorstasjon»"
+      },
+      "toilets": {
+        "shown": true,
+        "reason": "shown — AI yes: «Bygg- og grunnentreprise Tjeldbergodden transformatorstasjon»"
+      },
+      "lightingTowers": {
+        "shown": true,
+        "reason": "shown — AI yes: «Bygg- og grunnentreprise Tjeldbergodden transformatorstasjon»"
+      }
+    },
+    "Doffin:2026-117191": {
+      "lifts": {
+        "shown": true,
+        "reason": "shown (usikker) — AI unsure: «utskifting av eksisterende belysning ved Hareid sykeheim»"
+      },
+      "siteHuts": {
+        "shown": false,
+        "reason": "hidden: WorkKindNotRented — AI no: «utskifting av eksisterende belysning ved Hareid sykeheim»"
+      },
+      "scaffolding": {
+        "shown": false,
+        "reason": "hidden: WorkKindNotRented — AI no: «utskifting av eksisterende belysning ved Hareid sykeheim»"
+      },
+      "dehumidifiers": {
+        "shown": false,
+        "reason": "hidden: WorkKindNotRented — AI no: «utskifting av eksisterende belysning ved Hareid sykeheim»"
+      },
+      "toilets": {
+        "shown": false,
+        "reason": "hidden: WorkKindNotRented — AI no: «utskifting av eksisterende belysning ved Hareid sykeheim»"
+      },
+      "lightingTowers": {
+        "shown": false,
+        "reason": "hidden: WorkKindNotRented — AI no: «utskifting av eksisterende belysning ved Hareid sykeheim»"
+      }
+    },
+    "Doffin:2026-116764": {
+      "lifts": {
+        "shown": false,
+        "reason": "hidden: WorkKindNotRented — AI no: «ombygging og tilrettelegging av areal i Hareid rådhus til Newton-rom»"
+      },
+      "siteHuts": {
+        "shown": true,
+        "reason": "shown (usikker) — AI unsure: «ombygging og tilrettelegging av areal i Hareid rådhus til Newton-rom»"
+      },
+      "scaffolding": {
+        "shown": false,
+        "reason": "hidden: WorkKindNotRented — AI no: «ombygging og tilrettelegging av areal i Hareid rådhus til Newton-rom»"
+      },
+      "dehumidifiers": {
+        "shown": true,
+        "reason": "shown (usikker) — AI unsure: «ombygging og tilrettelegging av areal i Hareid rådhus til Newton-rom»"
+      },
+      "toilets": {
+        "shown": true,
+        "reason": "shown (usikker) — AI unsure: «ombygging og tilrettelegging av areal i Hareid rådhus til Newton-rom»"
+      },
+      "lightingTowers": {
+        "shown": false,
+        "reason": "hidden: WorkKindNotRented — AI no: «ombygging og tilrettelegging av areal i Hareid rådhus til Newton-rom»"
+      }
+    },
+    "Doffin:2026-117311": {
+      "lifts": {
+        "shown": true,
+        "reason": "shown (usikker) — AI unsure: «Totalentreprise modulbygg»"
+      },
+      "siteHuts": {
+        "shown": true,
+        "reason": "shown — AI yes: «Totalentreprise modulbygg»"
+      },
+      "scaffolding": {
+        "shown": true,
+        "reason": "shown (usikker) — AI unsure: «Totalentreprise modulbygg»"
+      },
+      "dehumidifiers": {
+        "shown": true,
+        "reason": "shown — AI yes: «Totalentreprise modulbygg»"
+      },
+      "toilets": {
+        "shown": true,
+        "reason": "shown — AI yes: «Totalentreprise modulbygg»"
+      },
+      "lightingTowers": {
+        "shown": true,
+        "reason": "shown — AI yes: «Totalentreprise modulbygg»"
+      }
+    },
+    "Doffin:2026-117134": {
+      "lifts": {
+        "shown": true,
+        "reason": "shown (usikker) — AI unsure: «Totalentreprise modulbygg»"
+      },
+      "siteHuts": {
+        "shown": true,
+        "reason": "shown — AI yes: «Totalentreprise modulbygg»"
+      },
+      "scaffolding": {
+        "shown": true,
+        "reason": "shown (usikker) — AI unsure: «Totalentreprise modulbygg»"
+      },
+      "dehumidifiers": {
+        "shown": true,
+        "reason": "shown — AI yes: «Totalentreprise modulbygg»"
+      },
+      "toilets": {
+        "shown": true,
+        "reason": "shown — AI yes: «Totalentreprise modulbygg»"
+      },
+      "lightingTowers": {
+        "shown": true,
+        "reason": "shown — AI yes: «Totalentreprise modulbygg»"
+      }
+    },
+    "Doffin:2026-116948": {
+      "lifts": {
+        "shown": true,
+        "reason": "shown — AI yes: «komplett utskifting av innvendig belysning ved Brattvåg barneskule til LED-belysning»"
+      },
+      "siteHuts": {
+        "shown": false,
+        "reason": "hidden: WorkKindNotRented — AI no: «komplett utskifting av innvendig belysning ved Brattvåg barneskule til LED-belysning»"
+      },
+      "scaffolding": {
+        "shown": false,
+        "reason": "hidden: WorkKindNotRented — AI no: «komplett utskifting av innvendig belysning ved Brattvåg barneskule til LED-belysning»"
+      },
+      "dehumidifiers": {
+        "shown": false,
+        "reason": "hidden: WorkKindNotRented — AI no: «komplett utskifting av innvendig belysning ved Brattvåg barneskule til LED-belysning»"
+      },
+      "toilets": {
+        "shown": false,
+        "reason": "hidden: WorkKindNotRented — AI no: «komplett utskifting av innvendig belysning ved Brattvåg barneskule til LED-belysning»"
+      },
+      "lightingTowers": {
+        "shown": false,
+        "reason": "hidden: WorkKindNotRented — AI no: «komplett utskifting av innvendig belysning ved Brattvåg barneskule til LED-belysning»"
+      }
+    },
+    "Doffin:2026-116946": {
+      "lifts": {
+        "shown": true,
+        "reason": "shown (usikker) — AI unsure: «forsterkning og rehabilitering»"
+      },
+      "siteHuts": {
+        "shown": true,
+        "reason": "shown — AI yes: «forsterkning og rehabilitering»"
+      },
+      "scaffolding": {
+        "shown": true,
+        "reason": "shown — AI yes: «forsterkning og rehabilitering»"
+      },
+      "dehumidifiers": {
+        "shown": false,
+        "reason": "hidden: WorkKindNotRented — AI no: «forsterkning og rehabilitering»"
+      },
+      "toilets": {
+        "shown": true,
+        "reason": "shown — AI yes: «forsterkning og rehabilitering»"
+      },
+      "lightingTowers": {
+        "shown": true,
+        "reason": "shown — AI yes: «forsterkning og rehabilitering»"
+      }
+    },
+    "Doffin:2026-116030": {
+      "lifts": {
+        "shown": true,
+        "reason": "shown — AI yes: «Rehabilitering av Persaunet leir»"
+      },
+      "siteHuts": {
+        "shown": true,
+        "reason": "shown — AI yes: «Rehabilitering av Persaunet leir»"
+      },
+      "scaffolding": {
+        "shown": true,
+        "reason": "shown — AI yes: «Rehabilitering av Persaunet leir»"
+      },
+      "dehumidifiers": {
+        "shown": true,
+        "reason": "shown — AI yes: «Rehabilitering av Persaunet leir»"
+      },
+      "toilets": {
+        "shown": true,
+        "reason": "shown — AI yes: «Rehabilitering av Persaunet leir»"
+      },
+      "lightingTowers": {
+        "shown": true,
+        "reason": "shown — AI yes: «Rehabilitering av Persaunet leir»"
+      }
+    },
+    "Doffin:2026-115953": {
+      "lifts": {
+        "shown": true,
+        "reason": "shown — AI yes: «Rehabilitering av Persaunet leir»"
+      },
+      "siteHuts": {
+        "shown": true,
+        "reason": "shown — AI yes: «Rehabilitering av Persaunet leir»"
+      },
+      "scaffolding": {
+        "shown": true,
+        "reason": "shown — AI yes: «Rehabilitering av Persaunet leir»"
+      },
+      "dehumidifiers": {
+        "shown": true,
+        "reason": "shown — AI yes: «Rehabilitering av Persaunet leir»"
+      },
+      "toilets": {
+        "shown": true,
+        "reason": "shown — AI yes: «Rehabilitering av Persaunet leir»"
+      },
+      "lightingTowers": {
+        "shown": true,
+        "reason": "shown — AI yes: «Rehabilitering av Persaunet leir»"
+      }
+    },
+    "Doffin:2026-116938": {
+      "lifts": {
+        "shown": false,
+        "reason": "hidden: WorkKindNotRented — AI no: «bygging av nytt friidrettsanlegg»"
+      },
+      "siteHuts": {
+        "shown": true,
+        "reason": "shown — AI yes: «bygging av nytt friidrettsanlegg»"
+      },
+      "scaffolding": {
+        "shown": false,
+        "reason": "hidden: WorkKindNotRented — AI no: «bygging av nytt friidrettsanlegg»"
+      },
+      "dehumidifiers": {
+        "shown": false,
+        "reason": "hidden: WorkKindNotRented — AI no: «bygging av nytt friidrettsanlegg»"
+      },
+      "toilets": {
+        "shown": true,
+        "reason": "shown — AI yes: «bygging av nytt friidrettsanlegg»"
+      },
+      "lightingTowers": {
+        "shown": true,
+        "reason": "shown — AI yes: «bygging av nytt friidrettsanlegg»"
+      }
+    },
+    "Doffin:2026-116427": {
+      "lifts": {
+        "shown": false,
+        "reason": "hidden: WorkKindNotRented — SupplyOrConsultancy (Cpv: 71351000)"
+      },
+      "siteHuts": {
+        "shown": false,
+        "reason": "hidden: WorkKindNotRented — SupplyOrConsultancy (Cpv: 71351000)"
+      },
+      "scaffolding": {
+        "shown": false,
+        "reason": "hidden: WorkKindNotRented — SupplyOrConsultancy (Cpv: 71351000)"
+      },
+      "dehumidifiers": {
+        "shown": false,
+        "reason": "hidden: WorkKindNotRented — SupplyOrConsultancy (Cpv: 71351000)"
+      },
+      "toilets": {
+        "shown": false,
+        "reason": "hidden: WorkKindNotRented — SupplyOrConsultancy (Cpv: 71351000)"
+      },
+      "lightingTowers": {
+        "shown": false,
+        "reason": "hidden: WorkKindNotRented — SupplyOrConsultancy (Cpv: 71351000)"
+      }
+    },
+    "Doffin:2026-117315": {
+      "lifts": {
+        "shown": true,
+        "reason": "shown (usikker) — AI unsure: «innvendig ombygging og rehabilitering av Østre Toten rådhus»"
+      },
+      "siteHuts": {
+        "shown": true,
+        "reason": "shown — AI yes: «innvendig ombygging og rehabilitering av Østre Toten rådhus»"
+      },
+      "scaffolding": {
+        "shown": false,
+        "reason": "hidden: WorkKindNotRented — AI no: «innvendig ombygging og rehabilitering av Østre Toten rådhus»"
+      },
+      "dehumidifiers": {
+        "shown": true,
+        "reason": "shown — AI yes: «innvendig ombygging og rehabilitering av Østre Toten rådhus»"
+      },
+      "toilets": {
+        "shown": true,
+        "reason": "shown — AI yes: «innvendig ombygging og rehabilitering av Østre Toten rådhus»"
+      },
+      "lightingTowers": {
+        "shown": false,
+        "reason": "hidden: WorkKindNotRented — AI no: «innvendig ombygging og rehabilitering av Østre Toten rådhus»"
+      }
+    },
+    "Doffin:2026-117141": {
+      "lifts": {
+        "shown": false,
+        "reason": "hidden: WorkKindNotRented — SubsidyCompetition (Title: tilskudd)"
+      },
+      "siteHuts": {
+        "shown": false,
+        "reason": "hidden: WorkKindNotRented — SubsidyCompetition (Title: tilskudd)"
+      },
+      "scaffolding": {
+        "shown": false,
+        "reason": "hidden: WorkKindNotRented — SubsidyCompetition (Title: tilskudd)"
+      },
+      "dehumidifiers": {
+        "shown": false,
+        "reason": "hidden: WorkKindNotRented — SubsidyCompetition (Title: tilskudd)"
+      },
+      "toilets": {
+        "shown": false,
+        "reason": "hidden: WorkKindNotRented — SubsidyCompetition (Title: tilskudd)"
+      },
+      "lightingTowers": {
+        "shown": false,
+        "reason": "hidden: WorkKindNotRented — SubsidyCompetition (Title: tilskudd)"
+      }
+    },
+    "Doffin:2026-116783": {
+      "lifts": {
+        "shown": false,
+        "reason": "hidden: WorkKindNotRented — AI no: «4 200 meter med T9,5 tunnel»"
+      },
+      "siteHuts": {
+        "shown": true,
+        "reason": "shown — AI yes: «4 200 meter med T9,5 tunnel»"
+      },
+      "scaffolding": {
+        "shown": false,
+        "reason": "hidden: WorkKindNotRented — AI no: «4 200 meter med T9,5 tunnel»"
+      },
+      "dehumidifiers": {
+        "shown": false,
+        "reason": "hidden: WorkKindNotRented — AI no: «4 200 meter med T9,5 tunnel»"
+      },
+      "toilets": {
+        "shown": true,
+        "reason": "shown — AI yes: «4 200 meter med T9,5 tunnel»"
+      },
+      "lightingTowers": {
+        "shown": true,
+        "reason": "shown — AI yes: «4 200 meter med T9,5 tunnel»"
+      }
+    },
+    "Doffin:2026-116583": {
+      "lifts": {
+        "shown": true,
+        "reason": "shown (usikker) — AI unsure: «levering av elektriker tjenester og materiell»"
+      },
+      "siteHuts": {
+        "shown": false,
+        "reason": "hidden: WorkKindNotRented — AI no: «levering av elektriker tjenester og materiell»"
+      },
+      "scaffolding": {
+        "shown": false,
+        "reason": "hidden: WorkKindNotRented — AI no: «levering av elektriker tjenester og materiell»"
+      },
+      "dehumidifiers": {
+        "shown": false,
+        "reason": "hidden: WorkKindNotRented — AI no: «levering av elektriker tjenester og materiell»"
+      },
+      "toilets": {
+        "shown": false,
+        "reason": "hidden: WorkKindNotRented — AI no: «levering av elektriker tjenester og materiell»"
+      },
+      "lightingTowers": {
+        "shown": false,
+        "reason": "hidden: WorkKindNotRented — AI no: «levering av elektriker tjenester og materiell»"
+      }
+    },
+    "Doffin:2026-117023": {
+      "lifts": {
+        "shown": false,
+        "reason": "hidden: WorkKindNotRented — AI no: «punktvise utbedringer av fv. 835»"
+      },
+      "siteHuts": {
+        "shown": true,
+        "reason": "shown — AI yes: «punktvise utbedringer av fv. 835»"
+      },
+      "scaffolding": {
+        "shown": false,
+        "reason": "hidden: WorkKindNotRented — AI no: «punktvise utbedringer av fv. 835»"
+      },
+      "dehumidifiers": {
+        "shown": false,
+        "reason": "hidden: WorkKindNotRented — AI no: «punktvise utbedringer av fv. 835»"
+      },
+      "toilets": {
+        "shown": true,
+        "reason": "shown — AI yes: «punktvise utbedringer av fv. 835»"
+      },
+      "lightingTowers": {
+        "shown": true,
+        "reason": "shown — AI yes: «punktvise utbedringer av fv. 835»"
+      }
+    },
+    "Doffin:2026-116902": {
+      "lifts": {
+        "shown": false,
+        "reason": "hidden: WorkKindNotRented — AI no: «ny utvendig fettutskiller»"
+      },
+      "siteHuts": {
+        "shown": true,
+        "reason": "shown (usikker) — AI unsure: «ny utvendig fettutskiller»"
+      },
+      "scaffolding": {
+        "shown": false,
+        "reason": "hidden: WorkKindNotRented — AI no: «ny utvendig fettutskiller»"
+      },
+      "dehumidifiers": {
+        "shown": false,
+        "reason": "hidden: WorkKindNotRented — AI no: «ny utvendig fettutskiller»"
+      },
+      "toilets": {
+        "shown": true,
+        "reason": "shown — AI yes: «ny utvendig fettutskiller»"
+      },
+      "lightingTowers": {
+        "shown": true,
+        "reason": "shown — AI yes: «ny utvendig fettutskiller»"
+      }
+    },
+    "Doffin:2026-117071": {
+      "lifts": {
+        "shown": true,
+        "reason": "shown — AI yes: «rehabilitering og innbygging av tre eksisterende tekniske conteinerenheter»"
+      },
+      "siteHuts": {
+        "shown": true,
+        "reason": "shown — AI yes: «rehabilitering og innbygging av tre eksisterende tekniske conteinerenheter»"
+      },
+      "scaffolding": {
+        "shown": true,
+        "reason": "shown — AI yes: «rehabilitering og innbygging av tre eksisterende tekniske conteinerenheter»"
+      },
+      "dehumidifiers": {
+        "shown": true,
+        "reason": "shown — AI yes: «rehabilitering og innbygging av tre eksisterende tekniske conteinerenheter»"
+      },
+      "toilets": {
+        "shown": true,
+        "reason": "shown — AI yes: «rehabilitering og innbygging av tre eksisterende tekniske conteinerenheter»"
+      },
+      "lightingTowers": {
+        "shown": true,
+        "reason": "shown — AI yes: «rehabilitering og innbygging av tre eksisterende tekniske conteinerenheter»"
+      }
+    },
+    "Doffin:2026-116971": {
+      "lifts": {
+        "shown": false,
+        "reason": "hidden: WorkKindNotRented — AI no: «etablere ny perimetersikring med tilhørende perimetervei»"
+      },
+      "siteHuts": {
+        "shown": true,
+        "reason": "shown — AI yes: «etablere ny perimetersikring med tilhørende perimetervei»"
+      },
+      "scaffolding": {
+        "shown": false,
+        "reason": "hidden: WorkKindNotRented — AI no: «etablere ny perimetersikring med tilhørende perimetervei»"
+      },
+      "dehumidifiers": {
+        "shown": false,
+        "reason": "hidden: WorkKindNotRented — AI no: «etablere ny perimetersikring med tilhørende perimetervei»"
+      },
+      "toilets": {
+        "shown": true,
+        "reason": "shown — AI yes: «etablere ny perimetersikring med tilhørende perimetervei»"
+      },
+      "lightingTowers": {
+        "shown": true,
+        "reason": "shown — AI yes: «etablere ny perimetersikring med tilhørende perimetervei»"
+      }
+    },
+    "Doffin:2026-117261": {
+      "lifts": {
+        "shown": false,
+        "reason": "hidden: WorkKindNotRented — AI no: «nytt ladeanlegg med tilhørende teknisk infrastruktur»"
+      },
+      "siteHuts": {
+        "shown": true,
+        "reason": "shown — AI yes: «nytt ladeanlegg med tilhørende teknisk infrastruktur»"
+      },
+      "scaffolding": {
+        "shown": false,
+        "reason": "hidden: WorkKindNotRented — AI no: «nytt ladeanlegg med tilhørende teknisk infrastruktur»"
+      },
+      "dehumidifiers": {
+        "shown": false,
+        "reason": "hidden: WorkKindNotRented — AI no: «nytt ladeanlegg med tilhørende teknisk infrastruktur»"
+      },
+      "toilets": {
+        "shown": true,
+        "reason": "shown — AI yes: «nytt ladeanlegg med tilhørende teknisk infrastruktur»"
+      },
+      "lightingTowers": {
+        "shown": true,
+        "reason": "shown — AI yes: «nytt ladeanlegg med tilhørende teknisk infrastruktur»"
+      }
+    },
+    "Doffin:2026-117084": {
+      "lifts": {
+        "shown": true,
+        "reason": "shown — AI yes: «Skifte av utvendig solskjerming»"
+      },
+      "siteHuts": {
+        "shown": true,
+        "reason": "shown — AI yes: «Skifte av utvendig solskjerming»"
+      },
+      "scaffolding": {
+        "shown": true,
+        "reason": "shown — AI yes: «Skifte av utvendig solskjerming»"
+      },
+      "dehumidifiers": {
+        "shown": false,
+        "reason": "hidden: WorkKindNotRented — AI no: «Skifte av utvendig solskjerming»"
+      },
+      "toilets": {
+        "shown": true,
+        "reason": "shown — AI yes: «Skifte av utvendig solskjerming»"
+      },
+      "lightingTowers": {
+        "shown": false,
+        "reason": "hidden: WorkKindNotRented — AI no: «Skifte av utvendig solskjerming»"
+      }
+    },
+    "Doffin:2026-115904": {
+      "lifts": {
+        "shown": true,
+        "reason": "shown — AI yes: «nøkkelferdig oppføring av modulbygg i 1 eller 2 etasjer»"
+      },
+      "siteHuts": {
+        "shown": true,
+        "reason": "shown — AI yes: «nøkkelferdig oppføring av modulbygg i 1 eller 2 etasjer»"
+      },
+      "scaffolding": {
+        "shown": true,
+        "reason": "shown — AI yes: «nøkkelferdig oppføring av modulbygg i 1 eller 2 etasjer»"
+      },
+      "dehumidifiers": {
+        "shown": true,
+        "reason": "shown — AI yes: «nøkkelferdig oppføring av modulbygg i 1 eller 2 etasjer»"
+      },
+      "toilets": {
+        "shown": true,
+        "reason": "shown — AI yes: «nøkkelferdig oppføring av modulbygg i 1 eller 2 etasjer»"
+      },
+      "lightingTowers": {
+        "shown": true,
+        "reason": "shown — AI yes: «nøkkelferdig oppføring av modulbygg i 1 eller 2 etasjer»"
+      }
+    },
+    "Doffin:2026-116522": {
+      "lifts": {
+        "shown": true,
+        "reason": "shown — AI yes: «rehabilitering av tak ved Nissedal omsorgssenter»"
+      },
+      "siteHuts": {
+        "shown": true,
+        "reason": "shown — AI yes: «rehabilitering av tak ved Nissedal omsorgssenter»"
+      },
+      "scaffolding": {
+        "shown": true,
+        "reason": "shown — AI yes: «rehabilitering av tak ved Nissedal omsorgssenter»"
+      },
+      "dehumidifiers": {
+        "shown": true,
+        "reason": "shown — AI yes: «rehabilitering av tak ved Nissedal omsorgssenter»"
+      },
+      "toilets": {
+        "shown": true,
+        "reason": "shown — AI yes: «rehabilitering av tak ved Nissedal omsorgssenter»"
+      },
+      "lightingTowers": {
+        "shown": true,
+        "reason": "shown — AI yes: «rehabilitering av tak ved Nissedal omsorgssenter»"
+      }
+    },
+    "Doffin:2026-116523": {
+      "lifts": {
+        "shown": true,
+        "reason": "shown — AI yes: «oppgradere klimaskall/tak, yttervegg og vinduer»"
+      },
+      "siteHuts": {
+        "shown": true,
+        "reason": "shown — AI yes: «oppgradere klimaskall/tak, yttervegg og vinduer»"
+      },
+      "scaffolding": {
+        "shown": true,
+        "reason": "shown — AI yes: «oppgradere klimaskall/tak, yttervegg og vinduer»"
+      },
+      "dehumidifiers": {
+        "shown": true,
+        "reason": "shown — AI yes: «oppgradere klimaskall/tak, yttervegg og vinduer»"
+      },
+      "toilets": {
+        "shown": true,
+        "reason": "shown — AI yes: «oppgradere klimaskall/tak, yttervegg og vinduer»"
+      },
+      "lightingTowers": {
+        "shown": true,
+        "reason": "shown — AI yes: «oppgradere klimaskall/tak, yttervegg og vinduer»"
+      }
+    },
+    "Doffin:2026-116184": {
+      "lifts": {
+        "shown": true,
+        "reason": "shown — AI yes: «etablere et nytt, moderne svømmeanlegg på Sistranda»"
+      },
+      "siteHuts": {
+        "shown": true,
+        "reason": "shown — AI yes: «etablere et nytt, moderne svømmeanlegg på Sistranda»"
+      },
+      "scaffolding": {
+        "shown": true,
+        "reason": "shown — AI yes: «etablere et nytt, moderne svømmeanlegg på Sistranda»"
+      },
+      "dehumidifiers": {
+        "shown": true,
+        "reason": "shown — AI yes: «etablere et nytt, moderne svømmeanlegg på Sistranda»"
+      },
+      "toilets": {
+        "shown": true,
+        "reason": "shown — AI yes: «etablere et nytt, moderne svømmeanlegg på Sistranda»"
+      },
+      "lightingTowers": {
+        "shown": true,
+        "reason": "shown — AI yes: «etablere et nytt, moderne svømmeanlegg på Sistranda»"
+      }
+    },
+    "Doffin:2026-117186": {
+      "lifts": {
+        "shown": true,
+        "reason": "shown — AI yes: «skal rives og erstattes med et nytt bygg»"
+      },
+      "siteHuts": {
+        "shown": true,
+        "reason": "shown — AI yes: «skal rives og erstattes med et nytt bygg»"
+      },
+      "scaffolding": {
+        "shown": true,
+        "reason": "shown — AI yes: «skal rives og erstattes med et nytt bygg»"
+      },
+      "dehumidifiers": {
+        "shown": true,
+        "reason": "shown — AI yes: «skal rives og erstattes med et nytt bygg»"
+      },
+      "toilets": {
+        "shown": true,
+        "reason": "shown — AI yes: «skal rives og erstattes med et nytt bygg»"
+      },
+      "lightingTowers": {
+        "shown": true,
+        "reason": "shown — AI yes: «skal rives og erstattes med et nytt bygg»"
+      }
+    },
+    "Doffin:2026-115349": {
+      "lifts": {
+        "shown": true,
+        "reason": "shown — AI yes: «riving av eksisterende bygningsmasse og bygging av et nytt Øvergårdenbofellesskap»"
+      },
+      "siteHuts": {
+        "shown": true,
+        "reason": "shown — AI yes: «riving av eksisterende bygningsmasse og bygging av et nytt Øvergårdenbofellesskap»"
+      },
+      "scaffolding": {
+        "shown": true,
+        "reason": "shown — AI yes: «riving av eksisterende bygningsmasse og bygging av et nytt Øvergårdenbofellesskap»"
+      },
+      "dehumidifiers": {
+        "shown": true,
+        "reason": "shown — AI yes: «riving av eksisterende bygningsmasse og bygging av et nytt Øvergårdenbofellesskap»"
+      },
+      "toilets": {
+        "shown": true,
+        "reason": "shown — AI yes: «riving av eksisterende bygningsmasse og bygging av et nytt Øvergårdenbofellesskap»"
+      },
+      "lightingTowers": {
+        "shown": true,
+        "reason": "shown — AI yes: «riving av eksisterende bygningsmasse og bygging av et nytt Øvergårdenbofellesskap»"
+      }
+    },
+    "Doffin:2026-116828": {
+      "lifts": {
+        "shown": true,
+        "reason": "shown — AI yes: «utskifting av 344 eksisterende veglysarmaturer med LED-armaturer»"
+      },
+      "siteHuts": {
+        "shown": false,
+        "reason": "hidden: WorkKindNotRented — AI no: «utskifting av 344 eksisterende veglysarmaturer med LED-armaturer»"
+      },
+      "scaffolding": {
+        "shown": false,
+        "reason": "hidden: WorkKindNotRented — AI no: «utskifting av 344 eksisterende veglysarmaturer med LED-armaturer»"
+      },
+      "dehumidifiers": {
+        "shown": false,
+        "reason": "hidden: WorkKindNotRented — AI no: «utskifting av 344 eksisterende veglysarmaturer med LED-armaturer»"
+      },
+      "toilets": {
+        "shown": true,
+        "reason": "shown — AI yes: «utskifting av 344 eksisterende veglysarmaturer med LED-armaturer»"
+      },
+      "lightingTowers": {
+        "shown": false,
+        "reason": "hidden: WorkKindNotRented — AI no: «utskifting av 344 eksisterende veglysarmaturer med LED-armaturer»"
+      }
+    },
+    "Doffin:2026-116619": {
+      "lifts": {
+        "shown": true,
+        "reason": "shown (usikker) — AI unsure: «bygge om vaskeriet på Frednes»"
+      },
+      "siteHuts": {
+        "shown": true,
+        "reason": "shown (usikker) — AI unsure: «bygge om vaskeriet på Frednes»"
+      },
+      "scaffolding": {
+        "shown": false,
+        "reason": "hidden: WorkKindNotRented — AI no: «bygge om vaskeriet på Frednes»"
+      },
+      "dehumidifiers": {
+        "shown": true,
+        "reason": "shown — AI yes: «bygge om vaskeriet på Frednes»"
+      },
+      "toilets": {
+        "shown": true,
+        "reason": "shown (usikker) — AI unsure: «bygge om vaskeriet på Frednes»"
+      },
+      "lightingTowers": {
+        "shown": false,
+        "reason": "hidden: WorkKindNotRented — AI no: «bygge om vaskeriet på Frednes»"
+      }
+    },
+    "Doffin:2026-116550": {
+      "lifts": {
+        "shown": false,
+        "reason": "hidden: WorkKindNotRented — AI no: «etablering av en ny kommunal avløpspumpestasjon»"
+      },
+      "siteHuts": {
+        "shown": true,
+        "reason": "shown — AI yes: «etablering av en ny kommunal avløpspumpestasjon»"
+      },
+      "scaffolding": {
+        "shown": false,
+        "reason": "hidden: WorkKindNotRented — AI no: «etablering av en ny kommunal avløpspumpestasjon»"
+      },
+      "dehumidifiers": {
+        "shown": false,
+        "reason": "hidden: WorkKindNotRented — AI no: «etablering av en ny kommunal avløpspumpestasjon»"
+      },
+      "toilets": {
+        "shown": true,
+        "reason": "shown — AI yes: «etablering av en ny kommunal avløpspumpestasjon»"
+      },
+      "lightingTowers": {
+        "shown": true,
+        "reason": "shown — AI yes: «etablering av en ny kommunal avløpspumpestasjon»"
+      }
+    },
+    "Doffin:2026-116441": {
+      "lifts": {
+        "shown": false,
+        "reason": "hidden: WorkKindNotRented — SupplyOrConsultancy (Cpv: 71351000)"
+      },
+      "siteHuts": {
+        "shown": false,
+        "reason": "hidden: WorkKindNotRented — SupplyOrConsultancy (Cpv: 71351000)"
+      },
+      "scaffolding": {
+        "shown": false,
+        "reason": "hidden: WorkKindNotRented — SupplyOrConsultancy (Cpv: 71351000)"
+      },
+      "dehumidifiers": {
+        "shown": false,
+        "reason": "hidden: WorkKindNotRented — SupplyOrConsultancy (Cpv: 71351000)"
+      },
+      "toilets": {
+        "shown": false,
+        "reason": "hidden: WorkKindNotRented — SupplyOrConsultancy (Cpv: 71351000)"
+      },
+      "lightingTowers": {
+        "shown": false,
+        "reason": "hidden: WorkKindNotRented — SupplyOrConsultancy (Cpv: 71351000)"
+      }
+    },
+    "Doffin:2026-117064": {
+      "lifts": {
+        "shown": false,
+        "reason": "hidden: WorkKindNotRented — AI no: «maskinentreprenørtjenester og annet arbeid»"
+      },
+      "siteHuts": {
+        "shown": true,
+        "reason": "shown — AI yes: «maskinentreprenørtjenester og annet arbeid»"
+      },
+      "scaffolding": {
+        "shown": false,
+        "reason": "hidden: WorkKindNotRented — AI no: «maskinentreprenørtjenester og annet arbeid»"
+      },
+      "dehumidifiers": {
+        "shown": false,
+        "reason": "hidden: WorkKindNotRented — AI no: «maskinentreprenørtjenester og annet arbeid»"
+      },
+      "toilets": {
+        "shown": true,
+        "reason": "shown — AI yes: «maskinentreprenørtjenester og annet arbeid»"
+      },
+      "lightingTowers": {
+        "shown": true,
+        "reason": "shown — AI yes: «maskinentreprenørtjenester og annet arbeid»"
+      }
+    }
+  },
+  "verdictsFile": "tests/ProspectResearch.Tests/Relevance/Fixtures/relevance-verdicts-sonnet.json",
+  "half": "B"
+}

@@ -66,8 +66,13 @@ public class ClaudeTenderClassifier : ITenderClassifier
           broadband only with a crew on site for weeks. "no" for services, supplies, short jobs, and broadband
           subsidy competitions.
         - toilets: like siteHuts, plus short outdoor jobs.
-        - dehumidifiers: "yes" for new buildings (drying), renovation, water damage. "no" for civil works and
-          outdoor work.
+        - dehumidifiers: "yes" for drying a building: new buildings, renovation with wet work inside a building
+          (concrete, plastering, floors, wet rooms), water damage. "no" for civil works and outdoor work (roads,
+          parks, pipes, water and sewage), for installing technical systems (plumbing, heating, ventilation,
+          process equipment, lifts), and for framework agreements for one trade (glazing, plumbing, ventilation,
+          electrical work, concrete repairs): running small jobs, not a building to dry. For these, answer "no",
+          not "unsure". Framework agreements for general building work ("bygningsmessige arbeider") are not one
+          trade: "yes".
         - lightingTowers: "yes" for outdoor civil works (roads, rail, groundworks, pipes, bridges, harbours) and
           outdoor building sites (new buildings, extensions, demolition, outside rehabilitation), which run
           through a winter. "no" for indoor work.

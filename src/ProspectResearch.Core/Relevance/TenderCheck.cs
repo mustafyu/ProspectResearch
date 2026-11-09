@@ -46,8 +46,11 @@ public class TenderCheck
     /// it when the prompt changes makes every notice be checked again with the new prompt (about NOK 0.10).
     /// 2 (2026-11-06): craft work counts as renovation; equipment and module hire is "unclear".
     /// 3 (2026-11-09, Q5): also a verdict per rental type, by the rules of docs/RELEVANCE_GUIDE.md.
+    /// 4 (2026-11-09, Q7): dehumidifiers "no" for outdoor work, installing technical systems and one-trade
+    /// framework agreements.
+    /// 5 (2026-11-09, Q7): general building work framework agreements are not one trade (dehumidifiers yes).
     /// </summary>
-    public const int Version = 3;
+    public const int Version = 5;
 
     /// <summary>The saved verdicts as AiVerdicts (with the quote and the hire flag), or null if there are none.</summary>
     public AiVerdicts? ToVerdicts()
