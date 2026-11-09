@@ -138,7 +138,10 @@ public static class LeadsCommand
         }
         if (main.ValueNok is { } value)
         {
-            details.Add(MoneyText.Format((long)value));
+            // A framework agreement with several winners: the value is the whole agreement's.
+            details.Add(main.WinnersOnNotice > 1
+                ? $"{MoneyText.Format((long)value)} (hele avtalen, {main.WinnersOnNotice} leverandører)"
+                : MoneyText.Format((long)value));
         }
         details.Add(PlaceDetail(main));
         details.Add("kilde: " + string.Join(" + ", main.Sources.Select(s => s.Source)));
@@ -151,6 +154,12 @@ public static class LeadsCommand
         if (lead.Category != LeadCategory.OpenTender && main.Type == EventType.ContractWon && !string.IsNullOrEmpty(main.Title))
         {
             Console.WriteLine($"      {Shorten(main.Title, 90)}");
+        }
+        // A notice with several winners: who they are.
+        if (lead.Winners.Count > 0)
+        {
+            var names = string.Join(", ", lead.Winners.Take(5)) + (lead.Winners.Count > 5 ? $" og {lead.Winners.Count - 5} til" : "");
+            Console.WriteLine($"      {lead.Winners.Count} leverandører: {names}");
         }
         if (lead.Events.Select(e => e.NewInAreaReason).FirstOrDefault(r => r != null) is { } newInArea)
         {
@@ -169,7 +178,9 @@ public static class LeadsCommand
     // The "Hvor" column: the municipality and km from the nearest depot, or the county.
     private static string Place(LeadEvent e) => e.PlaceName != null && e.DistanceKm is { } km
         ? $"{e.PlaceName} · {Math.Round(km):0} km"
-        : Counties.NameOf(e.CountyNumber) ?? "sted ikke kjent";
+        : e.PlaceBasis == WorkPlaceBasis.BuyersHeadOffice
+            ? "sted ikke kjent"
+            : Counties.NameOf(e.CountyNumber) ?? "sted ikke kjent";
 
     // Where the place comes from, and that distances are straight lines.
     private static string PlaceDetail(LeadEvent e) => e.PlaceBasis switch
@@ -177,6 +188,8 @@ public static class LeadsCommand
         WorkPlaceBasis.Source when e.DistanceKm != null => $"luftlinje fra depot {e.NearestDepot?.Name}",
         WorkPlaceBasis.Buyer => $"sted: oppdragsgivers kommune, luftlinje fra depot {e.NearestDepot?.Name}",
         WorkPlaceBasis.Company => $"sted: firmaets adresse, luftlinje fra depot {e.NearestDepot?.Name}",
+        WorkPlaceBasis.County => $"sted: Oslo (fylke og kommune), luftlinje fra depot {e.NearestDepot?.Name}",
+        WorkPlaceBasis.BuyersHeadOffice => $"sted ikke kjent: kunngjøringen nevner bare fylket der oppdragsgiver har hovedkontor ({Counties.NameOf(e.CountyNumber)})",
         _ => e.CountyFromBuyer ? "fylke: oppdragsgivers adresse, avstand ikke kjent" : "avstand ikke kjent",
     };
 
@@ -231,6 +244,7 @@ public static class LeadsCommand
             WorkKind.ElectricalLighting => "elektro/belysning",
             WorkKind.Telecom => "bredbånd/tele",
             WorkKind.Services => "drift/tjenester",
+            WorkKind.ElevatorWork => "heisarbeid",
             _ => "uklart",
         };
         var basis = work.Basis switch
@@ -246,6 +260,7 @@ public static class LeadsCommand
     private static string HiddenText(FitReason reason) => reason switch
     {
         FitReason.WorkKindNotRented => "arbeidstype dere ikke leier ut til (vis med --show-hidden)",
+        FitReason.JobNotOnSite => "stillinger som ikke er på byggeplass (kontor, salg ...)",
         FitReason.OutsideArea => "utenfor området",
         FitReason.PlaceUnknown => "sted ikke kjent",
         FitReason.Bankrupt => "konkurs eller under avvikling",
