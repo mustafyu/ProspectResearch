@@ -65,8 +65,9 @@ public class LeadSearchTests : IAsyncLifetime
         PublishedOn = published ?? new DateOnly(2026, 10, 20), ContractorOrgNumber = winner, BuyerName = "Eksempel kommune",
     };
 
-    private async Task<LeadSearchResult> Search() =>
-        await new LeadSearch(new EventOverview(_events, _organisations, new MunicipalityPointStore(_db.DatabasePath))).SearchAsync(ScaffoldingInMoreOgRomsdal, Today);
+    private async Task<LeadSearchResult> Search(CustomerProfile? profile = null) =>
+        await new LeadSearch(new EventOverview(_events, _organisations, new MunicipalityPointStore(_db.DatabasePath)))
+            .SearchAsync(profile ?? ScaffoldingInMoreOgRomsdal, Today);
 
     [Fact]
     public async Task Leads_AreTendersByDeadline_ThenContractors()
@@ -80,7 +81,7 @@ public class LeadSearchTests : IAsyncLifetime
     [Fact]
     public async Task AContractorsRecentEvents_AreOneLead_ContractWonFirst()
     {
-        var builder = (await Search()).Leads.Single(l => l.OrgNumber == "914366240");
+        var builder = (await Search(ScaffoldingInMoreOgRomsdal with { IncludeOpeners = true })).Leads.Single(l => l.OrgNumber == "914366240");
 
         Assert.Equal([EventType.ContractWon, EventType.JobAd], builder.Events.Select(e => e.Type)); // the old job ad isn't recent
         Assert.Equal(RiskLevel.Green, builder.Risk.Level);
@@ -187,6 +188,16 @@ public class LeadSearchTests : IAsyncLifetime
         Assert.Equal(LeadCategory.ContractWon, row.Category);
         Assert.Equal(["AKKURAT BYGG AS", "EKSEMPEL BYGG AS", "FOR SENT BYGG AS"], row.Winners);
         Assert.DoesNotContain(leads, l => l.OrgNumber == "910000004"); // no separate row for a winner
+    }
+
+    [Fact]
+    public async Task JobAds_AreHiddenByDefault_AndCounted()
+    {
+        var result = await Search();
+
+        var builder = result.Leads.Single(l => l.OrgNumber == "914366240");
+        Assert.DoesNotContain(builder.Events, e => e.Type == EventType.JobAd);
+        Assert.Equal(1, result.Hidden[FitReason.OpenersOff].Events); // the recent job ad (the old one isn't recent)
     }
 
     [Fact]

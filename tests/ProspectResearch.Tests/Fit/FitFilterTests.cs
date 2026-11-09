@@ -172,14 +172,25 @@ public class FitFilterTests
     [Fact]
     public void AnOfficeJob_IsHidden_ASiteJobFits()
     {
-        Assert.Equal(FitReason.JobNotOnSite, FitFilter.Check(Opener(EventType.JobAd, "41.000", "2142"), Profile).Reason);
-        Assert.True(FitFilter.Check(Opener(EventType.JobAd, "41.000", "7115"), Profile).Fits);
+        var withOpeners = Profile with { IncludeOpeners = true };
+        Assert.Equal(FitReason.JobNotOnSite, FitFilter.Check(Opener(EventType.JobAd, "41.000", "2142"), withOpeners).Reason);
+        Assert.True(FitFilter.Check(Opener(EventType.JobAd, "41.000", "7115"), withOpeners).Fits);
     }
 
     [Fact]
     public void ANewTilingCompany_DoesntFitScaffolding_ButATilersContractDoes()
     {
-        Assert.Equal(FitReason.WorkNotRented, FitFilter.Check(Opener(EventType.NewCompany, "43.330"), Profile).Reason);
+        Assert.Equal(FitReason.WorkNotRented, FitFilter.Check(Opener(EventType.NewCompany, "43.330"), Profile with { IncludeOpeners = true }).Reason);
         Assert.True(FitFilter.Check(Award("15", Builder("43.330"), at: Molde), Profile).Fits);
+    }
+
+    [Fact]
+    public void JobAdsNewCompaniesAndNewLeaders_AreHiddenUnlessSwitchedOn()
+    {
+        foreach (var type in new[] { EventType.JobAd, EventType.NewCompany, EventType.NewLeader })
+        {
+            Assert.Equal(FitReason.OpenersOff, FitFilter.Check(Opener(type, "41.000", "7115"), Profile).Reason);
+            Assert.True(FitFilter.Check(Opener(type, "41.000", "7115"), Profile with { IncludeOpeners = true }).Fits);
+        }
     }
 }

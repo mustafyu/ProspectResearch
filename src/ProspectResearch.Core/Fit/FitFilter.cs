@@ -33,6 +33,9 @@ public enum FitReason
 
     /// <summary>A job ad for work that isn't on a building site (office, sales, ...; SiteJobs, E7e).</summary>
     JobNotOnSite,
+
+    /// <summary>A job ad, a new company or a new leader, and the customer hasn't switched those on.</summary>
+    OpenersOff,
 }
 
 /// <summary>The fit filter's answer for one event: yes/no, why not, and how far it is from the nearest depot.</summary>
@@ -51,6 +54,8 @@ public record FitResult(FitReason Reason, string? Detail = null, double? Distanc
 /// customer, no points. In order:
 /// 1. the work must be in the customer's delivery area (DeliveryArea: depots + radius; an unknown place is a
 ///    "no", counted);
+/// 1b. job ads, new companies and new leaders only if the customer has switched them on (IncludeOpeners), and
+///    job ads only for work on a building site (SiteJobs);
 /// 2. the contractor must not be bankrupt or being wound up;
 /// 3. the contractor must not be big, unless the customer wants to see those;
 /// 4. the work must use something the customer rents (WorkTypes): for tenders and contracts the kind of work
@@ -83,6 +88,13 @@ public static class FitFilter
             return Result(FitReason.WorkKindNotRented);
         }
 
+        // Job ads, new companies and new leaders only when the customer has switched them on.
+        var isOpener = row.Event.Type is EventType.JobAd or EventType.NewCompany or EventType.NewLeader;
+        if (isOpener && !profile.IncludeOpeners)
+        {
+            return Result(FitReason.OpenersOff);
+        }
+
         // Job ads: only jobs on a building site (by the ad's occupation code).
         if (row.Event.Type == EventType.JobAd && !SiteJobs.IsOnSite(row.Event.OccupationCode))
         {
@@ -111,7 +123,6 @@ public static class FitFilter
             return Result(FitReason.Fits);
         }
         // Job ads, new companies and new leaders use the stricter trade list (E7e).
-        var isOpener = row.Event.Type is EventType.JobAd or EventType.NewCompany or EventType.NewLeader;
         return WorkTypes.UsesAny(contractor.IndustryCode, profile.Rents, forOpener: isOpener)
             ? Result(FitReason.Fits)
             : Result(FitReason.WorkNotRented);

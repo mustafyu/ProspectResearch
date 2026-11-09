@@ -40,6 +40,12 @@ public record CustomerProfile
     /// <summary>Show the big contractors too (off by default: they have framework deals with the big chains).</summary>
     public bool IncludeBigContractors { get; init; }
 
+    /// <summary>
+    /// Show job ads, new companies and new leaders too ("Vis også stillingsannonser og nye firma"). Off by
+    /// default (decided 2026-11-09): tenders and contracts won are the leads; the others are weak signals.
+    /// </summary>
+    public bool IncludeOpeners { get; init; }
+
     /// <summary>The counties the depots are in.</summary>
     public IReadOnlySet<string> DepotCounties => Depots.Select(d => d.CountyNumber).OfType<string>().ToHashSet();
 

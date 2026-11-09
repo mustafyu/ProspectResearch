@@ -20,6 +20,7 @@ public class CustomerProfileTests
 
         Assert.Empty(profile.Validate());
         Assert.False(profile.IncludeBigContractors); // off by default
+        Assert.False(profile.IncludeOpeners);        // job ads, new companies, new leaders: off by default
         Assert.Equal(["15"], profile.DepotCounties);
         Assert.Empty((profile with { RadiusKm = null }).Validate()); // null = the whole county
     }
