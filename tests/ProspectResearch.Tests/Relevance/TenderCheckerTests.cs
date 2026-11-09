@@ -10,8 +10,8 @@ using ProspectResearch.Tests.Collector;
 namespace ProspectResearch.Tests.Relevance;
 
 /// <summary>
-/// Tests for TenderChecker on a test database with a pretend AI (FakeTenderClassifier): only recent notices the
-/// rules can't sort are sent, once per notice; answers are saved and used when events are read; a quote that
+/// Tests for TenderChecker on a test database with a pretend AI (FakeTenderClassifier): only recent notices no
+/// hard rule decides are sent, once per notice; answers are saved and used when events are read; a quote that
 /// isn't in the text doesn't count; a checked notice isn't sent again unless its text changes; and the monthly
 /// limit stops the check before a call.
 /// </summary>
@@ -34,7 +34,7 @@ public class TenderCheckerTests : IAsyncLifetime
         await _events.SaveAsync(
         [
             Tender("t-unclear", "Storavatnet bussanlegg", "45000000,71000000", deadline: Today.AddDays(10)), // to check
-            Tender("t-clear", "Utbygging av bredbånd", "45231600", deadline: Today.AddDays(10)),          // the rules know
+            Tender("t-clear", "Tverrgående vegoppmerking", "45233221", deadline: Today.AddDays(10)),      // a hard rule
             Tender("t-past", "Gammel hall", "45000000", deadline: Today.AddDays(-1)),                     // deadline passed
             Award("a-two", "Prosjekt 1276801", "914366240", Today.AddDays(-5)),                           // two winners,
             Award("a-two", "Prosjekt 1276801", "959870373", Today.AddDays(-5)),                           // one notice
@@ -68,7 +68,7 @@ public class TenderCheckerTests : IAsyncLifetime
             .ListAsync(Today.AddDays(-180));
 
     [Fact]
-    public async Task OnlyRecentNoticesTheRulesCantSort_AreChecked_OncePerNotice()
+    public async Task OnlyRecentNoticesNoHardRuleDecides_AreChecked_OncePerNotice()
     {
         var toCheck = await Checker().ListToCheckAsync();
 
@@ -163,5 +163,22 @@ public class TenderCheckerTests : IAsyncLifetime
         Assert.True(TenderChecker.IsInText("RIVING av", e));
         Assert.False(TenderChecker.IsInText("ny skole", e));
         Assert.False(TenderChecker.IsInText("  ", e));
+    }
+
+    [Fact]
+    public void AnAnswerWithoutAQuoteInTheText_HasEveryVerdictUnsure()
+    {
+        var e = Tender("t-x", "Storavatnet bussanlegg", "45000000", deadline: Today);
+        var verdicts = new Dictionary<ProspectResearch.Core.Fit.RentalCategory, Verdict> { [ProspectResearch.Core.Fit.RentalCategory.Lifts] = Verdict.No };
+
+        var made = TenderChecker.ToCheck(e, new TenderAnswer("1", WorkKind.Building, "ny skole", verdicts, IsEquipmentHire: true), "m", DateTime.UtcNow);
+        var found = TenderChecker.ToCheck(e, new TenderAnswer("1", WorkKind.CivilWorks, "bussanlegg", verdicts), "m", DateTime.UtcNow);
+
+        Assert.Null(made.Kind);
+        Assert.False(made.IsEquipmentHire);
+        Assert.All(made.ToVerdicts()!.PerType.Values, v => Assert.Equal(Verdict.Unsure, v));
+        Assert.Equal(6, made.ToVerdicts()!.PerType.Count);
+        Assert.Equal("lifts:no", found.Verdicts);
+        Assert.Equal(Verdict.No, found.ToVerdicts()!.For(ProspectResearch.Core.Fit.RentalCategory.Lifts));
     }
 }

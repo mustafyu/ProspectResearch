@@ -27,6 +27,22 @@ public class ClaudeTenderClassifierTests
     }
 
     [Fact]
+    public void TheVerdicts_AndTheHireFlag_AreRead()
+    {
+        var answer = ClaudeTenderClassifier.ParseAnswer("""
+            {"results": [
+              {"id": "1", "quote": "leie av stillas", "kind": "services", "equipmentHire": true,
+               "lifts": "no", "siteHuts": "no", "scaffolding": "yes", "dehumidifiers": "no", "toilets": "unsure", "lightingTowers": "maybe"}
+            ]}
+            """)!.Single();
+
+        Assert.True(answer.IsEquipmentHire);
+        Assert.Equal(Verdict.Yes, answer.Verdicts![ProspectResearch.Core.Fit.RentalCategory.Scaffolding]);
+        Assert.Equal(Verdict.Unsure, answer.Verdicts[ProspectResearch.Core.Fit.RentalCategory.Toilets]);
+        Assert.False(answer.Verdicts.ContainsKey(ProspectResearch.Core.Fit.RentalCategory.LightingTowers)); // unknown value: left out
+    }
+
+    [Fact]
     public void AnUnreadableAnswer_IsNull()
     {
         Assert.Null(ClaudeTenderClassifier.ParseAnswer("not json"));

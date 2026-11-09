@@ -2,12 +2,13 @@ using System.Text.RegularExpressions;
 using ProspectResearch.Core.AI;
 using ProspectResearch.Core.Collector;
 using ProspectResearch.Core.Events;
+using ProspectResearch.Core.Fit;
 using ProspectResearch.Core.Leads;
 
 namespace ProspectResearch.Core.Relevance;
 
 /// <summary>What one run of the AI check did.</summary>
-/// <param name="Candidates">Notices to check: recent, the rules can't tell, not checked in this version yet.</param>
+/// <param name="Candidates">Notices to check: recent, no hard rule decides them, not checked in this version yet.</param>
 /// <param name="Checked">How many got an answer (saved).</param>
 /// <param name="Decided">Of those, how many the AI could sort (a kind with a quote found in the text).</param>
 /// <param name="Calls">Calls to Claude.</param>
@@ -23,8 +24,9 @@ public record TenderCheckSummary(int Candidates, int Checked, int Decided, int C
 }
 
 /// <summary>
-/// The AI check (E7c): asks the AI about the tenders and contracts whose kind of work the rules can't tell
-/// (TenderRules says Unclear), and saves its answers (TenderChecks), which EventOverview then uses.
+/// The AI check (E7c, Q5): asks the AI about the tenders and contracts that no hard rule decides (TenderRules:
+/// not obvious junk, not equipment hire, ...): the kind of work and a verdict per rental type. Saves its
+/// answers (TenderChecks), which EventOverview then uses.
 /// - Only what the search can show: open tenders until their deadline and recent contracts (LeadSearch.IsRecent).
 /// - Each notice once (an award with three winners is one notice), and again only if its text changes.
 /// - BatchSize notices per call; before each call, the most it can cost is checked against the monthly limit
@@ -58,8 +60,8 @@ public class TenderChecker
     }
 
     /// <summary>
-    /// The notices that need a check now, one event per notice: recent tenders and contracts that the rules
-    /// can't sort and that have no check of their current text.
+    /// The notices that need a check now, one event per notice: recent tenders and contracts that no hard rule
+    /// decides and that have no check of their current text (in this version).
     /// </summary>
     public async Task<List<TriggerEvent>> ListToCheckAsync()
     {
@@ -70,7 +72,7 @@ public class TenderChecker
         return events
             .Where(e => e.Type is EventType.OpenTender or EventType.ContractWon)
             .Where(e => LeadSearch.IsRecent(e, today))
-            .Where(e => TenderRules.Classify(e)!.Kind == WorkKind.Unclear)
+            .Where(e => TenderRules.Classify(e) is { IsHardRule: false })
             .Where(e => !checks.TryGetValue((e.Source, e.SourceId), out var check) || check.TextHash != TenderCheck.HashOf(e))
             .GroupBy(e => (e.Source, e.SourceId))
             .Select(g => g.First())
@@ -142,32 +144,44 @@ public class TenderChecker
         return batch.Select((e, i) => new TenderToCheck((i + 1).ToString(), e.Title, e.Description, e.CpvCodes)).ToList();
     }
 
-    // The answers as checks to save. A notice the AI didn't answer about isn't saved (tried again next run);
-    // an answer whose quote isn't in the notice's text counts as "couldn't tell".
+    // The answers as checks to save. A notice the AI didn't answer about isn't saved (tried again next run).
     private List<TenderCheck> Checks(IReadOnlyList<TriggerEvent> batch, List<TenderToCheck> tenders, ClassifierResult result)
     {
         var answers = result.Answers.GroupBy(a => a.Id).ToDictionary(g => g.Key, g => g.First());
         var checks = new List<TenderCheck>();
         for (var i = 0; i < batch.Count; i++)
         {
-            if (!answers.TryGetValue(tenders[i].Id, out var answer))
+            if (answers.TryGetValue(tenders[i].Id, out var answer))
             {
-                continue;
+                checks.Add(ToCheck(batch[i], answer, result.Model, _clock.GetUtcNow().UtcDateTime));
             }
-            var e = batch[i];
-            var quoteFound = answer.Quote != null && IsInText(answer.Quote, e);
-            checks.Add(new TenderCheck
-            {
-                Source = e.Source,
-                SourceId = e.SourceId,
-                TextHash = TenderCheck.HashOf(e),
-                Kind = quoteFound ? answer.Kind : null,
-                Quote = quoteFound ? answer.Quote : null,
-                Model = result.Model,
-                CheckedAt = _clock.GetUtcNow().UtcDateTime,
-            });
         }
         return checks;
+    }
+
+    /// <summary>
+    /// One answer as the check to save. An answer whose quote isn't in the notice's text counts as "couldn't
+    /// tell": no kind, no hire flag, and every verdict "unsure" (shown, tagged "usikker"). Also used for the
+    /// test set (the console's "check-relevance-set"), so it's judged exactly like the real thing.
+    /// </summary>
+    public static TenderCheck ToCheck(TriggerEvent e, TenderAnswer answer, string model, DateTime checkedAtUtc)
+    {
+        var quoteFound = answer.Quote != null && IsInText(answer.Quote, e);
+        var verdicts = quoteFound
+            ? answer.Verdicts
+            : Enum.GetValues<RentalCategory>().ToDictionary(r => r, _ => Verdict.Unsure);
+        return new TenderCheck
+        {
+            Source = e.Source,
+            SourceId = e.SourceId,
+            TextHash = TenderCheck.HashOf(e),
+            Kind = quoteFound ? answer.Kind : null,
+            Quote = quoteFound ? answer.Quote : null,
+            Verdicts = verdicts == null ? null : TenderCheck.FormatVerdicts(verdicts),
+            IsEquipmentHire = quoteFound && answer.IsEquipmentHire,
+            Model = model,
+            CheckedAt = checkedAtUtc,
+        };
     }
 
     /// <summary>

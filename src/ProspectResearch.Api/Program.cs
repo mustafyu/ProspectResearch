@@ -78,15 +78,17 @@ builder.Services.AddSingleton(kartverket);
 var tenderChecks = new TenderCheckStore(databasePath);
 builder.Services.AddSingleton(new LeadSearch(new EventOverview(eventStore, organisationStore, municipalityPoints, tenderChecks)));
 
-// The AI check of the tenders the rules can't sort (E7c; see Relevance/TenderChecker). Only with a Claude key
-// (ANTHROPIC_API_KEY, read from the environment and never logged); without it those tenders stay "unclear"
-// and are shown. Every call is logged, and the check stops at the monthly limit ("Ai" in appsettings.json).
+// The AI check of the tenders no hard rule decides (E7c, Q5; see Relevance/TenderChecker): the kind of work and
+// a verdict per rental type. Only with a Claude key (ANTHROPIC_API_KEY, read from the environment and never
+// logged); without it the rules alone decide. Every call is logged, and the check stops at the monthly limit
+// ("Ai" in appsettings.json; "Ai:TenderCheckModel" = claude-sonnet-5-5 or claude-haiku-5-5).
 var anthropicKey = builder.Configuration["ANTHROPIC_API_KEY"];
 if (!string.IsNullOrWhiteSpace(anthropicKey))
 {
     var usdToNok = builder.Configuration.GetValue("Ai:UsdToNok", AiPrices.DefaultUsdToNok);
     var monthlyLimitNok = builder.Configuration.GetValue("Ai:MonthlyLimitNok", 100m);
-    builder.Services.AddSingleton(new TenderChecker(new ClaudeTenderClassifier(anthropicKey, usdToNok), eventStore, tenderChecks,
+    var model = builder.Configuration.GetValue("Ai:TenderCheckModel", AiPrices.SonnetModel)!;
+    builder.Services.AddSingleton(new TenderChecker(new ClaudeTenderClassifier(anthropicKey, model, usdToNok), eventStore, tenderChecks,
         new AiSpending(monthlyLimitNok, databasePath)));
 }
 

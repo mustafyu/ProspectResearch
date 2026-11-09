@@ -7,12 +7,13 @@ using ProspectResearch.Core.Relevance;
 // No "namespace" line on purpose (see AdminCommands.cs).
 
 /// <summary>
-/// The "check-tenders" command: runs the AI check of the tenders the rules can't sort (E7c, Core's
-/// TenderChecker) by hand. The API does the same after each collection when ANTHROPIC_API_KEY is set; the
+/// The "check-tenders" command: runs the AI check of the tenders no hard rule decides (E7c, Q5: the kind of
+/// work and a verdict per rental type; Core's TenderChecker) by hand. The API does the same after each collection when ANTHROPIC_API_KEY is set; the
 /// console's "collect" doesn't, because the AI costs money: run this on purpose.
 ///   dotnet run --project src/ProspectResearch.Console -- check-tenders --dry-run   (how many, the most it can cost; no AI call)
 ///   dotnet run --project src/ProspectResearch.Console -- check-tenders --max 3     (a first test with 3 notices)
 ///   dotnet run --project src/ProspectResearch.Console -- check-tenders             (all of them)
+/// --model haiku: the cheaper model instead of Sonnet (the default, chosen on the test set in Q5).
 /// --limit NOK: the monthly limit (default 100, like the API's "Ai:MonthlyLimitNok"); the check stops before
 /// a call that could pass it. Add "--database &lt;path&gt;" for another database file. The key comes from the
 /// ANTHROPIC_API_KEY environment variable and is never printed.
@@ -23,6 +24,7 @@ public static class CheckTendersCommand
     {
         var databasePath = OptionValue(args, "--database");
         var dryRun = args.Contains("--dry-run");
+        var model = OptionValue(args, "--model")?.ToLowerInvariant() == "haiku" ? AiPrices.HaikuModel : AiPrices.SonnetModel;
 
         int? max = null;
         if (OptionValue(args, "--max") is { } maxText)
@@ -55,15 +57,15 @@ public static class CheckTendersCommand
         await new CompanyRepository(databasePath).MigrateDatabaseAsync();
 
         var spending = new AiSpending(limit, databasePath);
-        var checker = new TenderChecker(new ClaudeTenderClassifier(apiKey ?? ""), new EventStore(databasePath),
+        var checker = new TenderChecker(new ClaudeTenderClassifier(apiKey ?? "", model), new EventStore(databasePath),
             new TenderCheckStore(databasePath), spending);
 
         var toCheck = await checker.ListToCheckAsync();
         var shown = max is { } m ? toCheck.Take(m).ToList() : toCheck;
         var calls = (shown.Count + TenderChecker.BatchSize - 1) / TenderChecker.BatchSize;
-        Console.WriteLine($"Notices the rules can't sort and that need a check: {toCheck.Count}"
+        Console.WriteLine($"Notices no hard rule decides and that need a check: {toCheck.Count}"
             + (max != null ? $" (this run: {shown.Count})" : ""));
-        Console.WriteLine($"Calls to {AiPrices.HaikuModel}: {calls}, at most NOK {checker.MaxCostNok(shown):0.00} (usually far less)");
+        Console.WriteLine($"Calls to {model}: {calls}, at most NOK {checker.MaxCostNok(shown):0.00} (usually far less)");
         Console.WriteLine($"Spent this month: NOK {await spending.SpentThisMonthNokAsync():0.00} of the limit NOK {limit:0}");
 
         if (dryRun || shown.Count == 0)
