@@ -127,4 +127,50 @@ public class EventOverviewTests
 
         Assert.Equal((null, null, WorkPlaceBasis.None), (row.WorkPoint, row.WorkMunicipalityNumber, row.WorkPlaceBasis));
     }
+
+    [Fact]
+    public void WorkPlace_InTheCountyOslo_IsOsloMunicipality()
+    {
+        // A national buyer (not a local public body) in Oslo: the county alone says where the work is.
+        var points = new Dictionary<string, MunicipalityPoint>(Points)
+        {
+            ["0301"] = new MunicipalityPoint { Number = "0301", Name = "Oslo", Latitude = 59.91, Longitude = 10.75 },
+        };
+
+        var row = EventOverview.RowFor(Event(EventType.OpenTender, "03", "971278374"), Known, points);
+
+        Assert.Equal(("0301", "Oslo", WorkPlaceBasis.County), (row.WorkMunicipalityNumber, row.WorkPlaceName, row.WorkPlaceBasis));
+    }
+
+    // ---- E7e: national buyers ----
+
+    [Fact]
+    public void ANationalBuyersNotice_NamingOnlyItsHeadOfficeCounty_HasNoKnownPlace()
+    {
+        // Statsbygg (head office in Oslo) with "Oslo" as the only place: the work could be anywhere.
+        var points = new Dictionary<string, MunicipalityPoint>(Points)
+        {
+            ["0301"] = new MunicipalityPoint { Number = "0301", Name = "Oslo", Latitude = 59.91, Longitude = 10.75 },
+        };
+        var tender = Event(EventType.OpenTender, "03", "971278374");
+        tender.BuyerName = "Statsbygg";
+
+        var row = EventOverview.RowFor(tender, Known, points);
+
+        Assert.Equal(WorkPlaceBasis.BuyersHeadOffice, row.WorkPlaceBasis);
+        Assert.Null(row.WorkMunicipalityNumber);
+        Assert.Equal("03", row.CountyNumber); // kept for the delivery area
+    }
+
+    [Fact]
+    public void ANationalBuyersNotice_NamingAnotherCounty_KeepsThatCounty()
+    {
+        var tender = Event(EventType.OpenTender, "46", "971278374");
+        tender.BuyerName = "STATSBYGG";
+
+        var row = EventOverview.RowFor(tender, Known, Points);
+
+        Assert.Equal("46", row.CountyNumber);
+        Assert.NotEqual(WorkPlaceBasis.BuyersHeadOffice, row.WorkPlaceBasis);
+    }
 }

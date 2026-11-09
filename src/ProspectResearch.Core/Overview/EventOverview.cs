@@ -20,6 +20,15 @@ public enum WorkPlaceBasis
 
     /// <summary>The company's own municipality (job ads, new companies, new leaders: the lead is the company).</summary>
     Company,
+
+    /// <summary>The county is one municipality (Oslo), so the county says where the work is (E7d).</summary>
+    County,
+
+    /// <summary>
+    /// A national buyer (NationalBuyers) whose notice only gives the county of its own head office: where the
+    /// work is isn't known ("sted ikke kjent"; E7e). The county is kept for the delivery area, without a distance.
+    /// </summary>
+    BuyersHeadOffice,
 }
 
 /// <summary>
@@ -118,12 +127,19 @@ public class EventOverview
             fromBuyer = true;
         }
 
-        var (municipality, basis) = WorkMunicipality(e, county, buyer, contractor);
+        // A national buyer whose notice only names the county of its head office: the place isn't known.
+        var headOfficeOnly = e.MunicipalityNumber == null && NationalBuyers.IsNational(e.BuyerName)
+            && buyer is { Found: true } && buyer.CountyNumber != null && buyer.CountyNumber == county;
+
+        var (municipality, basis) = headOfficeOnly
+            ? (null, WorkPlaceBasis.BuyersHeadOffice)
+            : WorkMunicipality(e, county, buyer, contractor);
         var point = municipality != null ? points.GetValueOrDefault(municipality) : null;
 
         var reason = e.Type == EventType.ContractWon ? NewInAreaRule.Reason(county, point?.Point, contractor, points) : null;
         return new EventRow(e, county, fromBuyer, contractor, reason,
-            point != null ? municipality : null, point?.Name, point?.Point, point != null ? basis : WorkPlaceBasis.None,
+            point != null ? municipality : null, point?.Name, point?.Point,
+            point != null || headOfficeOnly ? basis : WorkPlaceBasis.None,
             TenderRules.Classify(e, check));
     }
 
@@ -150,6 +166,12 @@ public class EventOverview
             && contractor is { Found: true, MunicipalityNumber: not null } && InCounty(contractor))
         {
             return (contractor.MunicipalityNumber, WorkPlaceBasis.Company);
+        }
+
+        // Oslo is both a county and a municipality: "county Oslo" is "Oslo municipality".
+        if (Counties.OnlyMunicipalityOf(county) is { } only)
+        {
+            return (only, WorkPlaceBasis.County);
         }
 
         return (null, WorkPlaceBasis.None);

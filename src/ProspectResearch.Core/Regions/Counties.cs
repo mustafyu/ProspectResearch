@@ -52,6 +52,15 @@ public static class Counties
     }
 
     /// <summary>
+    /// The only municipality of a county that is a single municipality: Oslo ("03") is both a county and the
+    /// municipality "0301". Null for every other county. (E7d: then "county Oslo" already says where the work is.)
+    /// </summary>
+    public static string? OnlyMunicipalityOf(string? countyNumber)
+    {
+        return countyNumber == "03" ? "0301" : null;
+    }
+
+    /// <summary>
     /// The county a municipality number belongs to: its first 2 digits, e.g. "3303" Kongsberg → "33".
     /// Null if it isn't a 4-digit number of one of today's counties (e.g. Svalbard, or an address abroad).
     /// </summary>
