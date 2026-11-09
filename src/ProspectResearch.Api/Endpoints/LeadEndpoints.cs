@@ -94,13 +94,13 @@ public static class LeadEndpoints
     private static LeadDto ToDto(Lead lead)
     {
         return new LeadDto(Code(lead.Category), lead.Name, lead.OrgNumber, new RiskDto(Code(lead.Risk.Level), lead.Risk.Reason),
-            lead.Events.Select(ToDto).ToList());
+            lead.Events.Select(ToDto).ToList(), lead.Winners.ToList());
     }
 
     private static LeadEventDto ToDto(LeadEvent e)
     {
         return new LeadEventDto(
-            Code(e.Type), e.Title, e.PublishedOn, e.Deadline, e.ValueNok, e.BuyerName,
+            Code(e.Type), e.Title, e.PublishedOn, e.Deadline, e.ValueNok, e.WinnersOnNotice, e.BuyerName,
             Counties.NameOf(e.CountyNumber), e.PlaceName, Code(e.PlaceBasis),
             e.DistanceKm is { } km ? Math.Round(km, 1) : null, e.NearestDepot?.Name, e.NewInAreaReason,
             e.Work is { } work ? new WorkDto(Code(work.Kind), Code(work.Basis), work.BasisValue, work.IsFrameworkAgreement) : null,

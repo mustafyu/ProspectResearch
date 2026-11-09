@@ -34,7 +34,9 @@ public record DepotDto(string Name, string Municipality);
 /// One row: a project (an open tender) or a contractor. Category = "openTender", "contractWon",
 /// "approvedProject" or "opener" (job ads, new companies, new leaders). The first event is the row's main one.
 /// </summary>
-public record LeadDto(string Category, string Name, string? OrgNumber, RiskDto Risk, List<LeadEventDto> Events);
+/// Winners = for a contract won by several companies on one notice (a framework agreement), the winners'
+/// names; the row is then the notice (Name = its title, no OrgNumber). Empty otherwise.
+public record LeadDto(string Category, string Name, string? OrgNumber, RiskDto Risk, List<LeadEventDto> Events, List<string> Winners);
 
 /// <summary>The risk flag: Level = "unknown", "green", "yellow" or "red"; Reason = the fact behind it, with its source.</summary>
 public record RiskDto(string Level, string? Reason);
@@ -44,6 +46,9 @@ public record RiskDto(string Level, string? Reason);
 /// "newCompany". Place = the work's municipality if known (PlaceBasis = "source", "buyer" or "company" says
 /// where that comes from; "none" = only the county), DistanceKm = straight line from the nearest depot.
 /// Work = the kind of work for tenders and contracts (null for job ads, new companies and new leaders).
+/// WinnersOnNotice = for a contract won, how many companies won on the same notice (more than 1: ValueNok is the
+/// whole framework agreement's value). PlaceBasis "county" = the county is one municipality (Oslo);
+/// "buyersHeadOffice" = a national buyer whose notice only names its head office's county: place not known.
 /// </summary>
 public record LeadEventDto(
     string Type,
@@ -51,6 +56,7 @@ public record LeadEventDto(
     DateOnly PublishedOn,
     DateOnly? Deadline,
     decimal? ValueNok,
+    int WinnersOnNotice,
     string BuyerName,
     string? County,
     string? Place,
@@ -73,6 +79,6 @@ public record SourceDto(string Source, string Url);
 
 /// <summary>
 /// What the fit filter hid: Reason = "outsideArea", "placeUnknown", "bankrupt", "bigContractor",
-/// "workNotRented" or "workKindNotRented"; how many events and how many companies.
+/// "workNotRented", "workKindNotRented" or "jobNotOnSite"; how many events and how many companies.
 /// </summary>
 public record HiddenDto(string Reason, int Events, int Companies);
