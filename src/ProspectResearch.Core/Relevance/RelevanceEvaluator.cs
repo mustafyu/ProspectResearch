@@ -37,6 +37,9 @@ public record RelevanceRun
     public required List<TypeScore> Scores { get; init; }
     public required Dictionary<string, Dictionary<RentalCategory, RelevanceDecision>> Decisions { get; init; }
 
+    /// <summary>The AI verdicts file the run used (relative to the repository root), or null for rules only.</summary>
+    public string? VerdictsFile { get; init; }
+
     /// <summary>Reads a saved run.</summary>
     public static RelevanceRun Load(string path) =>
         JsonSerializer.Deserialize<RelevanceRun>(File.ReadAllText(path), RelevanceSet.JsonOptions)!;
@@ -59,7 +62,8 @@ public record RelevanceChange(string Id, string Title, RentalCategory Rental, Re
 /// precision and recall per rental type, the rows that changed since the previous run, and a gate (precision
 /// 80 %+, recall 90 %+, and no type worse than before). It runs the search's real FitFilter on each notice,
 /// placed inside the delivery area, so only the content decides (distance and the big-contractor setting are
-/// left out, as in the review). No database, no internet: everything comes from the set.
+/// left out, as in the review). No database, no internet: everything comes from the set, and the AI's
+/// verdicts (Q5) from a saved verdicts file (RelevanceSet.LoadVerdicts), so a run costs nothing.
 /// The console's "evaluate-relevance" runs it and saves the run in docs/test-runs/.
 /// </summary>
 public static class RelevanceEvaluator
@@ -72,17 +76,33 @@ public static class RelevanceEvaluator
     private static readonly GeoPoint Here = new(59.91, 10.75);
     private static readonly Depot HereDepot = new("Test", "0301", Here);
 
-    /// <summary>What the search's code does today with one notice for one rental type.</summary>
-    public static RelevanceDecision Decide(RelevanceItem item, RentalCategory rental)
+    /// <summary>One notice of the set as the saved event the search reads (placed in Oslo, inside the area).</summary>
+    public static TriggerEvent ToEvent(RelevanceItem item)
     {
         var (source, sourceId) = SplitId(item.Id);
-        var e = new TriggerEvent
+        return new TriggerEvent
         {
             Source = source, SourceId = sourceId, Type = item.Type, Title = item.Title, BuyerName = item.BuyerName,
             CpvCodes = item.CpvCodes, Description = item.Description, IsFrameworkAgreement = item.IsFrameworkAgreement,
             ContractorOrgNumber = item.ContractorOrgNumber, CountyNumber = "03", MunicipalityNumber = "0301",
         };
-        var check = item.AiChecked
+    }
+
+    /// <summary>
+    /// What the search's code does today with one notice for one rental type. "verdict" = the AI's answer for
+    /// it (Q5), if the run uses a verdicts file; otherwise the kind-of-work check saved when the set was made.
+    /// </summary>
+    public static RelevanceDecision Decide(RelevanceItem item, RentalCategory rental, RelevanceVerdict? verdict = null)
+    {
+        var e = ToEvent(item);
+        var (source, sourceId) = (e.Source, e.SourceId);
+        var check = verdict != null
+            ? new TenderCheck
+            {
+                Source = source, SourceId = sourceId, Kind = verdict.Kind, Quote = verdict.Quote, Verdicts = verdict.Verdicts,
+                IsEquipmentHire = verdict.IsEquipmentHire, Model = verdict.Model, TextHash = TenderCheck.HashOf(e),
+            }
+            : item.AiChecked
             ? new TenderCheck { Source = source, SourceId = sourceId, Kind = item.AiKind, Quote = item.AiQuote, TextHash = TenderCheck.HashOf(e) }
             : null;
         var work = TenderRules.Classify(e, check);
@@ -99,13 +119,22 @@ public static class RelevanceEvaluator
 
         var fit = FitFilter.Check(row, profile);
         var basis = work == null ? "" : $" — {work.Kind} ({work.Basis}{(work.BasisValue is { } v ? $": {v}" : "")})";
-        return new RelevanceDecision(fit.Fits, (fit.Fits ? "shown" : $"hidden: {fit.Reason}") + basis);
+        if (work != null && TenderFit.DecidedByAi(work))
+        {
+            basis = $" — AI {work.Ai!.For(rental).ToString().ToLowerInvariant()}{(work.Ai.Quote is { } q ? $": «{q}»" : "")}";
+        }
+        return new RelevanceDecision(fit.Fits, (fit.Fits ? (fit.IsUnsure ? "shown (usikker)" : "shown") : $"hidden: {fit.Reason}") + basis);
     }
 
-    /// <summary>Runs today's code over the whole set.</summary>
-    public static RelevanceRun Evaluate(IReadOnlyList<RelevanceItem> items, string name, DateOnly date)
+    /// <summary>
+    /// Runs today's code over the whole set; with the AI's verdicts (and the file they came from, for the
+    /// record) if given.
+    /// </summary>
+    public static RelevanceRun Evaluate(IReadOnlyList<RelevanceItem> items, string name, DateOnly date,
+        IReadOnlyDictionary<string, RelevanceVerdict>? verdicts = null, string? verdictsFile = null)
     {
-        var decisions = items.ToDictionary(i => i.Id, i => Enum.GetValues<RentalCategory>().ToDictionary(r => r, r => Decide(i, r)));
+        var decisions = items.ToDictionary(i => i.Id, i => Enum.GetValues<RentalCategory>()
+            .ToDictionary(r => r, r => Decide(i, r, verdicts?.GetValueOrDefault(i.Id))));
         var scores = Enum.GetValues<RentalCategory>().Select(rental =>
         {
             int shown = 0, wrong = 0, good = 0, missed = 0, unsureHidden = 0;
@@ -120,7 +149,11 @@ public static class RelevanceEvaluator
             return new TypeScore(rental, shown, wrong, good, missed, unsureHidden);
         }).ToList();
 
-        return new RelevanceRun { Name = name, Date = date, Items = items.Count, Scores = scores, Decisions = decisions };
+        return new RelevanceRun
+        {
+            Name = name, Date = date, Items = items.Count, Scores = scores, Decisions = decisions,
+            VerdictsFile = verdicts != null ? verdictsFile : null,
+        };
     }
 
     /// <summary>The rows (that count) whose decision changed from the previous run to this one.</summary>

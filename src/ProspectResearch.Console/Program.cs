@@ -41,12 +41,17 @@ switch (args[0])
         Environment.ExitCode = await EvaluateRelevanceCommand.RunAsync(args);
         break;
 
+    // "check-relevance-set" asks the AI about the test set and saves its verdicts (see CheckRelevanceSetCommand.cs).
+    case "check-relevance-set":
+        await CheckRelevanceSetCommand.RunAsync(args);
+        break;
+
     // "export-review" writes the quality review's rows to a CSV file for labelling (see ExportReviewCommand.cs).
     case "export-review":
         await ExportReviewCommand.RunAsync(args);
         break;
 
-    // "check-tenders" runs the AI check of the tenders the rules can't sort (see CheckTendersCommand.cs).
+    // "check-tenders" runs the AI check of the tenders no hard rule decides (see CheckTendersCommand.cs).
     case "check-tenders":
         await CheckTendersCommand.RunAsync(args);
         break;

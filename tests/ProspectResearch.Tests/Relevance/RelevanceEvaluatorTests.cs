@@ -81,8 +81,10 @@ public class RelevanceEvaluatorTests
         var items = RelevanceSet.Load(Path.Combine(root, "tests", "ProspectResearch.Tests", "Relevance", "Fixtures", "relevance-set.json"));
         var newest = Directory.GetFiles(Path.Combine(root, "docs", "test-runs"), "*.json").Order().Last();
         var saved = RelevanceRun.Load(newest);
+        // The AI's saved verdicts, if the newest run used them (Q5): no AI call here.
+        var verdicts = saved.VerdictsFile != null ? RelevanceSet.LoadVerdicts(Path.Combine(root, saved.VerdictsFile)) : null;
 
-        var now = RelevanceEvaluator.Evaluate(items, "test", DateOnly.FromDateTime(DateTime.Today));
+        var now = RelevanceEvaluator.Evaluate(items, "test", DateOnly.FromDateTime(DateTime.Today), verdicts);
 
         foreach (var score in now.Scores)
         {

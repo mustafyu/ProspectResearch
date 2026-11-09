@@ -123,6 +123,7 @@ dotnet run --project src/ProspectResearch.Console -- leads --depot "Storgata 1, 
 dotnet run --project src/ProspectResearch.Console -- check-tenders --dry-run   # the AI check: how many, the most it can cost
 dotnet run --project src/ProspectResearch.Console -- export-review             # the quality review's rows as CSV (docs/RELEVANCE_GUIDE.md)
 dotnet run --project src/ProspectResearch.Console -- evaluate-relevance --name <step> --compare docs/test-runs/<previous>.json   # precision/recall per rental type, saved in docs/test-runs/
+dotnet run --project src/ProspectResearch.Console -- check-relevance-set --model sonnet --dry-run   # the AI's verdicts for the test set (add --verdicts <file> to evaluate-relevance)
 ```
 
 ### Run the tests

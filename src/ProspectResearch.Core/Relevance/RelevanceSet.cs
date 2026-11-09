@@ -72,8 +72,20 @@ public record RelevanceItem
 }
 
 /// <summary>
-/// Reads and writes the test set (tests/ProspectResearch.Tests/Relevance/Fixtures/relevance-set.json), as JSON
-/// with the enums as text so it's readable and diffs well in git.
+/// The AI's answer about one notice of the test set (Q5), saved in a verdicts file next to the set
+/// (relevance-verdicts-&lt;model&gt;.json, by the console's "check-relevance-set"), so evaluation runs are free
+/// and give the same numbers every time. The same fields as a saved TenderCheck.
+/// </summary>
+/// <param name="Model">The model that answered.</param>
+/// <param name="Kind">The kind of work, or null (couldn't tell, or no quote found in the text).</param>
+/// <param name="Quote">The words it's based on (found in the text), or null.</param>
+/// <param name="Verdicts">The verdicts as TenderCheck saves them: "lifts:yes,siteHuts:no,...".</param>
+/// <param name="IsEquipmentHire">True if the AI says it's a tender to hire equipment.</param>
+public record RelevanceVerdict(string Model, WorkKind? Kind, string? Quote, string? Verdicts, bool IsEquipmentHire);
+
+/// <summary>
+/// Reads and writes the test set (tests/ProspectResearch.Tests/Relevance/Fixtures/relevance-set.json) and its
+/// AI verdict files, as JSON with the enums as text so they're readable and diff well in git.
 /// </summary>
 public static class RelevanceSet
 {
@@ -96,6 +108,18 @@ public static class RelevanceSet
     public static void Save(string path, IEnumerable<RelevanceItem> items)
     {
         File.WriteAllText(path, JsonSerializer.Serialize(items.ToList(), Options) + "\n");
+    }
+
+    /// <summary>The AI's verdicts for the set's notices, by notice ID ("Doffin:2026-117171").</summary>
+    public static Dictionary<string, RelevanceVerdict> LoadVerdicts(string path)
+    {
+        return JsonSerializer.Deserialize<Dictionary<string, RelevanceVerdict>>(File.ReadAllText(path), Options) ?? [];
+    }
+
+    /// <summary>Writes the AI's verdicts for the set's notices.</summary>
+    public static void SaveVerdicts(string path, IReadOnlyDictionary<string, RelevanceVerdict> verdicts)
+    {
+        File.WriteAllText(path, JsonSerializer.Serialize(verdicts, Options) + "\n");
     }
 
     /// <summary>The options used for the set, also for a run's JSON (see RelevanceEvaluator).</summary>
