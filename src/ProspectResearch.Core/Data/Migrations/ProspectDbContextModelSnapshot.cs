@@ -592,6 +592,9 @@ namespace ProspectResearch.Core.Data.Migrations
                     b.Property<DateTime>("CheckedAt")
                         .HasColumnType("TEXT");
 
+                    b.Property<bool>("IsEquipmentHire")
+                        .HasColumnType("INTEGER");
+
                     b.Property<string>("Kind")
                         .HasColumnType("TEXT");
 
@@ -604,6 +607,9 @@ namespace ProspectResearch.Core.Data.Migrations
 
                     b.Property<string>("TextHash")
                         .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Verdicts")
                         .HasColumnType("TEXT");
 
                     b.HasKey("Source", "SourceId");

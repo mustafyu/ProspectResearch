@@ -1,10 +1,16 @@
+using ProspectResearch.Core.Fit;
+
 namespace ProspectResearch.Core.Relevance;
 
 /// <summary>One notice for the AI to read: a short ID for this call, and the text (all public tender text).</summary>
 public record TenderToCheck(string Id, string Title, string? Description, string? CpvCodes);
 
-/// <summary>The AI's answer for one notice: the kind of work (null = it couldn't tell) and the words it's based on.</summary>
-public record TenderAnswer(string Id, WorkKind? Kind, string? Quote);
+/// <summary>
+/// The AI's answer for one notice: the kind of work (null = it couldn't tell), the words it's based on, and
+/// (version 3, Q5) a verdict per rental type and whether it's a tender to hire equipment.
+/// </summary>
+public record TenderAnswer(string Id, WorkKind? Kind, string? Quote,
+    IReadOnlyDictionary<RentalCategory, Verdict>? Verdicts = null, bool IsEquipmentHire = false);
 
 /// <summary>
 /// What one call gave back: the answers, the model, the tokens and the cost (always filled in, because the
