@@ -1,3 +1,4 @@
+using ProspectResearch.Core.Events;
 using ProspectResearch.Core.Overview;
 using ProspectResearch.Core.Relevance;
 
@@ -29,6 +30,9 @@ public enum FitReason
     /// the customer rents. These can be shown on request ("Vis skjulte"), with the reason.
     /// </summary>
     WorkKindNotRented,
+
+    /// <summary>A job ad for work that isn't on a building site (office, sales, ...; SiteJobs, E7e).</summary>
+    JobNotOnSite,
 }
 
 /// <summary>The fit filter's answer for one event: yes/no, why not, and how far it is from the nearest depot.</summary>
@@ -79,6 +83,12 @@ public static class FitFilter
             return Result(FitReason.WorkKindNotRented);
         }
 
+        // Job ads: only jobs on a building site (by the ad's occupation code).
+        if (row.Event.Type == EventType.JobAd && !SiteJobs.IsOnSite(row.Event.OccupationCode))
+        {
+            return Result(FitReason.JobNotOnSite);
+        }
+
         var contractor = row.Contractor;
         if (row.Event.ContractorOrgNumber == null || contractor is not { Found: true })
         {
@@ -100,7 +110,9 @@ public static class FitFilter
         {
             return Result(FitReason.Fits);
         }
-        return WorkTypes.UsesAny(contractor.IndustryCode, profile.Rents)
+        // Job ads, new companies and new leaders use the stricter trade list (E7e).
+        var isOpener = row.Event.Type is EventType.JobAd or EventType.NewCompany or EventType.NewLeader;
+        return WorkTypes.UsesAny(contractor.IndustryCode, profile.Rents, forOpener: isOpener)
             ? Result(FitReason.Fits)
             : Result(FitReason.WorkNotRented);
     }

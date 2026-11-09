@@ -19,6 +19,9 @@ public class BigContractorsTests
     [InlineData("Backe Romerike AS")]      // a group's local company, any letter case
     [InlineData("AF GRUPPEN NORGE AS")]
     [InlineData("NCC NORGE AS")]
+    [InlineData("BRAVIDA NORGE AS")]
+    [InlineData("ASSEMBLIN CAVERION NORGE AS")] // 118 employees and no revenue in Brønnøysund: only the name tells
+    [InlineData("GK NORGE AS")]
     public void TheBigGroups_AreBig_WhateverTheirSize(string name)
     {
         Assert.Equal("en av de store entreprenørene", BigContractors.Reason(Company(name, employees: 40)));
@@ -51,5 +54,11 @@ public class BigContractorsTests
     {
         Assert.Null(BigContractors.Reason(null));
         Assert.Null(BigContractors.Reason(new Organisation { OrgNumber = "959870373", Found = false }));
+    }
+
+    [Fact]
+    public void ASmallFirmWhoseNameStartsWithGk_IsNotBig()
+    {
+        Assert.Null(BigContractors.Reason(Company("GK BYGG AS", employees: 6)));
     }
 }

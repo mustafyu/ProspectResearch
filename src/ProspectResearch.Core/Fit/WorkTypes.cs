@@ -73,12 +73,30 @@ public static class WorkTypes
         return CodePrefixes[category];
     }
 
+    // A stricter list for the openers (job ads, new companies, new leaders; E7e): without a contract, only the
+    // company's trade says whether it will need the equipment. Decided with the user 2026-11-08 after reading
+    // the Oslo list: for scaffolding and lifts only building construction, roofing, facades, painting and
+    // masonry (SN2025: 43.41 roofing, 43.42 other building construction work, 43.91 masonry, 43.99 other
+    // specialised work, 43.34 painting and glazing). Tiles, plumbing, heat pumps and electricians are left out.
+    // The other categories use their usual list.
+    private static readonly Dictionary<RentalCategory, string[]> OpenerCodePrefixes = new()
+    {
+        [RentalCategory.Scaffolding] = ["41", "43.34", "43.41", "43.42", "43.91", "43.99"],
+        [RentalCategory.Lifts] = ["41", "43.34", "43.41", "43.42", "43.91", "43.99"],
+    };
+
     /// <summary>
     /// Whether a contractor with this industry code uses at least one of the categories the customer rents.
-    /// False for an unknown code.
+    /// False for an unknown code. "forOpener" = for a job ad, a new company or a new leader: the stricter list.
     /// </summary>
-    public static bool UsesAny(string? industryCode, IEnumerable<RentalCategory> rents)
+    public static bool UsesAny(string? industryCode, IEnumerable<RentalCategory> rents, bool forOpener = false)
     {
-        return industryCode != null && rents.Any(category => CodePrefixes[category].Any(industryCode.StartsWith));
+        return industryCode != null && rents.Any(category => PrefixesFor(category, forOpener).Any(industryCode.StartsWith));
+    }
+
+    // The list to use for one category: the openers' stricter one where there is one.
+    private static string[] PrefixesFor(RentalCategory category, bool forOpener)
+    {
+        return forOpener && OpenerCodePrefixes.TryGetValue(category, out var strict) ? strict : CodePrefixes[category];
     }
 }

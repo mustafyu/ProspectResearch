@@ -23,6 +23,11 @@ public static class BigContractors
         "AF GRUPPEN ", "AF BYGG ", "AF ANLEGG ", "AF DECOM ", "AF ENERGI ",
         "VEIDEKKE ", "SKANSKA ", "NCC ", "BACKE ", "BETONMAST ",
         "HENT ", "IMPLENIA ", "PEAB ", "KRUSE SMITH ", "STRABAG ",
+        // The big technical installers (E7d, 2026-11-08; Brønnøysund: Bravida Norge 3,375 employees, GK Norge 1,845,
+        // Caverion Norge 1,821, Assemblin AS 670). GK only by its group companies' names: "GK " alone would also
+        // match small firms whose names start with GK.
+        "BRAVIDA ", "CAVERION ", "ASSEMBLIN ",
+        "GK NORGE ", "GK INNEKLIMA ", "GK ELEKTRO ", "GK RØR ", "GK SIKKERHET ",
     ];
 
     /// <summary>

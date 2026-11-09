@@ -34,4 +34,26 @@ public class WorkTypesTests
     {
         Assert.All(Enum.GetValues<RentalCategory>(), category => Assert.NotEmpty(WorkTypes.PrefixesFor(category)));
     }
+
+    // ---- E7e: the openers' stricter list ----
+
+    [Theory]
+    [InlineData("41.000", true)]   // building construction
+    [InlineData("43.410", true)]   // roofing
+    [InlineData("43.340", true)]   // painting and glazing
+    [InlineData("43.910", true)]   // masonry
+    [InlineData("43.330", false)]  // floors and walls (tiles)
+    [InlineData("43.220", false)]  // plumbing, heating (heat pumps)
+    [InlineData("43.210", false)]  // electrical installation
+    public void ForAnOpener_ScaffoldingAndLifts_UseOnlyBuildingTrades(string code, bool expected)
+    {
+        Assert.Equal(expected, WorkTypes.UsesAny(code, [RentalCategory.Scaffolding, RentalCategory.Lifts], forOpener: true));
+    }
+
+    [Fact]
+    public void ForAContract_TheWiderListStillCounts()
+    {
+        Assert.True(WorkTypes.UsesAny("43.330", [RentalCategory.Scaffolding]));                    // a contract won by a tiler
+        Assert.True(WorkTypes.UsesAny("43.330", [RentalCategory.Toilets], forOpener: true));       // other categories: as before
+    }
 }

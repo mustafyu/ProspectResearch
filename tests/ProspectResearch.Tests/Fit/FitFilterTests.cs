@@ -154,4 +154,32 @@ public class FitFilterTests
 
         Assert.True(FitFilter.Check(award, Profile).Fits);
     }
+
+    // ---- E7e: job ads and openers ----
+
+    // A job ad or a new company in Molde from a contractor with this industry code.
+    private static EventRow Opener(EventType type, string industryCode, string? occupation = null)
+    {
+        var e = new TriggerEvent
+        {
+            Source = DataSources.Nav, SourceId = "ad-1", Type = type, PublishedOn = new DateOnly(2026, 11, 1),
+            CountyNumber = "15", ContractorOrgNumber = "914366240", OccupationCode = occupation,
+        };
+        return new EventRow(e, "15", false, Builder(industryCode), null, WorkPoint: Molde, WorkPlaceName: "Molde",
+            WorkPlaceBasis: WorkPlaceBasis.Company);
+    }
+
+    [Fact]
+    public void AnOfficeJob_IsHidden_ASiteJobFits()
+    {
+        Assert.Equal(FitReason.JobNotOnSite, FitFilter.Check(Opener(EventType.JobAd, "41.000", "2142"), Profile).Reason);
+        Assert.True(FitFilter.Check(Opener(EventType.JobAd, "41.000", "7115"), Profile).Fits);
+    }
+
+    [Fact]
+    public void ANewTilingCompany_DoesntFitScaffolding_ButATilersContractDoes()
+    {
+        Assert.Equal(FitReason.WorkNotRented, FitFilter.Check(Opener(EventType.NewCompany, "43.330"), Profile).Reason);
+        Assert.True(FitFilter.Check(Award("15", Builder("43.330"), at: Molde), Profile).Fits);
+    }
 }
