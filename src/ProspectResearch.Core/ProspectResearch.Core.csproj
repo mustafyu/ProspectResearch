@@ -12,4 +12,10 @@
     <PackageReference Include="Microsoft.EntityFrameworkCore.Sqlite" Version="10.0.13" />
   </ItemGroup>
 
+  <!-- Lets only the test project use Core's "internal" classes (e.g. Http/RetryingRequests), so they can be
+       unit tested directly. Nothing changes when the app runs. -->
+  <ItemGroup>
+    <InternalsVisibleTo Include="ProspectResearch.Tests" />
+  </ItemGroup>
+
 </Project>
