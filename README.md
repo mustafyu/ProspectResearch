@@ -75,8 +75,11 @@ src/
   ProspectResearch.Api/          Web API: endpoints, the collector worker, JSON contracts
   ProspectResearch.Console/      Console app: collect, events, leads and admin commands
 tests/
-  ProspectResearch.Tests/        Automatic tests for Core (folders mirror Core's)
+  ProspectResearch.Tests/        Automatic tests for Core (folders mirror Core's) and the API's /health
+infra/                           Bicep: the Azure App Service Plan and Web App (main.bicep, main.bicepparam)
+azure-pipelines.yml              CI/CD: build and test on every push and pull request, deploy to Azure
 docs/DATA_SOURCES.md             What each data source gives, with real numbers
+docs/AZURE_SETUP.md              Step by step: what to set up in the Azure portal and Azure DevOps
 web/                             Next.js website
   src/app/[lang]/                Pages, under /no and /en
   src/components/                Search setup form, lead list, menu, forms...
@@ -132,7 +135,7 @@ dotnet run --project src/ProspectResearch.Console -- check-relevance-set --model
 dotnet test
 ```
 
-While the API is running, use `dotnet test --project tests/ProspectResearch.Tests` instead: a plain `dotnet test` also builds the API, whose files are locked while it runs. The tests make no internet calls and never touch your database.
+Stop the API first: the tests also build the API (for the `/health` test), and its files are locked while it runs. The tests make no internet calls and never touch your database.
 
 ### Configuration
 
@@ -150,6 +153,18 @@ While the API is running, use `dotnet test --project tests/ProspectResearch.Test
 Never commit API keys. Keys are read from the environment and stay on the server; the website never sees them.
 
 The website forwards every `/api/...` request to the C# API (Next.js rewrites), so the browser only talks to one site. That keeps the login cookie simple and secure.
+
+### Deploying to Azure
+
+The API can run on Azure App Service. Three parts work together:
+
+- **Tests** (`tests/ProspectResearch.Tests`, xUnit v3): unit tests for Core with fakes instead of real APIs (pretend TED, Doffin, NAV, Brønnøysund and Claude, and a pretend `HttpMessageHandler` for the retry and timeout handling in `Http/RetryingRequests`), throwaway SQLite files instead of the real database, and one test that starts the whole API in memory (`WebApplicationFactory`) and checks that `/health` answers 200. No test calls the internet or the AI.
+- **Infrastructure as code** (`infra/main.bicep`): a Linux App Service Plan (B1, the cheapest tier with "Always On", which the background collector needs) and a Web App running .NET 10, HTTPS only, FTP off, TLS 1.2, with App Service's health check on `/health`. Its settings: the database in `/home/data/prospects.db` (App Service storage that survives restarts), forwarded headers on (so the login rate limit sees each visitor's real address), the collector on. Secrets are `@secure()` parameters, read in `infra/main.bicepparam` from environment variables the pipeline sets, so they're never in git or in Azure's deployment history. Deploying again only changes what's different.
+- **The pipeline** (`azure-pipelines.yml`, Azure Pipelines connected to this GitHub repository):
+  1. **Build and test**, on every push and every pull request into `main`: restore, build (Release), run all tests (results in the run's Tests tab), publish and zip the API, and keep the zip and `infra/` as artifacts.
+  2. **Deploy**, only for pushes to `main` (and `azure-deploy` while it's being tested), never for pull requests: check the Bicep files, show what will change (`what-if`), deploy the infrastructure, deploy the same zip to the Web App, then a smoke test calls `https://<app>/health` until it answers 200 (or fails the run after 5 minutes). It runs in the `production` environment (deploy history, optional approval) and is the only stage that can read the secrets (variable group `prospectresearch-secrets`).
+
+The one-time manual setup (resource group, budget alert, service connection, variable group, environment, connecting the pipeline) is in [docs/AZURE_SETUP.md](docs/AZURE_SETUP.md). On Azure, the Claude key is left empty for now, so the AI check is off and costs nothing; the website isn't deployed yet.
 
 ### Accounts
 
