@@ -1,6 +1,8 @@
 ﻿<!--
-  The automatic tests for ProspectResearch.Core. Run them with "dotnet test" (see global.json in the repo root).
-  This project is never part of the app: it only references Core, calls its code and checks the answers.
+  The automatic tests for ProspectResearch.Core (and the API's /health endpoint). Run them with "dotnet test"
+  (see global.json in the repo root). This project is never part of the app: it references Core and the API,
+  calls their code and checks the answers. (Because it references the API, stop a running API before
+  running the tests: the build can't overwrite the API's files while it runs.)
 -->
 <Project Sdk="Microsoft.NET.Sdk">
 
@@ -14,6 +16,8 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <!-- Starts the API in memory for tests (WebApplicationFactory): real requests, no network, no port. -->
+    <PackageReference Include="Microsoft.AspNetCore.Mvc.Testing" Version="10.0.13" />
     <!-- xUnit: the test framework ([Fact], [Theory], Assert...). It brings Microsoft's test platform with it. -->
     <PackageReference Include="xunit.v3" Version="4.0.1" />
   </ItemGroup>
@@ -25,6 +29,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\src\ProspectResearch.Core\ProspectResearch.Core.csproj" />
+    <ProjectReference Include="..\..\src\ProspectResearch.Api\ProspectResearch.Api.csproj" />
   </ItemGroup>
 
   <ItemGroup>

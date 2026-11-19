@@ -160,3 +160,7 @@ app.MapAccountEndpoints();
 app.MapHealthChecks("/health");
 
 app.Run();
+
+// The code above is compiled into a hidden "Program" class. Declaring it public here lets the tests start
+// the API in memory with WebApplicationFactory<Program> (tests/.../Api/HealthEndpointTests.cs).
+public partial class Program { }
