@@ -1,0 +1,211 @@
+# Setting up Azure and Azure DevOps
+
+This guide sets up everything the pipeline (`azure-pipelines.yml`) needs to deploy the API to Azure, for someone doing it the first time. Do the steps **in this order**: later steps use the names created in earlier ones. Each step ends with **"It worked if…"** so you can check before moving on.
+
+Azure's and Azure DevOps' screens change now and then. If a button has moved, look for the same words nearby, or use the search box at the top of the page.
+
+**The names used everywhere (type them exactly like this, they're written into the pipeline):**
+
+| What | Name |
+|---|---|
+| Resource group | `rg-prospectresearch-demo` |
+| Budget | `prospectresearch-monthly` |
+| Azure DevOps project | `ProspectResearch` |
+| Service connection | `prospectresearch-azure` |
+| Variable group | `prospectresearch-secrets` |
+| Environment | `production` |
+
+What it costs: the App Service Plan (B1, Linux) is the only paid part, roughly USD 13 a month (check the [pricing page](https://azure.microsoft.com/pricing/details/app-service/linux/) for Norway East). That's close to NOK 150, so expect the budget alert in step 3 to warn you. Azure DevOps is free for one pipeline running at a time. The AI (Claude) costs nothing on Azure, because its key isn't set.
+
+---
+
+## Step 0: What you need first
+
+1. **An Azure subscription.** Go to [portal.azure.com](https://portal.azure.com) and sign in. If you don't have a subscription, create one at [azure.microsoft.com/free](https://azure.microsoft.com/free). A free account's credit covers the B1 plan for a while.
+2. **An Azure DevOps organization.** Go to [dev.azure.com](https://dev.azure.com) and sign in with the **same Microsoft account**. If it asks you to create an organization, do it (any name, region Europe).
+3. **Your Doffin key** (the "Public API" key). To see it on your PC, run this in PowerShell (only in your own terminal, never paste it anywhere public):
+   ```powershell
+   [Environment]::GetEnvironmentVariable('DOFFIN_API_KEY','User')
+   ```
+4. **The `azure-deploy` branch on GitHub**, with `azure-pipelines.yml` and the `infra` folder in it.
+5. **Free build minutes for Azure DevOps.** New organizations sometimes get no free Microsoft-hosted build machine until they ask for one. Ask now, because it can take a few working days: fill in the form at [aka.ms/azpipelines-parallelism-request](https://aka.ms/azpipelines-parallelism-request) (choose "private project"). You can do steps 1–8 while you wait.
+
+**It worked if:** you can open the Azure portal and see your subscription under **Subscriptions**, and dev.azure.com shows your organization.
+
+---
+
+## Step 1: Let your subscription use App Service
+
+New subscriptions sometimes haven't switched on App Service yet. The pipeline's login only has rights inside one resource group, so it can't switch it on by itself; you do it once.
+
+1. In the Azure portal, type **Subscriptions** in the search box at the top and open it.
+2. Click your subscription.
+3. In the menu on the left, under **Settings**, click **Resource providers**.
+4. In the filter box, type `Microsoft.Web`.
+5. If its status is **NotRegistered**, select it and click **Register** at the top.
+
+**It worked if:** after a minute (click **Refresh**), `Microsoft.Web` says **Registered**.
+
+---
+
+## Step 2: Create the resource group
+
+A resource group is a folder in Azure for everything that belongs together. Deleting it later deletes everything in it (and stops all costs).
+
+1. In the search box at the top, type **Resource groups** and open it.
+2. Click **+ Create**.
+3. **Subscription:** your subscription.
+4. **Resource group:** `rg-prospectresearch-demo`
+5. **Region:** `Norway East`
+6. Click **Review + create**, then **Create**.
+
+**It worked if:** a notification says "Resource group created", and `rg-prospectresearch-demo` is in the list. It's empty for now: the pipeline fills it.
+
+---
+
+## Step 3: Budget alert (an e-mail before costs pass NOK 150 a month)
+
+A budget doesn't stop Azure from charging. It sends you an e-mail when costs reach a level you choose, so nothing surprises you.
+
+1. In the search box at the top, type **Budgets** and open **Budgets** (it's part of Cost Management).
+2. At the top it shows a **Scope**. Click it and choose your **subscription** (not the resource group), so the budget counts everything you pay for. Click **Select**.
+3. Click **+ Add**.
+4. Fill in:
+   - **Name:** `prospectresearch-monthly`
+   - **Reset period:** Monthly
+   - **Creation date:** this month; **Expiration date:** leave as it is (or pick a date a few years ahead)
+   - **Amount:** `150`. The amount is in your subscription's billing currency, shown next to the box. If it says NOK, type 150. If it says USD or EUR, type the amount that's about NOK 150 (around 14 USD or 13 EUR; check today's rate).
+5. Click **Next**.
+6. Under **Alert conditions**, add two lines:
+   - **Type:** Actual, **% of budget:** `80` (an e-mail when you've really spent about NOK 120)
+   - **Type:** Forecasted, **% of budget:** `100` (an e-mail when Azure expects you to pass NOK 150 by the end of the month)
+7. Under **Alert recipients (email)**, type your e-mail address.
+8. Click **Create**.
+
+**It worked if:** `prospectresearch-monthly` is in the list of budgets with the amount 150. Azure checks costs about once a day, so an alert can come up to a day late. The first real numbers appear a day or two after the first deploy.
+
+---
+
+## Step 4: Create the Azure DevOps project
+
+1. Go to [dev.azure.com](https://dev.azure.com) and open your organization.
+2. Click **+ New project** (top right).
+3. **Project name:** `ProspectResearch`
+4. **Visibility:** Private
+5. Click **Create**.
+
+**It worked if:** you see the project's page, with **Pipelines** in the menu on the left. (Your code stays on GitHub; you won't use **Repos** here.)
+
+---
+
+## Step 5: The service connection (how the pipeline logs in to Azure)
+
+The pipeline needs its own login to Azure. A service connection is that login. It only gets the **Contributor** role on **one** resource group, so even if it leaked, it couldn't touch anything else (least privilege). It uses "workload identity federation": no password is stored anywhere.
+
+1. In your project, click **Project settings** (bottom of the menu on the left).
+2. Under **Pipelines**, click **Service connections**.
+3. Click **Create service connection** (or **New service connection**).
+4. Choose **Azure Resource Manager**, then **Next**.
+5. Fill in:
+   - **Identity type:** App registration (automatic)
+   - **Credential:** Workload identity federation
+   - **Scope level:** Subscription
+   - **Subscription:** your subscription (sign in again if it asks)
+   - **Resource group:** `rg-prospectresearch-demo`
+   - **Service connection name:** `prospectresearch-azure`
+   - **Security:** leave **Grant access permission to all pipelines** unchecked. You'll allow the pipeline once, at its first run (step 9).
+6. Click **Save**.
+
+**It worked if:** `prospectresearch-azure` is in the list of service connections. If saving fails with a permissions error: your account must be **Owner** of the subscription (or of the resource group), because Azure DevOps gives the connection its role there.
+
+---
+
+## Step 6: The variable group (where the secrets live)
+
+Secrets never go into git. The pipeline reads them from a variable group in Azure DevOps, marked secret, so they're hidden in every log.
+
+1. In the menu on the left, click **Pipelines**, then **Library**.
+2. Click **+ Variable group**.
+3. **Variable group name:** `prospectresearch-secrets`
+4. Under **Variables**, click **+ Add**:
+   - **Name:** `DOFFIN_API_KEY`
+   - **Value:** your Doffin key (step 0)
+   - Click the **lock icon** next to the value, so it becomes secret.
+5. Leave **Allow access to all pipelines** off.
+6. Click **Save** at the top.
+
+**It worked if:** the variable shows `DOFFIN_API_KEY` with the value `********`.
+
+Don't add `ANTHROPIC_API_KEY` or `NAV_API_TOKEN` now: the AI stays off on Azure, and the API uses NAV's public test token. When you want them later, add them here as secrets **and** uncomment their lines in `azure-pipelines.yml` (in the `env:` list of the "Deploy infrastructure" step).
+
+---
+
+## Step 7: The environment `production` (deploy history and approvals)
+
+An environment records every deploy (what, when, from which commit), and can ask for your OK before a deploy starts.
+
+1. Click **Pipelines**, then **Environments**.
+2. Click **Create environment** (or **New environment**).
+3. **Name:** `production`; **Resource:** None.
+4. Click **Create**.
+5. Optional, recommended while you learn: on the environment's page, click **⋮** (top right), then **Approvals and checks**, **+**, **Approvals**, add yourself as approver, and click **Create**. Then every deploy waits for your click.
+
+**It worked if:** `production` is in the list of environments (with no deployments yet).
+
+---
+
+## Step 8: Connect the pipeline to GitHub
+
+1. Click **Pipelines**, then **Pipelines**, then **Create Pipeline** (or **New pipeline**).
+2. **Where is your code?** Choose **GitHub** (YAML).
+3. GitHub opens. Sign in, and when it asks to install **Azure Pipelines**, choose **Only select repositories**, pick `mustafyu/ProspectResearch` and click **Approve & install**.
+4. Back in Azure DevOps, choose the repository `mustafyu/ProspectResearch`.
+5. **Configure your pipeline:** choose **Existing Azure Pipelines YAML file**.
+6. **Branch:** `azure-deploy`; **Path:** `/azure-pipelines.yml`. Click **Continue**.
+7. You see the YAML. Click **Run** (if there's an arrow next to it, **Run** is the default).
+
+**It worked if:** a run starts with two stages: **Build and test** and **Deploy to Azure**.
+
+---
+
+## Step 9: The first run
+
+1. **Build and test** runs first (a few minutes).
+   **It worked if:** it turns green, and the **Tests** tab of the run shows all tests passed (420 or more).
+2. **Deploy to Azure** then stops with "This pipeline needs permission to access resources". That's step 5's and 6's "don't allow all pipelines" doing its job. Click **View**, then **Permit** for each one: the service connection `prospectresearch-azure`, the variable group `prospectresearch-secrets` and the environment `production`. If you added an approval in step 7, also click **Review** → **Approve**.
+3. The deploy steps run:
+   - **Deploy infrastructure (Bicep):** the log shows the "what-if": on the first run, `+ Create` for the App Service Plan and the Web App.
+   - **Deploy the API:** uploads the package.
+   - **Smoke test (/health):** tries the app until it answers. The first start can take a minute or two.
+
+**It worked if:** the whole run is green and the last step says `Healthy: https://app-prospectresearch-demo-….azurewebsites.net/health answered 200.`
+
+---
+
+## Step 10: Look at it in Azure
+
+1. In the portal, open **Resource groups** → `rg-prospectresearch-demo`. You should see two things: an **App Service plan** (`plan-prospectresearch-demo`) and an **App Service** (`app-prospectresearch-demo-…`).
+2. Click the App Service. On **Overview**, the **Default domain** is the API's address. Open it with `/health` at the end: the page says `Healthy`.
+3. Live logs: in the App Service's menu, **Monitoring** → **Log stream**. You'll see the collector start (TED, Doffin, NAV, Brønnøysund). The first run reads 24 months back and takes about half an hour; it runs again every 6 hours.
+4. **Monitoring** → **Health check** shows that App Service pings `/health`.
+5. **Settings** → **Environment variables** shows the app's settings: `Database__Path`, `Collector__Enabled`, `DOFFIN_API_KEY` (hidden value), and so on. They come from Bicep: change them in `infra/`, not here, or the next deploy puts them back.
+
+From now on, every push to `azure-deploy` or `main` builds, tests and deploys by itself, and every pull request into `main` is built and tested (shown as a check on GitHub).
+
+---
+
+## When something goes wrong
+
+| What you see | What it means and what to do |
+|---|---|
+| "No hosted parallelism has been purchased or granted" | The free build machine from step 0.5 isn't granted yet. Wait for Microsoft's e-mail, then click **Run new**. |
+| `MissingSubscriptionRegistration` for `Microsoft.Web` | Step 1 wasn't done (or not finished): register `Microsoft.Web`, then click **Rerun failed jobs**. |
+| "Operation cannot be completed without additional quota" | Your subscription may not run Basic (B1) plans in that region yet. Request more quota in the portal (**Quotas**), or try another region by changing the resource group's region. |
+| `The pipeline is not valid. ... service connection prospectresearch-azure could not be found` | The name in step 5 doesn't match exactly. Rename the connection, or change `azureServiceConnection` at the top of `azure-pipelines.yml`. |
+| The run waits forever on the Deploy stage | It's waiting for permission or approval: open the run and look for **View** / **Review** (step 9). |
+| The smoke test fails after 5 minutes | Open **Log stream** (step 10) to see why the app doesn't start. Run the pipeline again after fixing it. |
+| Doffin errors (401) in the log stream | The Doffin key in step 6 is wrong or missing. Fix it and run the pipeline again (it sets the app's settings on every deploy). |
+
+## Cleaning up
+
+To stop all costs: open **Resource groups** → `rg-prospectresearch-demo` → **Delete resource group**, type its name and confirm. The pipeline creates everything again on its next run, but with an empty database.
