@@ -6,9 +6,10 @@ using './main.bicep'
 
 param appName = 'prospectresearch'
 
-// West Europe (the Netherlands, inside the EU/EEA): the free trial has 0 App Service quota in Norway East,
-// even for F1 (decided 2026-11-20). The resource group itself stays in Norway East.
-param location = 'westeurope'
+// North Europe (Ireland, inside the EU/EEA), decided 2026-11-20: the free trial has 0 App Service quota in
+// Norway East (even for F1), and West Europe isn't accepting new customers. North Europe passed the portal's
+// validation. The resource group itself stays in Norway East.
+param location = 'northeurope'
 param environmentName = 'demo'
 // F1 (Free): the free trial subscription has no quota for B1 (decided 2026-11-20). Change to 'B1' on a
 // pay-as-you-go subscription (or after a quota increase) to get "Always On" for the collector.
