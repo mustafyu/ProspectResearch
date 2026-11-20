@@ -15,7 +15,7 @@ targetScope = 'resourceGroup'
 
 // ---- Parameters: what can differ between deployments ----
 
-@description('Azure region for the resources. Default: the same region as the resource group.')
+@description('Azure region for the App Service Plan and the Web App, e.g. "westeurope". It may differ from the resource group\'s region: the group only holds information about its resources. Default: the resource group\'s region.')
 param location string = resourceGroup().location
 
 @description('Short name used in every resource name, e.g. "prospectresearch" (letters, digits and hyphens).')

@@ -17,6 +17,12 @@ Azure's and Azure DevOps' screens change now and then. If a button has moved, lo
 
 What it costs: nothing on the setup in this repo. The App Service Plan uses the **F1 (Free)** tier (see "Why F1, and when to use B1" below). Azure DevOps is free for one pipeline running at a time. The AI (Claude) costs nothing on Azure, because its key isn't set. The budget alert in step 3 is still worth setting up: it warns you if something starts costing money, for example after a switch to B1.
 
+### Why West Europe
+
+The free trial subscription has **0 App Service quota in Norway East**, even for the Free tier, so deploying there fails with `SubscriptionIsOverQuotaForSku`. That's why `infra/main.bicepparam` sets `location = 'westeurope'`: the App Service Plan and the Web App (with its database) run in West Europe, in the Netherlands. That's still inside the EU/EEA, so the data stays under the same rules (GDPR). The resource group stays in **Norway East**: a resource group is only a folder that holds information about its resources, and the resources in it may live in other regions. Requests from Norway take a few milliseconds longer, which you won't notice.
+
+To move the app to Norway East later (for example after upgrading to pay-as-you-go), change `location` in `infra/main.bicepparam`. A plan and an app can't move between regions, so delete both in the portal first (the database on Azure starts empty again), then push: the pipeline creates them in the new region.
+
 ### Why F1, and when to use B1
 
 A **free trial subscription has a quota of 0 for Basic (B1) App Service plans**, so deploying B1 fails with `SubscriptionIsOverQuotaForSku`. That's why `infra/main.bicepparam` sets `skuName = 'F1'`. F1 is free but limited:
@@ -24,7 +30,7 @@ A **free trial subscription has a quota of 0 for Basic (B1) App Service plans**,
 - **No "Always On":** App Service unloads the app after about 20 minutes without requests, and wakes it at the next request (the first answer then takes a few seconds). The background collector (TED, Doffin, NAV, Brønnøysund) only runs while the app is awake, so on F1 the data is collected less reliably. The Bicep turns Always On off by itself when the tier is F1.
 - **60 CPU minutes a day and 1 GB of storage.** When the CPU minutes are used up, App Service stops the app until the next day (you'll see "403 – This web app is stopped"). The database is small (about 15 MB), so the storage is fine.
 
-To use **B1** (about USD 13 a month, close to NOK 150; check the [pricing page](https://azure.microsoft.com/pricing/details/app-service/linux/) for Norway East): either upgrade the subscription to **pay-as-you-go** (portal: **Subscriptions** → your subscription → **Upgrade**), or ask for more quota (portal: search **Quotas** → **App Service** → request an increase for Basic in Norway East). Then change `skuName` to `'B1'` in `infra/main.bicepparam`, commit and push: the pipeline moves the app to B1 and switches Always On on.
+To use **B1** (about USD 13 a month, close to NOK 150; check the [pricing page](https://azure.microsoft.com/pricing/details/app-service/linux/) for West Europe): either upgrade the subscription to **pay-as-you-go** (portal: **Subscriptions** → your subscription → **Upgrade**), or ask for more quota (portal: search **Quotas** → **App Service** → request an increase for Basic in West Europe). Then change `skuName` to `'B1'` in `infra/main.bicepparam`, commit and push: the pipeline moves the app to B1 and switches Always On on.
 
 ---
 
@@ -65,7 +71,7 @@ A resource group is a folder in Azure for everything that belongs together. Dele
 2. Click **+ Create**.
 3. **Subscription:** your subscription.
 4. **Resource group:** `rg-prospectresearch-demo`
-5. **Region:** `Norway East`
+5. **Region:** `Norway East` (only the resource group; the app itself runs in West Europe, see "Why West Europe" at the top)
 6. Click **Review + create**, then **Create**.
 
 **It worked if:** a notification says "Resource group created", and `rg-prospectresearch-demo` is in the list. It's empty for now: the pipeline fills it.
@@ -209,7 +215,8 @@ From now on, every push to `azure-deploy` or `main` builds, tests and deploys by
 |---|---|
 | "No hosted parallelism has been purchased or granted" | The free build machine from step 0.5 isn't granted yet. Wait for Microsoft's e-mail, then click **Run new**. |
 | `MissingSubscriptionRegistration` for `Microsoft.Web` | Step 1 wasn't done (or not finished): register `Microsoft.Web`, then click **Rerun failed jobs**. |
-| `SubscriptionIsOverQuotaForSku`, or "Operation cannot be completed without additional quota" | Your subscription can't run that tier in that region (a free trial has no B1 quota). Use `skuName = 'F1'` in `infra/main.bicepparam` (the default here), or see "Why F1, and when to use B1" at the top. |
+| `SubscriptionIsOverQuotaForSku`, or "Operation cannot be completed without additional quota" | Your subscription can't run that tier in that region (a free trial has no B1 quota, and no App Service quota at all in Norway East). Use `skuName = 'F1'` and `location = 'westeurope'` in `infra/main.bicepparam` (the settings here), or see "Why West Europe" and "Why F1, and when to use B1" at the top. |
+| "... already exists in location ..." / "LocationNotAvailable" / the location can't be changed | A plan or app with the same name already exists in another region. Delete it (portal: the resource group → the resource → **Delete**) and run the pipeline again. |
 | "403 – This web app is stopped" (on F1) | The Free tier's 60 CPU minutes for today are used up. The app starts again by itself the next day. |
 | `The pipeline is not valid. ... service connection prospectresearch-azure could not be found` | The name in step 5 doesn't match exactly. Rename the connection, or change `azureServiceConnection` at the top of `azure-pipelines.yml`. |
 | The run waits forever on the Deploy stage | It's waiting for permission or approval: open the run and look for **View** / **Review** (step 9). |
