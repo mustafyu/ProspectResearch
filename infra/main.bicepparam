@@ -6,7 +6,9 @@ using './main.bicep'
 
 param appName = 'prospectresearch'
 param environmentName = 'demo'
-param skuName = 'B1'
+// F1 (Free): the free trial subscription has no quota for B1 (decided 2026-11-20). Change to 'B1' on a
+// pay-as-you-go subscription (or after a quota increase) to get "Always On" for the collector.
+param skuName = 'F1'
 param collectorEnabled = true
 
 // No website on Azure yet: fill in its address when there is one.

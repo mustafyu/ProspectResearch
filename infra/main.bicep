@@ -2,7 +2,7 @@
 // Infrastructure as code for the Prospect Research API on Azure (Bicep).
 //
 // What it creates, in an existing resource group (the pipeline runs "az deployment group create"):
-//   1. an App Service Plan: the Linux server (B1) the API runs on;
+//   1. an App Service Plan: the Linux server the API runs on (F1 Free on a free trial, B1 when paid for);
 //   2. a Web App: the .NET 10 API itself, with its settings and secrets.
 //
 // Deploying it again with the same values changes nothing ("idempotent"): Azure compares what is described
@@ -27,13 +27,14 @@ param appName string
 @maxLength(10)
 param environmentName string = 'demo'
 
-@description('Size of the App Service Plan. B1 (Basic) is the cheapest tier with "Always On", which the background collector needs.')
+@description('Size of the App Service Plan. F1 (Free) works on a free trial, but has no "Always On" and 60 CPU minutes a day. B1 (Basic) is the cheapest tier with "Always On", which the background collector needs; a free trial has no B1 quota.')
 @allowed([
+  'F1'
   'B1'
   'B2'
   'S1'
 ])
-param skuName string = 'B1'
+param skuName string = 'F1'
 
 @description('Run the background collector (TED, Doffin, NAV, Brønnøysund every 6 hours) inside the API.')
 param collectorEnabled bool = true
@@ -59,6 +60,11 @@ param anthropicApiKey string = ''
 // The Web App's name is its web address (<name>.azurewebsites.net), so it must be unique in all of Azure:
 // uniqueString() adds a short code that is always the same for this resource group.
 var planName = 'plan-${appName}-${environmentName}'
+
+// "Always On" keeps the app loaded when nobody visits it, so the background collector keeps running.
+// The Free tier (F1) doesn't support it: there the app is unloaded after about 20 idle minutes and the
+// collector only runs while the app is awake.
+var alwaysOn = skuName != 'F1'
 var webAppName = 'app-${appName}-${environmentName}-${uniqueString(resourceGroup().id)}'
 
 // ---- Settings the API reads (as environment variables; "__" means ":" in .NET, so
@@ -136,7 +142,7 @@ resource webApp 'Microsoft.Web/sites@2023-12-01' = {
     httpsOnly: true // plain http is redirected to https
     siteConfig: {
       linuxFxVersion: 'DOTNETCORE|10.0' // the .NET 10 runtime
-      alwaysOn: true                    // never unload the app when idle: the collector runs in the background
+      alwaysOn: alwaysOn                // false on F1 (not supported there), see the variable above
       healthCheckPath: '/health'        // App Service pings this and restarts the app if it keeps failing
       ftpsState: 'Disabled'             // no FTP uploads: only the pipeline deploys
       minTlsVersion: '1.2'

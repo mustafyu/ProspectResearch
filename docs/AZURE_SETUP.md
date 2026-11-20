@@ -10,18 +10,27 @@ Azure's and Azure DevOps' screens change now and then. If a button has moved, lo
 |---|---|
 | Resource group | `rg-prospectresearch-demo` |
 | Budget | `prospectresearch-monthly` |
-| Azure DevOps project | `ProspectResearch` |
+| Azure DevOps project | `ai-prospect-research` (only the guide uses this name; the pipeline works in any project) |
 | Service connection | `prospectresearch-azure` |
 | Variable group | `prospectresearch-secrets` |
 | Environment | `production` |
 
-What it costs: the App Service Plan (B1, Linux) is the only paid part, roughly USD 13 a month (check the [pricing page](https://azure.microsoft.com/pricing/details/app-service/linux/) for Norway East). That's close to NOK 150, so expect the budget alert in step 3 to warn you. Azure DevOps is free for one pipeline running at a time. The AI (Claude) costs nothing on Azure, because its key isn't set.
+What it costs: nothing on the setup in this repo. The App Service Plan uses the **F1 (Free)** tier (see "Why F1, and when to use B1" below). Azure DevOps is free for one pipeline running at a time. The AI (Claude) costs nothing on Azure, because its key isn't set. The budget alert in step 3 is still worth setting up: it warns you if something starts costing money, for example after a switch to B1.
+
+### Why F1, and when to use B1
+
+A **free trial subscription has a quota of 0 for Basic (B1) App Service plans**, so deploying B1 fails with `SubscriptionIsOverQuotaForSku`. That's why `infra/main.bicepparam` sets `skuName = 'F1'`. F1 is free but limited:
+
+- **No "Always On":** App Service unloads the app after about 20 minutes without requests, and wakes it at the next request (the first answer then takes a few seconds). The background collector (TED, Doffin, NAV, Brønnøysund) only runs while the app is awake, so on F1 the data is collected less reliably. The Bicep turns Always On off by itself when the tier is F1.
+- **60 CPU minutes a day and 1 GB of storage.** When the CPU minutes are used up, App Service stops the app until the next day (you'll see "403 – This web app is stopped"). The database is small (about 15 MB), so the storage is fine.
+
+To use **B1** (about USD 13 a month, close to NOK 150; check the [pricing page](https://azure.microsoft.com/pricing/details/app-service/linux/) for Norway East): either upgrade the subscription to **pay-as-you-go** (portal: **Subscriptions** → your subscription → **Upgrade**), or ask for more quota (portal: search **Quotas** → **App Service** → request an increase for Basic in Norway East). Then change `skuName` to `'B1'` in `infra/main.bicepparam`, commit and push: the pipeline moves the app to B1 and switches Always On on.
 
 ---
 
 ## Step 0: What you need first
 
-1. **An Azure subscription.** Go to [portal.azure.com](https://portal.azure.com) and sign in. If you don't have a subscription, create one at [azure.microsoft.com/free](https://azure.microsoft.com/free). A free account's credit covers the B1 plan for a while.
+1. **An Azure subscription.** Go to [portal.azure.com](https://portal.azure.com) and sign in. If you don't have a subscription, create one at [azure.microsoft.com/free](https://azure.microsoft.com/free). The free trial is enough: this setup uses the free F1 tier.
 2. **An Azure DevOps organization.** Go to [dev.azure.com](https://dev.azure.com) and sign in with the **same Microsoft account**. If it asks you to create an organization, do it (any name, region Europe).
 3. **Your Doffin key** (the "Public API" key). To see it on your PC, run this in PowerShell (only in your own terminal, never paste it anywhere public):
    ```powershell
@@ -90,7 +99,7 @@ A budget doesn't stop Azure from charging. It sends you an e-mail when costs rea
 
 1. Go to [dev.azure.com](https://dev.azure.com) and open your organization.
 2. Click **+ New project** (top right).
-3. **Project name:** `ProspectResearch`
+3. **Project name:** `ai-prospect-research`
 4. **Visibility:** Private
 5. Click **Create**.
 
@@ -200,7 +209,8 @@ From now on, every push to `azure-deploy` or `main` builds, tests and deploys by
 |---|---|
 | "No hosted parallelism has been purchased or granted" | The free build machine from step 0.5 isn't granted yet. Wait for Microsoft's e-mail, then click **Run new**. |
 | `MissingSubscriptionRegistration` for `Microsoft.Web` | Step 1 wasn't done (or not finished): register `Microsoft.Web`, then click **Rerun failed jobs**. |
-| "Operation cannot be completed without additional quota" | Your subscription may not run Basic (B1) plans in that region yet. Request more quota in the portal (**Quotas**), or try another region by changing the resource group's region. |
+| `SubscriptionIsOverQuotaForSku`, or "Operation cannot be completed without additional quota" | Your subscription can't run that tier in that region (a free trial has no B1 quota). Use `skuName = 'F1'` in `infra/main.bicepparam` (the default here), or see "Why F1, and when to use B1" at the top. |
+| "403 – This web app is stopped" (on F1) | The Free tier's 60 CPU minutes for today are used up. The app starts again by itself the next day. |
 | `The pipeline is not valid. ... service connection prospectresearch-azure could not be found` | The name in step 5 doesn't match exactly. Rename the connection, or change `azureServiceConnection` at the top of `azure-pipelines.yml`. |
 | The run waits forever on the Deploy stage | It's waiting for permission or approval: open the run and look for **View** / **Review** (step 9). |
 | The smoke test fails after 5 minutes | Open **Log stream** (step 10) to see why the app doesn't start. Run the pipeline again after fixing it. |
