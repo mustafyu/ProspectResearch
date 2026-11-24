@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { Geist, Geist_Mono } from "next/font/google";
+import { Geist_Mono, Schibsted_Grotesk } from "next/font/google";
 import { SessionProvider } from "@/components/session-provider";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
@@ -8,8 +8,11 @@ import { getDictionary } from "@/i18n/dictionaries";
 import { hasLocale, locales } from "@/i18n/locales";
 import "../globals.css";
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
+// The site's typeface: Schibsted Grotesk, made for Schibsted's Norwegian newspapers (free, Google Fonts).
+// Chosen over Next.js's default (Geist), which makes a site look like every other new Next.js site.
+// "latin-ext" isn't needed for æ, ø, å: they're in "latin".
+const brandSans = Schibsted_Grotesk({
+  variable: "--font-brand",
   subsets: ["latin"],
 });
 
@@ -43,7 +46,7 @@ export default async function RootLayout({ children, params }: LayoutProps<"/[la
   const dict = await getDictionary(lang);
 
   return (
-    <html lang={lang} className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}>
+    <html lang={lang} className={`${brandSans.variable} ${geistMono.variable} h-full antialiased`}>
       <body className="min-h-full flex flex-col">
         {/* Shares "who is logged in" with every page and the menu (see session-provider.tsx). */}
         <SessionProvider>

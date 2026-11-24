@@ -4,12 +4,27 @@
 
 @custom-variant dark (&:is(.dark *));
 
+/*
+  The look of the whole site (design foundation, 2026-11-24). Deliberately plain and editorial, so it
+  doesn't look like a generated template: one typeface (Schibsted Grotesk, set in [lang]/layout.tsx),
+  a warm off-white page, one dark slate ("ink") for dark sections and main buttons, and ONE accent colour
+  ("brand", burnt orange) used sparingly: the most important button and small markers. No gradients,
+  glows or shadows; thin lines and small corners instead.
+*/
+
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-sans);
+  --font-sans: var(--font-brand);
   --font-mono: var(--font-geist-mono);
-  --font-heading: var(--font-sans);
+  --font-heading: var(--font-brand);
+  /* Our own colours, as Tailwind classes: bg-brand, text-brand-foreground, bg-ink, text-ink-foreground... */
+  --color-brand: var(--brand);
+  --color-brand-foreground: var(--brand-foreground);
+  --color-ink: var(--ink);
+  --color-ink-foreground: var(--ink-foreground);
+  --color-ink-muted: var(--ink-muted);
+  --color-ink-border: var(--ink-border);
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
@@ -49,30 +64,42 @@
 }
 
 :root {
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.145 0 0);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.145 0 0);
+  /* Page: warm off-white with dark slate text (not pure black on pure white). */
+  --background: oklch(0.99 0.002 90);
+  --foreground: oklch(0.25 0.02 240);
+  --card: oklch(0.99 0.002 90);
+  --card-foreground: oklch(0.25 0.02 240);
   --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.145 0 0);
-  --primary: oklch(0.205 0 0);
-  --primary-foreground: oklch(0.985 0 0);
-  --secondary: oklch(0.97 0 0);
-  --secondary-foreground: oklch(0.205 0 0);
-  --muted: oklch(0.97 0 0);
-  --muted-foreground: oklch(0.556 0 0);
-  --accent: oklch(0.97 0 0);
-  --accent-foreground: oklch(0.205 0 0);
-  --destructive: oklch(0.577 0.245 27.325);
-  --border: oklch(0.922 0 0);
-  --input: oklch(0.922 0 0);
-  --ring: oklch(0.708 0 0);
+  --popover-foreground: oklch(0.25 0.02 240);
+  /* Main buttons: dark slate. */
+  --primary: oklch(0.27 0.02 240);
+  --primary-foreground: oklch(0.985 0.002 90);
+  /* Light grey-beige for bands and quiet buttons. */
+  --secondary: oklch(0.96 0.004 90);
+  --secondary-foreground: oklch(0.27 0.02 240);
+  --muted: oklch(0.96 0.004 90);
+  --muted-foreground: oklch(0.5 0.015 240);
+  --accent: oklch(0.95 0.005 90);
+  --accent-foreground: oklch(0.27 0.02 240);
+  --destructive: oklch(0.55 0.2 27);
+  --border: oklch(0.9 0.005 90);
+  --input: oklch(0.88 0.006 90);
+  --ring: oklch(0.6 0.015 240);
+  /* The one accent: burnt orange (white text on it passes WCAG AA contrast). */
+  --brand: oklch(0.553 0.195 38.4);
+  --brand-foreground: oklch(0.99 0.002 90);
+  /* Dark sections ("ink"): the dark slate, with its own text, quiet text and line colours. */
+  --ink: oklch(0.27 0.02 240);
+  --ink-foreground: oklch(0.97 0.003 90);
+  --ink-muted: oklch(0.78 0.01 240);
+  --ink-border: oklch(0.36 0.02 240);
   --chart-1: oklch(0.87 0 0);
   --chart-2: oklch(0.556 0 0);
   --chart-3: oklch(0.439 0 0);
   --chart-4: oklch(0.371 0 0);
   --chart-5: oklch(0.269 0 0);
-  --radius: 0.625rem;
+  /* Small corners (6 px) instead of the rounded "app" look. */
+  --radius: 0.375rem;
   --sidebar: oklch(0.985 0 0);
   --sidebar-foreground: oklch(0.145 0 0);
   --sidebar-primary: oklch(0.205 0 0);
@@ -126,5 +153,12 @@
   }
   html {
     @apply font-sans;
+  }
+  /* Headings: a little tighter, and lines broken evenly instead of leaving one word alone. */
+  h1,
+  h2,
+  h3 {
+    letter-spacing: -0.015em;
+    text-wrap: balance;
   }
 }
