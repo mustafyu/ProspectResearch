@@ -124,10 +124,17 @@ export default async function LandingPage({ params }: PageProps<"/[lang]">) {
           </div>
           <div className="grid gap-2">
             <p className="text-sm font-medium">{text.contactLabel}</p>
-            <a href={`mailto:${dict.contact.email}`} className="text-xl underline-offset-4 hover:underline">
+            {/* "break-all": a long address may break anywhere rather than stick out on a phone. */}
+            <a href={`mailto:${dict.contact.email}`} className="text-xl break-all underline-offset-4 hover:underline">
               {dict.contact.email}
             </a>
-            <p className="text-sm text-ink-muted">{text.phone}</p>
+            {/* "tel:" lets a phone call the number when tapped; the address has no spaces. */}
+            <p className="text-sm text-ink-muted">
+              {text.phone}{" "}
+              <a href={`tel:${dict.contact.phone.replaceAll(" ", "")}`} className="text-ink-foreground underline-offset-4 hover:underline">
+                {dict.contact.phone}
+              </a>
+            </p>
           </div>
         </div>
       </section>

@@ -99,13 +99,12 @@
     "privacy": "Personvern",
     "contact": "Kontakt",
     "beta": "Om testversjonen",
-    "orgNumber": "Org.nr [000 000 000]",
     "sources": "Kilder: Doffin, TED, Brønnøysundregistrene, NAV, Kartverket"
   },
   "beta": {
     "badge": "Beta",
     "title": "Gratis testversjon",
-    "intro": "Prospect Research er i en tidlig versjon. Vi tester den nå sammen med noen få inviterte selgere, og bruker tilbakemeldingene deres til å gjøre den bedre.",
+    "intro": "Tjenesten er i en tidlig versjon. Jeg tester den nå sammen med noen få inviterte utleie- og leverandørfirma, og bruker tilbakemeldingene til å gjøre den bedre.",
     "sections": [
       {
         "heading": "Hva det koster",
@@ -113,15 +112,15 @@
       },
       {
         "heading": "Hva som er med",
-        "text": "Søk i alle kommuner, med resultater du kan sortere, filtrere og laste ned som Excel eller CSV. Opptil 100 AI-søk i måneden. Søk uten AI er ubegrenset."
+        "text": "Søk etter åpne anbud og tildelte kontrakter i hele Norge, ut fra hva dere leier ut, hvor depotene deres ligger og hvor langt dere leverer. Hver rad har kilde og dato."
       },
       {
         "heading": "Hva du kan forvente",
-        "text": "Dataene er ekte, fra offentlige registre og firmaenes egne nettsider. Men tjenesten er ny: ting kan endre seg, og det kan være feil. Sjekk viktige opplysninger før du bruker dem."
+        "text": "Dataene er ekte, fra offentlige kunngjøringer og registre. En AI leser teksten i anbudene for å vurdere om jobben bruker utstyret dere leier ut. Der den ikke kan avgjøre det, står det «Usikker». Tjenesten er ny, så det kan være feil: sjekk viktige opplysninger i kilden før du bruker dem."
       },
       {
         "heading": "Etter testperioden",
-        "text": "Vi kommer til å innføre abonnementer. Du får beskjed i god tid før noe endres, og ingenting koster penger uten at du selv velger det."
+        "text": "Prisen bestemmer vi sammen med de første brukerne. Du får beskjed i god tid før noe endres, og ingenting koster penger uten at du selv velger det."
       }
     ],
     "feedbackTitle": "Gi tilbakemelding",
@@ -170,23 +169,27 @@
     "testLink": "Les mer om testversjonen",
     "aboutEyebrow": "Hvorfor vi finnes",
     "aboutTitle": "Laget på Sunnmøre. Du snakker direkte med meg.",
-    "aboutText": "De store har rammeavtaler, salgsteam og dyre verktøy. Jeg heter [Ditt navn], og jeg lager dette for små og mellomstore leverandører som vil være tidlig ute, uten dyre årsavtaler.",
+    "aboutText": "De store har rammeavtaler, salgsteam og dyre verktøy. Jeg heter Mustafa Yusuf Haji, er nyutdannet dataingeniør fra NTNU, og lager dette for små og mellomstore leverandører som vil være tidlig ute, uten dyre årsavtaler.",
     "contactLabel": "Skriv til meg",
-    "phone": "Eller ring meg: [telefon]"
+    "phone": "Eller ring meg:"
   },
   "about": {
     "title": "Om oss",
     "paragraphs": [
-      "Prospect Research er laget av [ditt navn], for selgere som selger programvare til byggebransjen.",
-      "[Hvorfor laget du dette? For eksempel: selgere bruker timer på å lete etter de riktige firmaene å ringe. Dette verktøyet gjør jobben på minutter, og viser hvorfor hvert firma er verdt å kontakte.]",
-      "Alle fakta kommer fra offentlige kilder, og hver begrunnelse viser hvor den kommer fra."
-    ]
+      "Jeg heter Mustafa Yusuf Haji. Jeg ble ferdig som dataingeniør ved NTNU i 2026, og nå bygger jeg denne tjenesten.",
+      "Utleiefirma og andre leverandører til bygg og anlegg tjener på å være tidlig ute når en entreprenør får en ny jobb. Opplysningene finnes allerede i offentlige anbud og registre, men de er spredt og tar tid å følge med på. Her er de samlet for området dere leverer til.",
+      "Jeg gjør dette fordi det er det jeg liker å holde på med, og fordi jeg ser en reell mulighet for små og mellomstore leverandører som ikke har egne folk til å følge med på markedet.",
+      "Alle opplysninger kommer fra offentlige kilder, og hver rad viser hvor den kommer fra og når den ble publisert."
+    ],
+    "contactTitle": "Ta kontakt"
   },
   "contact": {
     "title": "Kontakt",
-    "intro": "Spørsmål, tilbakemeldinger, eller vil du ha tilgang? Tilgang er foreløpig kun på invitasjon.",
-    "emailLabel": "Send en e-post til",
-    "email": "kontakt@example.com"
+    "intro": "Vil du teste tjenesten, har du spørsmål eller tilbakemeldinger? Ta kontakt direkte med meg. Tilgang er foreløpig kun på invitasjon.",
+    "emailLabel": "E-post",
+    "email": "mustafayusufhaji1@gmail.com",
+    "phoneLabel": "Telefon",
+    "phone": "+47 455 34 163"
   },
   "privacy": {
     "title": "Personvern",
@@ -194,19 +197,19 @@
     "sections": [
       {
         "heading": "Hvem er ansvarlig",
-        "text": "Prospect Research er ansvarlig for personopplysningene som behandles i tjenesten. Kontakt oss på kontakt@example.com."
+        "text": "Mustafa Yusuf Haji, som driver tjenesten, er ansvarlig for personopplysningene som behandles i den. Kontakt: mustafayusufhaji1@gmail.com."
       },
       {
         "heading": "Hva vi lagrer om deg som bruker",
-        "text": "Når du får en konto: navn, e-postadresse og passord (lagret kryptert), og søkene du gjør, slik at du kan se dem igjen og vi kan følge med på bruk og kostnader. Søkene og resultatene deres lagres til du sletter kontoen din."
+        "text": "Når du får en konto: navn, e-postadresse og passord (lagret som en kryptografisk sjekksum, ikke i klartekst). Oppsettet ditt i søket (hva dere leier ut, depotadresser og avstand) lagres bare i din egen nettleser. Søkene du gjør, lagres ikke. Opplysningene om deg slettes når du sletter kontoen."
       },
       {
-        "heading": "Firmadata vi viser",
-        "text": "Firmaopplysninger kommer fra offentlige registre (Brønnøysundregistrene og Regnskapsregisteret), inkludert navn på daglig leder eller styreleder slik de er registrert der. Fra firmaenes egne nettsider henter vi kun nettadresse og generelle e-postadresser (som post@firma.no), ikke personlige e-postadresser."
+        "heading": "Opplysninger vi viser",
+        "text": "Offentlige kunngjøringer om anbud og kontrakter (Doffin og TED), firmaopplysninger og regnskapstall fra Brønnøysundregistrene, inkludert navn på daglig leder slik det er registrert der, og stillingsannonser fra NAV (stillingstittel, arbeidsgiver og yrkeskode, ikke annonsetekst eller kontaktpersoner)."
       },
       {
         "heading": "Hvem vi deler data med",
-        "text": "Leverandører som drifter tjenesten for oss. Når du bruker AI-rangering, sendes firmaopplysningene i søket til vår AI-leverandør (Anthropic) for å lage rangeringen og begrunnelsene."
+        "text": "Leverandører som drifter tjenesten for oss. Teksten i offentlige anbud sendes til vår AI-leverandør (Anthropic) for å vurdere hva slags arbeid det gjelder. Opplysninger om deg som bruker sendes ikke dit."
       },
       {
         "heading": "Dine rettigheter",
