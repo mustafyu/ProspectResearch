@@ -88,7 +88,7 @@ export default async function LandingPage({ params }: PageProps<"/[lang]">) {
       </section>
 
       {/* How it works: three steps, each under a thin line, numbered in the accent colour. */}
-      <section className={`${container} py-20`}>
+      <section id="steps" className={`${container} scroll-mt-6 py-20`}>
         <h2 className="text-2xl font-medium sm:text-3xl">{text.stepsTitle}</h2>
         <ol className="mt-10 grid gap-10 sm:grid-cols-3 sm:gap-8">
           {text.steps.map((step, index) => (

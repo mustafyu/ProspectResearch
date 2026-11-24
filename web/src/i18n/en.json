@@ -1,9 +1,10 @@
 {
   "site": {
     "name": "Prospect Research",
-    "description": "Find construction companies worth contacting, with the reasons and sources behind each one."
+    "description": "See which contractors in your area have just won work: public tenders and contracts, with source and date."
   },
   "nav": {
+    "howItWorks": "How it works",
     "search": "Search",
     "about": "About",
     "contact": "Contact",
@@ -97,7 +98,9 @@
   "footer": {
     "privacy": "Privacy",
     "contact": "Contact",
-    "beta": "About the test version"
+    "beta": "About the test version",
+    "orgNumber": "Org. no. [000 000 000]",
+    "sources": "Sources: Doffin, TED, Brønnøysund Register Centre, NAV, Kartverket"
   },
   "beta": {
     "badge": "Beta",

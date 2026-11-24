@@ -1,9 +1,10 @@
 {
   "site": {
     "name": "Prospect Research",
-    "description": "Finn byggefirmaer det er verdt å kontakte, med begrunnelse og kilder for hvert enkelt."
+    "description": "Se hvilke entreprenører som nettopp har fått jobb i ditt område: offentlige anbud og kontrakter, med kilde og dato."
   },
   "nav": {
+    "howItWorks": "Slik fungerer det",
     "search": "Søk",
     "about": "Om oss",
     "contact": "Kontakt",
@@ -97,7 +98,9 @@
   "footer": {
     "privacy": "Personvern",
     "contact": "Kontakt",
-    "beta": "Om testversjonen"
+    "beta": "Om testversjonen",
+    "orgNumber": "Org.nr [000 000 000]",
+    "sources": "Kilder: Doffin, TED, Brønnøysundregistrene, NAV, Kartverket"
   },
   "beta": {
     "badge": "Beta",
