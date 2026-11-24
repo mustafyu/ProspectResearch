@@ -88,20 +88,20 @@ export function LoginForm({ lang, text }: Props) {
         />
       </div>
 
-      <Button type="submit" size="lg" disabled={isSubmitting}>
+      <Button type="submit" size="lg" className="h-10" disabled={isSubmitting}>
         {isSubmitting ? text.submitting : text.submit}
       </Button>
 
       <div className="grid gap-1 text-sm text-muted-foreground">
         <p>
           {text.haveInvite}{" "}
-          <Link href={`/${lang}/signup`} className="underline">
+          <Link href={`/${lang}/signup`} className="underline underline-offset-4">
             {text.signupLink}
           </Link>
         </p>
         <p>
           {text.noAccount}{" "}
-          <Link href={`/${lang}/contact`} className="underline">
+          <Link href={`/${lang}/contact`} className="underline underline-offset-4">
             {text.requestAccess}
           </Link>
         </p>
