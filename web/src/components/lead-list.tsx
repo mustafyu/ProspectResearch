@@ -1,9 +1,8 @@
 "use client";
 
 import { useState } from "react";
+import type { ReactNode } from "react";
 import { CollectionStatus } from "@/components/collection-status";
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import type { LeadTexts } from "@/i18n/dictionaries";
 import { fill } from "@/i18n/fill";
@@ -30,6 +29,8 @@ function groupOf(lead: Lead): Group {
  * group at a time ("Alle" by default; the order stays the same). Under the list: what the filter hid,
  * and "Vis skjulte" to check the tenders and contracts hidden for their kind of work (each with why).
  * The side panel with all details comes later (U3).
+ * Styled like the rest of the site (globals.css): the filter as plain tabs, a strong line under the column
+ * names, small square tags instead of round badges.
  */
 export function LeadList({ result, lang, text }: Props) {
   const [showHidden, setShowHidden] = useState(false);
@@ -43,9 +44,9 @@ export function LeadList({ result, lang, text }: Props) {
     new Intl.DateTimeFormat(intlLocales[lang], { day: "numeric", month: "short" }).format(new Date(`${iso}T12:00:00`));
 
   return (
-    <section className="grid gap-4">
+    <section className="grid gap-6">
       <div className="grid gap-1">
-        <h2 className="text-lg font-semibold">{fill(text.resultCount, { count: result.leads.length })}</h2>
+        <h2 className="text-xl font-medium tabular-nums">{fill(text.resultCount, { count: result.leads.length })}</h2>
         {result.depots.map((depot) => (
           <p key={depot.name} className="text-sm text-muted-foreground">
             {fill(text.depotFound, { name: depot.name, municipality: depot.municipality })}
@@ -55,19 +56,22 @@ export function LeadList({ result, lang, text }: Props) {
       </div>
 
       {result.leads.length > 0 && (
-        <div role="group" aria-label={text.filter.label} className="flex flex-wrap gap-2">
+        // Plain tabs: the chosen one is dark and underlined. aria-pressed tells screen readers which is on.
+        <div role="group" aria-label={text.filter.label} className="flex flex-wrap gap-x-6 gap-y-2 border-b text-sm">
           {/* "Andre signaler" only when there are any: job ads etc. are off unless the setup switches them on. */}
           {groups.filter((g) => g !== "other" || count("other") > 0).map((g) => (
-            <Button
+            <button
               key={g}
               type="button"
-              size="sm"
-              variant={group === g ? "default" : "outline"}
               aria-pressed={group === g}
               onClick={() => setGroup(g)}
+              className={cn(
+                "-mb-px border-b-2 pb-2 tabular-nums",
+                group === g ? "border-foreground font-medium" : "border-transparent text-muted-foreground hover:text-foreground",
+              )}
             >
               {fill(text.filter[g], { count: count(g) })}
-            </Button>
+            </button>
           ))}
         </div>
       )}
@@ -81,7 +85,7 @@ export function LeadList({ result, lang, text }: Props) {
       )}
 
       {result.hidden.length > 0 && (
-        <div className="grid gap-1 text-sm text-muted-foreground">
+        <div className="grid gap-1 border-t pt-4 text-sm text-muted-foreground">
           <h3 className="font-medium text-foreground">{text.hiddenTitle}</h3>
           <ul className="list-inside list-disc">
             {result.hidden.map((h) => (
@@ -89,9 +93,13 @@ export function LeadList({ result, lang, text }: Props) {
             ))}
           </ul>
           {result.hiddenLeads.length > 0 && (
-            <Button variant="link" size="sm" className="w-fit px-0" onClick={() => setShowHidden(!showHidden)}>
+            <button
+              type="button"
+              className="mt-1 w-fit text-foreground underline underline-offset-4"
+              onClick={() => setShowHidden(!showHidden)}
+            >
               {showHidden ? text.work.hideHidden : fill(text.work.showHidden, { count: result.hiddenLeads.length })}
-            </Button>
+            </button>
           )}
         </div>
       )}
@@ -108,16 +116,21 @@ export function LeadList({ result, lang, text }: Props) {
 
 type TableProps = { leads: Lead[]; day: (iso: string) => string; lang: Locale; text: LeadTexts; showWhyHidden?: boolean };
 
+const headClass = "px-3 text-xs font-normal text-muted-foreground first:pl-0";
+// More room per row than the default table, and the first column flush with the page's left edge.
+const cellClass = "px-3 py-4 first:pl-0";
+
 // The four-column table, for the leads and for the hidden ones.
 function LeadTable({ leads, day, lang, text, showWhyHidden = false }: TableProps) {
   return (
     <Table>
       <TableHeader>
-        <TableRow>
-          <TableHead>{text.columns.name}</TableHead>
-          <TableHead>{text.columns.what}</TableHead>
-          <TableHead>{text.columns.where}</TableHead>
-          <TableHead>{text.columns.status}</TableHead>
+        {/* Quiet column names over a strong line. */}
+        <TableRow className="border-foreground/40 hover:bg-transparent">
+          <TableHead className={headClass}>{text.columns.name}</TableHead>
+          <TableHead className={headClass}>{text.columns.what}</TableHead>
+          <TableHead className={headClass}>{text.columns.where}</TableHead>
+          <TableHead className={headClass}>{text.columns.status}</TableHead>
         </TableRow>
       </TableHeader>
       <TableBody>
@@ -155,14 +168,14 @@ function LeadRow({ lead, day, lang, text, showWhyHidden }: RowProps) {
   ].filter(Boolean);
 
   return (
-    <TableRow className="align-top">
-      <TableCell className="max-w-md whitespace-normal">
+    <TableRow className="align-top hover:bg-muted/40">
+      <TableCell className={cn(cellClass, "max-w-md whitespace-normal")}>
         <div className="flex flex-wrap items-center gap-2">
           {!isProject && <RiskDot level={lead.risk.level} reason={lead.risk.reason} text={text} />}
           <span className="font-medium">{isProject ? lead.name : formatName(lead.name)}</span>
-          {main.work?.isFrameworkAgreement && <Badge variant="secondary">{text.work.framework}</Badge>}
-          {main.work?.isEquipmentHire && <Badge variant="secondary">{text.work.equipmentHire}</Badge>}
-          {!showWhyHidden && main.unsure && <Badge variant="outline">{text.work.unsure}</Badge>}
+          {main.work?.isFrameworkAgreement && <Tag>{text.work.framework}</Tag>}
+          {main.work?.isEquipmentHire && <Tag>{text.work.equipmentHire}</Tag>}
+          {!showWhyHidden && main.unsure && <Tag>{text.work.unsure}</Tag>}
         </div>
         {showWhyHidden && main.work && <div className="text-xs text-muted-foreground">{whyHidden(main.work, text)}</div>}
         {/* Usikker (Q5): the AI couldn't tell from the text, or the guide leaves this kind of work open. */}
@@ -181,7 +194,7 @@ function LeadRow({ lead, day, lang, text, showWhyHidden }: RowProps) {
         <Sources event={main} />
         {newInArea && (
           <div className="mt-1 flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
-            <Badge variant="secondary">{text.newInArea}</Badge>
+            <Tag>{text.newInArea}</Tag>
             {newInArea}
           </div>
         )}
@@ -192,13 +205,11 @@ function LeadRow({ lead, day, lang, text, showWhyHidden }: RowProps) {
         )}
         {!isProject && lead.risk.reason && <div className="text-xs text-muted-foreground">{lead.risk.reason}</div>}
       </TableCell>
-      <TableCell>
-        <Badge variant="outline">{text.types[main.type]}</Badge>
-      </TableCell>
-      <TableCell className="whitespace-normal">
+      <TableCell className={cellClass}>{text.types[main.type]}</TableCell>
+      <TableCell className={cn(cellClass, "whitespace-normal")}>
         <Place event={main} text={text} />
       </TableCell>
-      <TableCell>{status(main, day, text)}</TableCell>
+      <TableCell className={cn(cellClass, "tabular-nums")}>{status(main, day, text)}</TableCell>
     </TableRow>
   );
 }
@@ -299,4 +310,9 @@ function RiskDot({ level, reason, text }: { level: RiskLevel; reason: string | n
   const colour = { green: "bg-green-600", yellow: "bg-yellow-500", red: "bg-red-600", unknown: "bg-muted-foreground/30" }[level];
   const label = `${text.risk.label}: ${text.risk[level]}${reason ? ` – ${reason}` : ""}`;
   return <span className={cn("inline-block size-2.5 shrink-0 rounded-full", colour)} title={label} aria-label={label} role="img" />;
+}
+
+// A small square label next to a name ("Rammeavtale", "Usikker", "Ny i området"): quieter than a round badge.
+function Tag({ children }: { children: ReactNode }) {
+  return <span className="rounded-sm border px-1.5 py-px text-[11px] leading-4 font-medium text-muted-foreground">{children}</span>;
 }

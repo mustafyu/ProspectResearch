@@ -233,6 +233,7 @@
     "radiusLabel": "Delivery distance (straight line)",
     "radiusKm": "{km} km",
     "radiusCounty": "Whole county",
+    "moreChoices": "More options",
     "includeBig": "Also show the big contractors",
     "includeBigHelp": "Hidden by default: they often have framework deals with the big rental chains.",
     "includeOpeners": "Also show job ads and new companies",

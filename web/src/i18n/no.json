@@ -233,6 +233,7 @@
     "radiusLabel": "Leveringsavstand (luftlinje)",
     "radiusKm": "{km} km",
     "radiusCounty": "Hele fylket",
+    "moreChoices": "Flere valg",
     "includeBig": "Vis også de store entreprenørene",
     "includeBigHelp": "Skjult som standard: de har ofte rammeavtaler med de store utleiekjedene.",
     "includeOpeners": "Vis også stillingsannonser og nye firma",
