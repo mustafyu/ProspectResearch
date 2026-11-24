@@ -126,28 +126,50 @@
     "feedbackSubject": "Feedback on Prospect Research"
   },
   "landing": {
-    "title": "Find the construction companies worth calling",
-    "subtitle": "Not a list of thousands of companies, but the best 20–50 for what you sell. With three specific reasons for each one, and the sources behind them.",
-    "cta": "Start a search",
+    "eyebrow": "For rental firms and suppliers to construction",
+    "title": "See which contractors in your area have just won work.",
+    "subtitle": "Public tenders and awarded contracts from Doffin and TED, in one place and sorted by when they happen. You see who won, what the job is, where it is, and where the information comes from.",
+    "cta": "Go to the search",
     "login": "Log in",
-    "requestAccess": "Request access",
-    "betaNote": "Free test version.",
-    "betaLink": "Read more",
+    "requestAccess": "Request test access",
+    "accessNote": "Free during the test period. Access by invitation.",
+    "betaLink": "What does that mean?",
+    "sourcesLabel": "Taken from public sources:",
+    "sources": [
+      "Doffin",
+      "TED",
+      "Brønnøysund Register Centre",
+      "Register of Company Accounts",
+      "NAV job ads",
+      "Kartverket"
+    ],
+    "examplesTitle": "Examples from the last few weeks",
+    "examplesNote": "Real contracts, as the notices state them",
+    "exampleWon": "Won “{title}” for {buyer}.",
+    "examplesFooter": "Every fact has a source and a date. Click the source to see the notice yourself.",
     "stepsTitle": "How it works",
     "steps": [
       {
-        "title": "1. Choose an area and what you sell",
-        "text": "Pick a municipality, the company size, and describe your product in one sentence."
+        "title": "Tell us what you rent out",
+        "text": "For example lifts, site huts and scaffolding, and which depots you deliver from."
       },
       {
-        "title": "2. We gather public data",
-        "text": "Brønnøysund registers, annual accounts and the companies' own websites: employees, revenue, growth, CEO and contact details."
+        "title": "See who has won work",
+        "text": "Open tenders and new contracts nearby, sorted by when they happen. Jobs that don’t use your equipment are left out."
       },
       {
-        "title": "3. Get a ranked list",
-        "text": "The best prospects first, with reasons and sources. Download it as Excel or CSV."
+        "title": "Get in touch",
+        "text": "Each row shows the company, the buyer, the place and the source, so you know what it’s about before you get in touch."
       }
-    ]
+    ],
+    "testTitle": "Free during the test period",
+    "testText": "We’re testing with a few rental firms. It costs nothing and you don’t commit to anything. We’ll set a price only once we know what the list is worth to you.",
+    "testLink": "More about the test version",
+    "aboutEyebrow": "Why we exist",
+    "aboutTitle": "Made in Sunnmøre. You talk directly to me.",
+    "aboutText": "The big players have framework agreements, sales teams and expensive tools. My name is [Your name], and I’m building this for small and medium suppliers who want to be early, without expensive yearly contracts.",
+    "contactLabel": "Write to me",
+    "phone": "Or call me: [phone]"
   },
   "about": {
     "title": "About",

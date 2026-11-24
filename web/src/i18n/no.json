@@ -126,28 +126,50 @@
     "feedbackSubject": "Tilbakemelding på Prospect Research"
   },
   "landing": {
-    "title": "Finn byggefirmaene det er verdt å ringe",
-    "subtitle": "Ikke en liste med tusenvis av firmaer, men de 20–50 beste for det du selger. Med tre konkrete grunner for hvert firma, og kildene bak.",
-    "cta": "Start et søk",
+    "eyebrow": "For utleie- og leverandørfirma i bygg og anlegg",
+    "title": "Se hvilke entreprenører som nettopp har fått jobb i ditt område.",
+    "subtitle": "Offentlige anbud og tildelte kontrakter fra Doffin og TED, samlet på ett sted og sortert etter når det skjer. Du ser hvem som vant, hva jobben gjelder, hvor den er, og hvor opplysningen kommer fra.",
+    "cta": "Til søket",
     "login": "Logg inn",
-    "requestAccess": "Be om tilgang",
-    "betaNote": "Gratis testversjon.",
-    "betaLink": "Les mer",
+    "requestAccess": "Be om testtilgang",
+    "accessNote": "Gratis i testperioden. Tilgang på invitasjon.",
+    "betaLink": "Hva betyr det?",
+    "sourcesLabel": "Hentet fra offentlige kilder:",
+    "sources": [
+      "Doffin",
+      "TED",
+      "Brønnøysundregistrene",
+      "Regnskapsregisteret",
+      "NAV stillinger",
+      "Kartverket"
+    ],
+    "examplesTitle": "Eksempler fra de siste ukene",
+    "examplesNote": "Ekte kontrakter, slik de står i kunngjøringene",
+    "exampleWon": "Vant «{title}» for {buyer}.",
+    "examplesFooter": "Hver opplysning har kilde og dato. Klikk på kilden for å se kunngjøringen selv.",
     "stepsTitle": "Slik fungerer det",
     "steps": [
       {
-        "title": "1. Velg område og hva du selger",
-        "text": "Velg kommune, størrelse på firmaene, og beskriv produktet ditt med én setning."
+        "title": "Fortell hva dere leier ut",
+        "text": "For eksempel lift, brakkerigg og stillas, og hvilke depot dere leverer fra."
       },
       {
-        "title": "2. Vi samler offentlige data",
-        "text": "Brønnøysundregistrene, regnskap og firmaenes egne nettsider: ansatte, omsetning, vekst, daglig leder og kontaktinfo."
+        "title": "Se hvem som har fått jobb",
+        "text": "Åpne anbud og nye kontrakter i nærheten, sortert etter når det skjer. Jobber som ikke bruker utstyret deres, er tatt bort."
       },
       {
-        "title": "3. Få en rangert liste",
-        "text": "De beste kandidatene først, med begrunnelse og kilder. Last ned som Excel eller CSV."
+        "title": "Ta kontakt",
+        "text": "Hver rad viser firma, oppdragsgiver, sted og kilde, så du vet hva saken gjelder før du tar kontakt."
       }
-    ]
+    ],
+    "testTitle": "Gratis i testperioden",
+    "testText": "Vi tester med noen få utleiefirma. Det koster ingenting, og du binder deg ikke til noe. Pris bestemmer vi først når vi vet hva listen er verdt for dere.",
+    "testLink": "Les mer om testversjonen",
+    "aboutEyebrow": "Hvorfor vi finnes",
+    "aboutTitle": "Laget på Sunnmøre. Du snakker direkte med meg.",
+    "aboutText": "De store har rammeavtaler, salgsteam og dyre verktøy. Jeg heter [Ditt navn], og jeg lager dette for små og mellomstore leverandører som vil være tidlig ute, uten dyre årsavtaler.",
+    "contactLabel": "Skriv til meg",
+    "phone": "Eller ring meg: [telefon]"
   },
   "about": {
     "title": "Om oss",
