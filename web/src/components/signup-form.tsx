@@ -156,13 +156,13 @@ export function SignupForm({ lang, text, initialCode }: Props) {
         />
       </Field>
 
-      <Button type="submit" size="lg" disabled={isSubmitting}>
+      <Button type="submit" size="lg" className="h-10" disabled={isSubmitting}>
         {isSubmitting ? text.submitting : text.submit}
       </Button>
 
       <p className="text-sm text-muted-foreground">
         {text.haveAccount}{" "}
-        <Link href={`/${lang}/login`} className="underline">
+        <Link href={`/${lang}/login`} className="underline underline-offset-4">
           {text.loginLink}
         </Link>
       </p>
