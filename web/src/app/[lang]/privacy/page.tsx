@@ -1,4 +1,4 @@
-import { Alert, AlertDescription } from "@/components/ui/alert";
+import { TextPage, TextSection } from "@/components/text-page";
 import { getPageTexts } from "@/i18n/dictionaries";
 
 // /no/privacy and /en/privacy. Required by GDPR once the site has user accounts.
@@ -8,17 +8,14 @@ export default async function PrivacyPage({ params }: PageProps<"/[lang]/privacy
   const text = dict.privacy;
 
   return (
-    <main className="mx-auto grid w-full max-w-2xl gap-6 px-4 py-16">
-      <h1 className="text-3xl font-semibold tracking-tight">{text.title}</h1>
-      <Alert>
-        <AlertDescription>{text.draftNotice}</AlertDescription>
-      </Alert>
+    <TextPage title={text.title}>
+      {/* The draft notice as a quiet note with a line on its left, not a coloured alert box. */}
+      <p className="border-l-2 border-brand pl-4 text-sm text-muted-foreground">{text.draftNotice}</p>
       {text.sections.map((section) => (
-        <section key={section.heading} className="grid gap-2">
-          <h2 className="font-semibold">{section.heading}</h2>
-          <p className="text-muted-foreground">{section.text}</p>
-        </section>
+        <TextSection key={section.heading} heading={section.heading}>
+          <p>{section.text}</p>
+        </TextSection>
       ))}
-    </main>
+    </TextPage>
   );
 }
