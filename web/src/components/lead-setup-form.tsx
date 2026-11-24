@@ -1,8 +1,7 @@
 "use client";
 
 import type { FormEvent, ReactNode } from "react";
-import { XIcon } from "lucide-react";
-import { Button, buttonVariants } from "@/components/ui/button";
+import { buttonVariants } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
@@ -72,23 +71,22 @@ export function LeadSetupForm({ setup, onChange, onSubmit, isSearching, text }: 
       <Row label={<Label htmlFor="depot-0">{text.depotsLabel}</Label>}>
         <div className="grid gap-2">
           {setup.depots.map((depot, index) => (
-            <div key={index} className="flex max-w-md gap-2">
+            <div key={index} className="flex max-w-md items-center gap-4">
               <Input
                 id={`depot-${index}`}
                 value={depot}
                 placeholder={text.depotPlaceholder}
                 onChange={(e) => setDepot(index, e.target.value)}
               />
+              {/* A plain text link, like "+ Legg til depot" below (no icon). */}
               {setup.depots.length > 1 && (
-                <Button
+                <button
                   type="button"
-                  variant="ghost"
-                  size="icon"
-                  aria-label={text.removeDepot}
+                  className="shrink-0 text-sm text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"
                   onClick={() => onChange({ ...setup, depots: setup.depots.filter((_, i) => i !== index) })}
                 >
-                  <XIcon />
-                </Button>
+                  {text.removeDepot}
+                </button>
               )}
             </div>
           ))}

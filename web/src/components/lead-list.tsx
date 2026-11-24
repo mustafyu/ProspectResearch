@@ -170,7 +170,8 @@ function LeadRow({ lead, day, lang, text, showWhyHidden }: RowProps) {
   return (
     <TableRow className="align-top hover:bg-muted/40">
       <TableCell className={cn(cellClass, "max-w-md whitespace-normal")}>
-        <div className="flex flex-wrap items-center gap-2">
+        {/* "items-baseline": tags sit on the same line as the name's text, also when the name wraps. */}
+        <div className="flex flex-wrap items-baseline gap-x-2 gap-y-1">
           {!isProject && <RiskDot level={lead.risk.level} reason={lead.risk.reason} text={text} />}
           <span className="font-medium">{isProject ? lead.name : formatName(lead.name)}</span>
           {main.work?.isFrameworkAgreement && <Tag>{text.work.framework}</Tag>}
@@ -193,7 +194,7 @@ function LeadRow({ lead, day, lang, text, showWhyHidden }: RowProps) {
         {details.length > 0 && <div className="text-xs text-muted-foreground">{details.join(" · ")}</div>}
         <Sources event={main} />
         {newInArea && (
-          <div className="mt-1 flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
+          <div className="mt-1 flex flex-wrap items-baseline gap-2 text-xs text-muted-foreground">
             <Tag>{text.newInArea}</Tag>
             {newInArea}
           </div>
@@ -306,13 +307,14 @@ function Sources({ event }: { event: LeadEvent }) {
 }
 
 // The risk flag as a coloured dot; it never changes the order. The words are for screen readers and hovering.
+// "mb-px" lifts it a little off the text line it sits on (the row lines things up by their text baseline).
 function RiskDot({ level, reason, text }: { level: RiskLevel; reason: string | null; text: LeadTexts }) {
   const colour = { green: "bg-green-600", yellow: "bg-yellow-500", red: "bg-red-600", unknown: "bg-muted-foreground/30" }[level];
   const label = `${text.risk.label}: ${text.risk[level]}${reason ? ` – ${reason}` : ""}`;
-  return <span className={cn("inline-block size-2.5 shrink-0 rounded-full", colour)} title={label} aria-label={label} role="img" />;
+  return <span className={cn("mb-px inline-block size-2.5 shrink-0 rounded-full", colour)} title={label} aria-label={label} role="img" />;
 }
 
-// A small square label next to a name ("Rammeavtale", "Usikker", "Ny i området"): quieter than a round badge.
+// A small label next to a name ("Rammeavtale", "Usikker", "Ny i området"): a light grey background, no border.
 function Tag({ children }: { children: ReactNode }) {
-  return <span className="rounded-sm border px-1.5 py-px text-[11px] leading-4 font-medium text-muted-foreground">{children}</span>;
+  return <span className="rounded-sm bg-muted px-1.5 py-0.5 text-xs whitespace-nowrap text-muted-foreground">{children}</span>;
 }
