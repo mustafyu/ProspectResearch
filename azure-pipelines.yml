@@ -1,0 +1,200 @@
+# =====================================================================================================
+# CI/CD for the Prospect Research API (Azure Pipelines). Two stages:
+#   1. Build and test: on every push and every pull request to main. Builds, runs all xUnit tests and
+#      packages the API once ("build once, deploy the same package").
+#   2. Deploy: only for pushes to main (see the condition). Deploys the Bicep
+#      infrastructure (infra/), then the API package, then checks /health (smoke test).
+# The manual setup it needs (service connection, variable group, environment) is in docs/AZURE_SETUP.md.
+# =====================================================================================================
+
+# Run on a push to any branch...
+trigger:
+  branches:
+    include:
+      - '*'
+
+# ...and on pull requests into main (GitHub pull requests show the result as a check).
+pr:
+  branches:
+    include:
+      - main
+
+variables:
+  buildConfiguration: 'Release'
+  dotnetSdkVersion: '10.0.x'
+  vmImage: 'ubuntu-latest'
+  # The name of the Azure service connection in Azure DevOps (docs/AZURE_SETUP.md, step 4). Written here, not
+  # in the variable group, because Azure DevOps must know it before the run starts.
+  azureServiceConnection: 'prospectresearch-azure'
+  # The resource group the infrastructure goes into (created by hand once, docs/AZURE_SETUP.md, step 2).
+  resourceGroupName: 'rg-prospectresearch-demo'
+
+stages:
+  # ---------------------------------------------------------------------------------------------------
+  # Stage 1: build and test
+  # ---------------------------------------------------------------------------------------------------
+  - stage: Build
+    displayName: Build and test
+    jobs:
+      - job: BuildAndTest
+        displayName: Build, test and package
+        pool:
+          vmImage: $(vmImage)
+        steps:
+          # A fresh build machine: install the .NET 10 SDK the projects need.
+          - task: UseDotNet@2
+            displayName: Install .NET SDK $(dotnetSdkVersion)
+            inputs:
+              packageType: sdk
+              version: $(dotnetSdkVersion)
+
+          # The same commands as on a developer's PC, so a green build here means it builds everywhere.
+          - script: dotnet restore ProspectResearch.slnx
+            displayName: Restore NuGet packages
+
+          - script: dotnet build ProspectResearch.slnx --configuration $(buildConfiguration) --no-restore
+            displayName: Build
+
+          # All xUnit tests (no internet, no real database, no AI: fakes and temp files only). A failing test
+          # stops the pipeline here, so nothing broken is ever deployed. The TRX report feeds the "Tests" tab.
+          - script: >
+              dotnet test --project tests/ProspectResearch.Tests/ProspectResearch.Tests.csproj
+              --configuration $(buildConfiguration) --no-build
+              --report-xunit-trx --results-directory $(Agent.TempDirectory)/TestResults
+            displayName: Run tests
+
+          - task: PublishTestResults@2
+            displayName: Publish test results
+            condition: succeededOrFailed() # also when tests failed: that's when you want to see them
+            inputs:
+              testResultsFormat: VSTest
+              testResultsFiles: '**/*.trx'
+              searchFolder: $(Agent.TempDirectory)/TestResults
+
+          # Package the API: the compiled app with everything it needs, zipped for App Service.
+          - script: >
+              dotnet publish src/ProspectResearch.Api/ProspectResearch.Api.csproj
+              --configuration $(buildConfiguration) --no-build
+              --output $(Build.ArtifactStagingDirectory)/api
+            displayName: Publish the API
+
+          - task: ArchiveFiles@2
+            displayName: Zip the API
+            inputs:
+              rootFolderOrFile: $(Build.ArtifactStagingDirectory)/api
+              includeRootFolder: false
+              archiveType: zip
+              archiveFile: $(Build.ArtifactStagingDirectory)/package/api.zip
+
+          # Keep the package and the Bicep files as "artifacts", so the Deploy stage uses exactly these files.
+          - publish: $(Build.ArtifactStagingDirectory)/package
+            artifact: api
+            displayName: Save the API package
+
+          - publish: infra
+            artifact: infra
+            displayName: Save the infrastructure files
+
+  # ---------------------------------------------------------------------------------------------------
+  # Stage 2: deploy
+  # ---------------------------------------------------------------------------------------------------
+  - stage: Deploy
+    displayName: Deploy to Azure
+    dependsOn: Build
+    # Only after a green build, never for a pull request, and only from main. (While the pipeline was being
+    # tested, the azure-deploy branch deployed too; removed when it was merged into main, 2026-11-30.)
+    condition: >
+      and(
+        succeeded(),
+        ne(variables['Build.Reason'], 'PullRequest'),
+        eq(variables['Build.SourceBranch'], 'refs/heads/main')
+      )
+    # The secrets (Azure DevOps library, docs/AZURE_SETUP.md, step 5). Only this stage can read them, so
+    # pull request builds never see them.
+    variables:
+      - group: prospectresearch-secrets
+    jobs:
+      # A "deployment" job records each deploy in the "production" environment (history, and optional
+      # approvals before it runs).
+      - deployment: DeployApi
+        displayName: Deploy infrastructure and API
+        pool:
+          vmImage: $(vmImage)
+        environment: production
+        strategy:
+          runOnce:
+            deploy:
+              steps:
+                # The files from the Build stage (no new build here).
+                - download: current
+                  artifact: api
+                - download: current
+                  artifact: infra
+
+                # Infrastructure as code: create or update the App Service Plan and the Web App from Bicep.
+                # "what-if" first prints what will change; "create" then makes only those changes (running it
+                # again with nothing changed does nothing). The secrets reach main.bicepparam as environment
+                # variables (the "env" list), never on the command line, and Bicep's @secure() keeps them out
+                # of Azure's deployment history.
+                - task: AzureCLI@2
+                  displayName: Deploy infrastructure (Bicep)
+                  inputs:
+                    azureSubscription: ${{ variables.azureServiceConnection }}
+                    scriptType: bash
+                    scriptLocation: inlineScript
+                    inlineScript: |
+                      set -euo pipefail
+                      infra="$(Pipeline.Workspace)/infra"
+
+                      echo "Checking the Bicep files..."
+                      az bicep build --file "$infra/main.bicep" --stdout > /dev/null
+
+                      echo "What will change:"
+                      az deployment group what-if \
+                        --resource-group "$(resourceGroupName)" \
+                        --template-file "$infra/main.bicep" \
+                        --parameters "$infra/main.bicepparam"
+
+                      outputs=$(az deployment group create \
+                        --resource-group "$(resourceGroupName)" \
+                        --name "prospectresearch-$(Build.BuildId)" \
+                        --template-file "$infra/main.bicep" \
+                        --parameters "$infra/main.bicepparam" \
+                        --query properties.outputs --output json)
+
+                      # Hand the Web App's name and address to the next steps.
+                      echo "##vso[task.setvariable variable=webAppName]$(echo "$outputs" | jq -r .webAppName.value)"
+                      echo "##vso[task.setvariable variable=webAppHostName]$(echo "$outputs" | jq -r .webAppHostName.value)"
+                  env:
+                    # Secret variables must be passed in by name like this; scripts don't see them otherwise.
+                    DOFFIN_API_KEY: $(DOFFIN_API_KEY)
+                    # Not set yet (decided 2026-11-19): NAV's public test token is used and the AI is off.
+                    # To add one, create the secret in the variable group and uncomment its line.
+                    # NAV_API_TOKEN: $(NAV_API_TOKEN)
+                    # ANTHROPIC_API_KEY: $(ANTHROPIC_API_KEY)
+
+                # Put the packaged API on the Web App (zip deploy). App Service restarts the app with it.
+                - task: AzureWebApp@1
+                  displayName: Deploy the API
+                  inputs:
+                    azureSubscription: ${{ variables.azureServiceConnection }}
+                    appType: webAppLinux
+                    appName: $(webAppName)
+                    package: $(Pipeline.Workspace)/api/api.zip
+
+                # Smoke test: the deploy only counts if the running app answers 200 on /health. The first start
+                # can take a minute (database set-up), so it tries every 10 seconds for up to 5 minutes.
+                - script: |
+                    url="https://$(webAppHostName)/health"
+                    for attempt in $(seq 1 30); do
+                      status=$(curl --silent --output /dev/null --write-out '%{http_code}' --max-time 10 "$url" || true)
+                      if [ "$status" = "200" ]; then
+                        echo "Healthy: $url answered 200."
+                        exit 0
+                      fi
+                      echo "Attempt $attempt: $url answered $status, trying again in 10 seconds..."
+                      sleep 10
+                    done
+                    echo "##vso[task.logissue type=error]$url didn't answer 200 within 5 minutes."
+                    exit 1
+                  displayName: Smoke test (/health)

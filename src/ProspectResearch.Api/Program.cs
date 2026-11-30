@@ -105,6 +105,10 @@ builder.Services.AddCors(cors => cors.AddDefaultPolicy(policy => policy
     .AllowAnyMethod()
     .WithExposedHeaders("Content-Disposition")));
 
+// Health checks: "/health" answers 200 "Healthy" while the API runs (mapped below). Azure App Service pings
+// it to see that the app is alive, and the deploy pipeline calls it as a smoke test after each deploy.
+builder.Services.AddHealthChecks();
+
 var app = builder.Build();
 
 // ---- 2. Start up ----
@@ -151,4 +155,12 @@ app.MapLeadEndpoints();
 app.MapAuthEndpoints();
 app.MapAccountEndpoints();
 
+// No login needed and no data shown: only "Healthy" (200) or "Unhealthy" (503). The database is already
+// checked at start-up (the migration above), so a running API means a working database.
+app.MapHealthChecks("/health");
+
 app.Run();
+
+// The code above is compiled into a hidden "Program" class. Declaring it public here lets the tests start
+// the API in memory with WebApplicationFactory<Program> (tests/.../Api/HealthEndpointTests.cs).
+public partial class Program { }
