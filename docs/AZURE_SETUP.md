@@ -47,7 +47,7 @@ To use **B1** (about USD 13 a month, close to NOK 150; check the [pricing page](
    ```powershell
    [Environment]::GetEnvironmentVariable('DOFFIN_API_KEY','User')
    ```
-4. **The `azure-deploy` branch on GitHub**, with `azure-pipelines.yml` and the `infra` folder in it.
+4. **The `main` branch on GitHub**, with `azure-pipelines.yml` and the `infra` folder in it.
 5. **Free build minutes for Azure DevOps.** New organizations sometimes get no free Microsoft-hosted build machine until they ask for one. Ask now, because it can take a few working days: fill in the form at [aka.ms/azpipelines-parallelism-request](https://aka.ms/azpipelines-parallelism-request) (choose "private project"). You can do steps 1–8 while you wait.
 
 **It worked if:** you can open the Azure portal and see your subscription under **Subscriptions**, and dev.azure.com shows your organization.
@@ -181,7 +181,7 @@ An environment records every deploy (what, when, from which commit), and can ask
 3. GitHub opens. Sign in, and when it asks to install **Azure Pipelines**, choose **Only select repositories**, pick `mustafyu/ProspectResearch` and click **Approve & install**.
 4. Back in Azure DevOps, choose the repository `mustafyu/ProspectResearch`.
 5. **Configure your pipeline:** choose **Existing Azure Pipelines YAML file**.
-6. **Branch:** `azure-deploy`; **Path:** `/azure-pipelines.yml`. Click **Continue**.
+6. **Branch:** `main`; **Path:** `/azure-pipelines.yml`. Click **Continue**.
 7. You see the YAML. Click **Run** (if there's an arrow next to it, **Run** is the default).
 
 **It worked if:** a run starts with two stages: **Build and test** and **Deploy to Azure**.
@@ -210,7 +210,7 @@ An environment records every deploy (what, when, from which commit), and can ask
 4. **Monitoring** → **Health check** shows that App Service pings `/health`.
 5. **Settings** → **Environment variables** shows the app's settings: `Database__Path`, `Collector__Enabled`, `DOFFIN_API_KEY` (hidden value), and so on. They come from Bicep: change them in `infra/`, not here, or the next deploy puts them back.
 
-From now on, every push to `azure-deploy` or `main` builds, tests and deploys by itself, and every pull request into `main` is built and tested (shown as a check on GitHub).
+From now on, every push to `main` builds, tests and deploys by itself (other branches are only built and tested), and every pull request into `main` is built and tested (shown as a check on GitHub).
 
 ---
 

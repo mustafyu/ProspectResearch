@@ -2,7 +2,7 @@
 # CI/CD for the Prospect Research API (Azure Pipelines). Two stages:
 #   1. Build and test: on every push and every pull request to main. Builds, runs all xUnit tests and
 #      packages the API once ("build once, deploy the same package").
-#   2. Deploy: only for pushes to main (and azure-deploy while testing, see the condition). Deploys the Bicep
+#   2. Deploy: only for pushes to main (see the condition). Deploys the Bicep
 #      infrastructure (infra/), then the API package, then checks /health (smoke test).
 # The manual setup it needs (service connection, variable group, environment) is in docs/AZURE_SETUP.md.
 # =====================================================================================================
@@ -101,16 +101,13 @@ stages:
   - stage: Deploy
     displayName: Deploy to Azure
     dependsOn: Build
-    # Only after a green build, never for a pull request, and only from these branches.
-    # TODO when azure-deploy is merged into main: remove the azure-deploy line below, so only main deploys.
+    # Only after a green build, never for a pull request, and only from main. (While the pipeline was being
+    # tested, the azure-deploy branch deployed too; removed when it was merged into main, 2026-11-30.)
     condition: >
       and(
         succeeded(),
         ne(variables['Build.Reason'], 'PullRequest'),
-        or(
-          eq(variables['Build.SourceBranch'], 'refs/heads/main'),
-          eq(variables['Build.SourceBranch'], 'refs/heads/azure-deploy')
-        )
+        eq(variables['Build.SourceBranch'], 'refs/heads/main')
       )
     # The secrets (Azure DevOps library, docs/AZURE_SETUP.md, step 5). Only this stage can read them, so
     # pull request builds never see them.
