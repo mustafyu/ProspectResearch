@@ -210,6 +210,36 @@ An environment records every deploy (what, when, from which commit), and can ask
 4. **Monitoring** → **Health check** shows that App Service pings `/health`.
 5. **Settings** → **Environment variables** shows the app's settings: `Database__Path`, `Collector__Enabled`, `DOFFIN_API_KEY` (hidden value), and so on. They come from Bicep: change them in `infra/`, not here, or the next deploy puts them back.
 
+---
+
+## Step 11: The first admin and invite codes on Azure
+
+The database on Azure starts empty: no users. Users are created with the same console commands as on your PC (`create-admin`, `create-invite`, `list-invites`, `reset-password`). The pipeline puts the console app in the package too, in a folder called `console` next to the API, and you run it through SSH: a terminal on the app's own machine, opened in the browser.
+
+1. In the portal, open the App Service (`app-prospectresearch-demo-…`).
+2. In its menu, under **Development Tools**, click **SSH**, then **Go →**. A black terminal opens in a new tab.
+3. Go to the console app's folder:
+   ```bash
+   cd /home/site/wwwroot/console
+   ```
+4. Create yourself as admin. **Always add `--database /home/data/prospects.db`**: that's the database the API uses (`Database__Path`). Without it, the console app makes a new, empty database somewhere else, and the API never sees the user.
+   ```bash
+   dotnet ProspectResearch.Console.dll create-admin --database /home/data/prospects.db
+   ```
+   It asks for your e-mail, name and a password twice (at least 10 characters; nothing shows while you type it).
+5. Make an invite code for each tester:
+   ```bash
+   dotnet ProspectResearch.Console.dll create-invite --database /home/data/prospects.db
+   ```
+6. Check what's there:
+   ```bash
+   dotnet ProspectResearch.Console.dll list-invites --database /home/data/prospects.db
+   ```
+
+**It worked if:** `create-admin` says `Admin account created for <your e-mail>.`, and `list-invites` shows your codes. A user who forgot their password: `reset-password` with the same `--database`.
+
+Logging in needs the website, which isn't on Azure yet: the users and codes are ready for when it is. The database is on `/home`, so they survive restarts and new deploys.
+
 From now on, every push to `main` builds, tests and deploys by itself (other branches are only built and tested), and every pull request into `main` is built and tested (shown as a check on GitHub).
 
 ---
@@ -227,6 +257,8 @@ From now on, every push to `main` builds, tests and deploys by itself (other bra
 | `The pipeline is not valid. ... service connection prospectresearch-azure could not be found` | The name in step 5 doesn't match exactly. Rename the connection, or change `azureServiceConnection` at the top of `azure-pipelines.yml`. |
 | The run waits forever on the Deploy stage | It's waiting for permission or approval: open the run and look for **View** / **Review** (step 9). |
 | The smoke test fails after 5 minutes | Open **Log stream** (step 10) to see why the app doesn't start. Run the pipeline again after fixing it. |
+| SSH: `dotnet: command not found`, or the `console` folder is missing | The app was deployed before the console app was added to the package (2026-11-30): run the pipeline again. If **SSH** is greyed out on the Free tier, use **Advanced Tools** → **Go** → **SSH** (Kudu) instead. |
+| You can't log in with the admin you made | It was probably made without `--database /home/data/prospects.db` (step 11): make it again with it. |
 | Doffin errors (401) in the log stream | The Doffin key in step 6 is wrong or missing. Fix it and run the pipeline again (it sets the app's settings on every deploy). |
 
 ## Cleaning up

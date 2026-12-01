@@ -78,6 +78,16 @@ stages:
               --output $(Build.ArtifactStagingDirectory)/api
             displayName: Publish the API
 
+          # The console app goes into the same package, in a "console" folder, so its admin commands
+          # (create-admin, create-invite, list-invites, reset-password) can be run on Azure through the
+          # portal's SSH (docs/AZURE_SETUP.md, step 11). The API never starts it: App Service only runs the
+          # program in the package's top folder.
+          - script: >
+              dotnet publish src/ProspectResearch.Console/ProspectResearch.Console.csproj
+              --configuration $(buildConfiguration) --no-build
+              --output $(Build.ArtifactStagingDirectory)/api/console
+            displayName: Publish the console app (admin commands)
+
           - task: ArchiveFiles@2
             displayName: Zip the API
             inputs:
