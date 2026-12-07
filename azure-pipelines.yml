@@ -105,6 +105,17 @@ stages:
             artifact: infra
             displayName: Save the infrastructure files
 
+      # Checks that the API's Docker image (Dockerfile) still builds, so docker-compose.yml keeps working.
+      # Only built, never pushed or deployed: Azure gets the zip above. Its own job, so it can run next to
+      # the one above; the Deploy stage waits for both.
+      - job: DockerImage
+        displayName: Build the API's Docker image
+        pool:
+          vmImage: $(vmImage)
+        steps:
+          - script: docker build --tag prospectresearch-api:$(Build.BuildId) .
+            displayName: docker build
+
   # ---------------------------------------------------------------------------------------------------
   # Stage 2: deploy
   # ---------------------------------------------------------------------------------------------------
