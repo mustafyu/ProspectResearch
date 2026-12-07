@@ -24,7 +24,8 @@ function groupOf(lead: Lead): Group {
 
 /**
  * The results of the new search ("Søkeresultat v2", PRODUCT_DIRECTION.md): one straight list in the order the
- * API sends (by timing), with four columns: Firma / prosjekt · Hva skjedde · Hvor · Status. Every fact shows
+ * API sends (by timing), with four columns: Firma / prosjekt · Hva skjedde · Hvor · Status (on phones, one
+ * block per lead with the same facts, see LeadTable). Every fact shows
  * its source; the status is a fact with a date, never an instruction. Above the list, filter chips show one
  * group at a time ("Alle" by default; the order stays the same). Under the list: what the filter hid,
  * and "Vis skjulte" to check the tenders and contracts hidden for their kind of work (each with why).
@@ -120,33 +121,90 @@ const headClass = "px-3 text-xs font-normal text-muted-foreground first:pl-0";
 // More room per row than the default table, and the first column flush with the page's left edge.
 const cellClass = "px-3 py-4 first:pl-0";
 
-// The four-column table, for the leads and for the hidden ones.
+// A stable React key for a lead (the same lead can't appear twice in one list).
+const leadKey = (lead: Lead) => `${lead.category}-${lead.orgNumber ?? lead.name}-${lead.events[0].sources[0]?.url}`;
+
+// The leads, and the hidden ones: a four-column table on computers ("md" and wider); on phones, where four
+// columns would scroll sideways, one block per lead with the same facts under each other (LeadCard).
 function LeadTable({ leads, day, lang, text, showWhyHidden = false }: TableProps) {
   return (
-    <Table>
-      <TableHeader>
-        {/* Quiet column names over a strong line. */}
-        <TableRow className="border-foreground/40 hover:bg-transparent">
-          <TableHead className={headClass}>{text.columns.name}</TableHead>
-          <TableHead className={headClass}>{text.columns.what}</TableHead>
-          <TableHead className={headClass}>{text.columns.where}</TableHead>
-          <TableHead className={headClass}>{text.columns.status}</TableHead>
-        </TableRow>
-      </TableHeader>
-      <TableBody>
+    <>
+      <ul className="border-t border-foreground/40 md:hidden">
         {leads.map((lead) => (
-          <LeadRow key={`${lead.category}-${lead.orgNumber ?? lead.name}-${lead.events[0].sources[0]?.url}`}
-            lead={lead} day={day} lang={lang} text={text} showWhyHidden={showWhyHidden} />
+          <LeadCard key={leadKey(lead)} lead={lead} day={day} lang={lang} text={text} showWhyHidden={showWhyHidden} />
         ))}
-      </TableBody>
-    </Table>
+      </ul>
+
+      <div className="hidden md:block">
+        <Table>
+          <TableHeader>
+            {/* Quiet column names over a strong line. */}
+            <TableRow className="border-foreground/40 hover:bg-transparent">
+              <TableHead className={headClass}>{text.columns.name}</TableHead>
+              <TableHead className={headClass}>{text.columns.what}</TableHead>
+              <TableHead className={headClass}>{text.columns.where}</TableHead>
+              <TableHead className={headClass}>{text.columns.status}</TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            {leads.map((lead) => (
+              <LeadRow key={leadKey(lead)} lead={lead} day={day} lang={lang} text={text} showWhyHidden={showWhyHidden} />
+            ))}
+          </TableBody>
+        </Table>
+      </div>
+    </>
   );
 }
 
 type RowProps = { lead: Lead; day: (iso: string) => string; lang: Locale; text: LeadTexts; showWhyHidden: boolean };
 
-// One lead. A project (open tender) is named by its title; a contractor by its name, with its main event's title under it.
+// One lead as a table row (computers).
 function LeadRow({ lead, day, lang, text, showWhyHidden }: RowProps) {
+  const main = lead.events[0];
+  return (
+    <TableRow className="align-top hover:bg-muted/40">
+      <TableCell className={cn(cellClass, "max-w-md whitespace-normal")}>
+        <LeadSummary lead={lead} lang={lang} text={text} showWhyHidden={showWhyHidden} />
+      </TableCell>
+      <TableCell className={cellClass}>{text.types[main.type]}</TableCell>
+      <TableCell className={cn(cellClass, "whitespace-normal")}>
+        <Place event={main} text={text} />
+      </TableCell>
+      <TableCell className={cellClass}>{status(main, day, text)}</TableCell>
+    </TableRow>
+  );
+}
+
+// One lead as a block (phones): the summary, then the other three columns as label + value lines, the
+// labels being the table's column names.
+function LeadCard({ lead, day, lang, text, showWhyHidden }: RowProps) {
+  const main = lead.events[0];
+  return (
+    <li className="grid gap-3 border-b py-4">
+      <div>
+        <LeadSummary lead={lead} lang={lang} text={text} showWhyHidden={showWhyHidden} />
+      </div>
+      {/* "auto" = the labels' column is as wide as the longest label. */}
+      <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-sm">
+        <dt className="text-muted-foreground">{text.columns.what}</dt>
+        <dd>{text.types[main.type]}</dd>
+        <dt className="text-muted-foreground">{text.columns.status}</dt>
+        <dd>{status(main, day, text)}</dd>
+        <dt className="text-muted-foreground">{text.columns.where}</dt>
+        <dd>
+          <Place event={main} text={text} />
+        </dd>
+      </dl>
+    </li>
+  );
+}
+
+type SummaryProps = { lead: Lead; lang: Locale; text: LeadTexts; showWhyHidden: boolean };
+
+// The "Firma / prosjekt" part of a lead, shared by the table row and the phone block. A project (open tender)
+// is named by its title; a contractor by its name, with its main event's title under it.
+function LeadSummary({ lead, lang, text, showWhyHidden }: SummaryProps) {
   const main = lead.events[0];
   // A row named by a notice's title, not by a company: an open tender, or a contract won by several companies.
   const isProject = lead.category === "openTender" || lead.winners.length > 0;
@@ -168,50 +226,43 @@ function LeadRow({ lead, day, lang, text, showWhyHidden }: RowProps) {
   ].filter(Boolean);
 
   return (
-    <TableRow className="align-top hover:bg-muted/40">
-      <TableCell className={cn(cellClass, "max-w-md whitespace-normal")}>
-        {/* "items-baseline": tags sit on the same line as the name's text, also when the name wraps. */}
-        <div className="flex flex-wrap items-baseline gap-x-2 gap-y-1">
-          {!isProject && <RiskDot level={lead.risk.level} reason={lead.risk.reason} text={text} />}
-          <span className="font-medium">{isProject ? lead.name : formatName(lead.name)}</span>
-          {main.work?.isFrameworkAgreement && <Tag>{text.work.framework}</Tag>}
-          {main.work?.isEquipmentHire && <Tag>{text.work.equipmentHire}</Tag>}
-          {!showWhyHidden && main.unsure && <Tag>{text.work.unsure}</Tag>}
+    <>
+      {/* "items-baseline": tags sit on the same line as the name's text, also when the name wraps. */}
+      <div className="flex flex-wrap items-baseline gap-x-2 gap-y-1">
+        {!isProject && <RiskDot level={lead.risk.level} reason={lead.risk.reason} text={text} />}
+        <span className="font-medium">{isProject ? lead.name : formatName(lead.name)}</span>
+        {main.work?.isFrameworkAgreement && <Tag>{text.work.framework}</Tag>}
+        {main.work?.isEquipmentHire && <Tag>{text.work.equipmentHire}</Tag>}
+        {!showWhyHidden && main.unsure && <Tag>{text.work.unsure}</Tag>}
+      </div>
+      {showWhyHidden && main.work && <div className="text-xs text-muted-foreground">{whyHidden(main.work, text)}</div>}
+      {/* Usikker (Q5): the AI couldn't tell from the text, or the guide leaves this kind of work open. */}
+      {!showWhyHidden && main.unsure && main.work && (
+        <div className="text-xs text-muted-foreground">{whyUnsure(main.work, text)}</div>
+      )}
+      {/* Neither the rules nor the AI check could tell the kind of work (or the check hasn't run): shown, and said so. */}
+      {!showWhyHidden && !main.unsure && main.work?.kind === "unclear" && !main.work.decidedByAi && (
+        <div className="text-xs text-muted-foreground">{text.work.unclear}</div>
+      )}
+      {!isProject && main.title && <div className="text-sm">{main.title}</div>}
+      {lead.winners.length > 0 && (
+        <div className="text-sm">{fill(text.winners, { count: lead.winners.length, list: winnerNames })}</div>
+      )}
+      {details.length > 0 && <div className="text-xs text-muted-foreground">{details.join(" · ")}</div>}
+      <Sources event={main} />
+      {newInArea && (
+        <div className="mt-1 flex flex-wrap items-baseline gap-2 text-xs text-muted-foreground">
+          <Tag>{text.newInArea}</Tag>
+          {newInArea}
         </div>
-        {showWhyHidden && main.work && <div className="text-xs text-muted-foreground">{whyHidden(main.work, text)}</div>}
-        {/* Usikker (Q5): the AI couldn't tell from the text, or the guide leaves this kind of work open. */}
-        {!showWhyHidden && main.unsure && main.work && (
-          <div className="text-xs text-muted-foreground">{whyUnsure(main.work, text)}</div>
-        )}
-        {/* Neither the rules nor the AI check could tell the kind of work (or the check hasn't run): shown, and said so. */}
-        {!showWhyHidden && !main.unsure && main.work?.kind === "unclear" && !main.work.decidedByAi && (
-          <div className="text-xs text-muted-foreground">{text.work.unclear}</div>
-        )}
-        {!isProject && main.title && <div className="text-sm">{main.title}</div>}
-        {lead.winners.length > 0 && (
-          <div className="text-sm">{fill(text.winners, { count: lead.winners.length, list: winnerNames })}</div>
-        )}
-        {details.length > 0 && <div className="text-xs text-muted-foreground">{details.join(" · ")}</div>}
-        <Sources event={main} />
-        {newInArea && (
-          <div className="mt-1 flex flex-wrap items-baseline gap-2 text-xs text-muted-foreground">
-            <Tag>{text.newInArea}</Tag>
-            {newInArea}
-          </div>
-        )}
-        {others.length > 0 && (
-          <div className="mt-1 text-xs text-muted-foreground">
-            {fill(text.moreEvents, { count: others.length, list: others.map((e) => text.types[e.type]).join(", ") })}
-          </div>
-        )}
-        {!isProject && lead.risk.reason && <div className="text-xs text-muted-foreground">{lead.risk.reason}</div>}
-      </TableCell>
-      <TableCell className={cellClass}>{text.types[main.type]}</TableCell>
-      <TableCell className={cn(cellClass, "whitespace-normal")}>
-        <Place event={main} text={text} />
-      </TableCell>
-      <TableCell className={cn(cellClass, "tabular-nums")}>{status(main, day, text)}</TableCell>
-    </TableRow>
+      )}
+      {others.length > 0 && (
+        <div className="mt-1 text-xs text-muted-foreground">
+          {fill(text.moreEvents, { count: others.length, list: others.map((e) => text.types[e.type]).join(", ") })}
+        </div>
+      )}
+      {!isProject && lead.risk.reason && <div className="text-xs text-muted-foreground">{lead.risk.reason}</div>}
+    </>
   );
 }
 

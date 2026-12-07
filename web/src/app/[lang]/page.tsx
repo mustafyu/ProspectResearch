@@ -69,8 +69,9 @@ export default async function LandingPage({ params }: PageProps<"/[lang]">) {
                   <p className="text-ink-muted">{fill(text.exampleWon, { title: example.title, buyer: example.buyer })}</p>
                 </div>
                 <div className="grid gap-1 sm:text-right">
-                  {/* "tabular-nums": every digit equally wide, so the amounts line up. */}
-                  <p className="text-2xl tabular-nums">{formatNok(example.valueNok, lang)}</p>
+                  {/* No "tabular-nums" here: in this typeface it also widens "," and ".", so "76,7 mill. kr"
+                      read as "76 , 7 mill . kr". */}
+                  <p className="text-2xl">{formatNok(example.valueNok, lang)}</p>
                   <a
                     href={example.url}
                     target="_blank"
