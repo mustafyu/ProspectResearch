@@ -1,0 +1,16 @@
+# What `docker build .` (the API's Dockerfile) never sends to Docker: build output, the website (it has its own
+# image, web/Dockerfile), secrets, databases with real names, and everything else the API image doesn't need.
+**/bin
+**/obj
+.git
+.vs
+.env
+**/*.db
+**/*.db-shm
+**/*.db-wal
+web/
+tests/
+docs/
+infra/
+output/
+TestResults/
