@@ -5,6 +5,10 @@ import type { NextConfig } from "next";
 const apiUrl = process.env.API_URL ?? "http://localhost:5080";
 
 const nextConfig: NextConfig = {
+  // Only in the Docker image (web/Dockerfile sets NEXT_OUTPUT=standalone): a small self-contained server
+  // (`node server.js`) instead of the whole node_modules. Vercel and `npm run dev` never set it, so for them
+  // nothing changes.
+  output: process.env.NEXT_OUTPUT === "standalone" ? "standalone" : undefined,
   cacheComponents: true,
   partialPrefetching: true,
 

@@ -1,0 +1,8 @@
+# What `docker build web` never sends to Docker: packages and build output (the image installs and builds
+# its own) and local settings files (.env.local could point API_URL at the wrong place, or hold secrets).
+node_modules
+.next
+.vercel
+.env*
+*.tsbuildinfo
+next-env.d.ts

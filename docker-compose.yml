@@ -1,0 +1,50 @@
+# =====================================================================================================
+# The whole app on one machine with Docker: the C# API and the website, each in its own container.
+#
+#   docker compose up --build       → http://localhost:3000 (Ctrl+C stops; `docker compose down` removes)
+#
+# Optional settings go in a ".env" file next to this one (copy .env.example; never committed).
+# Stop `dotnet run` and `npm run dev` first: they use the same ports (5080, 3000).
+# =====================================================================================================
+name: prospectresearch
+
+services:
+  api:
+    build: .                     # the Dockerfile in the repository root
+    image: prospectresearch-api
+    environment:
+      # The default in the image too, written here so it's clear this runs like the real server (secure
+      # cookie, no Scalar test page). Browsers accept secure cookies on http://localhost.
+      ASPNETCORE_ENVIRONMENT: Production
+      # The collector runs like on Azure. On a new database the first run takes about an hour, and searches
+      # find little until then. COLLECTOR_ENABLED=false in .env switches it off.
+      Collector__Enabled: ${COLLECTOR_ENABLED:-true}
+      # Taken from your environment (e.g. the Windows user variable) or .env; empty = skipped, as without Docker.
+      DOFFIN_API_KEY: ${DOFFIN_API_KEY:-}
+      NAV_API_TOKEN: ${NAV_API_TOKEN:-}
+      # ANTHROPIC_API_KEY is left out on purpose: the AI check costs money, and this database keeps its own
+      # monthly tally, separate from the one on your PC. Add the line here to switch it on.
+    volumes:
+      - api-data:/data                                     # the SQLite database survives rebuilds
+      - api-keys:/home/app/.aspnet/DataProtection-Keys     # so logins survive rebuilds too
+    ports:
+      - "5080:8080"              # only so you can call the API directly; the website doesn't need it
+    restart: unless-stopped
+
+  web:
+    build:
+      context: ./web
+      args:
+        API_URL: http://api:8080 # inside Docker, the API's address is its service name
+    image: prospectresearch-web
+    ports:
+      - "3000:3000"
+    depends_on:
+      - api
+    restart: unless-stopped
+
+# Named volumes: storage Docker keeps outside the containers (`docker volume ls`). `docker compose down -v`
+# deletes them, and with them the database.
+volumes:
+  api-data:
+  api-keys:
