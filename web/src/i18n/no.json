@@ -12,7 +12,9 @@
     "signup": "Registrer deg",
     "logout": "Logg ut",
     "settings": "Innstillinger",
-    "language": "Språk"
+    "language": "Språk",
+    "menu": "Meny",
+    "closeMenu": "Lukk"
   },
   "auth": {
     "login": {

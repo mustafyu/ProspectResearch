@@ -12,7 +12,9 @@
     "signup": "Sign up",
     "logout": "Log out",
     "settings": "Settings",
-    "language": "Language"
+    "language": "Language",
+    "menu": "Menu",
+    "closeMenu": "Close"
   },
   "auth": {
     "login": {
