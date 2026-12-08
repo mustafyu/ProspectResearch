@@ -4,7 +4,7 @@ import { LanguageLinks } from "@/components/language-links";
 import { LanguageSwitch } from "@/components/language-switch";
 import { Logo } from "@/components/logo";
 import { MobileMenu } from "@/components/mobile-menu";
-import { UserMenu } from "@/components/user-menu";
+import { SearchLink, UserMenu } from "@/components/user-menu";
 import type { Dictionary } from "@/i18n/dictionaries";
 import type { Locale } from "@/i18n/locales";
 
@@ -14,7 +14,8 @@ const linkClass = "text-muted-foreground hover:text-foreground";
 
 /**
  * The menu at the top of every page: the logo and name on the left; on the right the page links, the
- * language switch and the login part (UserMenu: log in / sign up, or search / the user's name / log out).
+ * language switch, "Søk" once logged in, and the account part (UserMenu: log in / sign up, or the
+ * user's name opening "Innstillinger" and "Logg ut").
  * Quiet on purpose (see globals.css): small grey text links and one dark button.
  * On computers ("lg" and wider) it's all on one line. Narrower screens would wrap it over three lines, so
  * they get a "Meny" button that opens the same links in a panel (MobileMenu).
@@ -29,24 +30,23 @@ export function SiteHeader({ lang, dict }: Props) {
           {dict.site.name}
         </Link>
 
-        {/* Computers: everything on one line. */}
+        {/* Computers: everything on one line on the right, ending with "Søk" (logged in) and the account. */}
         <div className="ml-auto hidden flex-wrap items-center gap-x-6 gap-y-3 text-sm lg:flex">
           <PageLinks lang={lang} dict={dict} className="flex flex-wrap gap-x-5 gap-y-2" />
           <Language lang={lang} dict={dict} />
-          <div className="flex items-center gap-5">
-            <UserMenu lang={lang} text={dict.nav} />
-          </div>
+          <SearchLink lang={lang} text={dict.nav.search} className={linkClass} />
+          <UserMenu lang={lang} text={dict.nav} />
         </div>
 
-        {/* Phones and small tablets: "Meny" opens the same links, one under the other, in bigger text for
-            fingers. "contents" lets the button and its panel take part in the top bar's layout. */}
+        {/* Phones and small tablets: "Meny" opens the same links, one under the other ("Søk" first when
+            logged in, the account last). "contents" lets the button and its panel take part in the top
+            bar's layout. */}
         <div className="contents lg:hidden">
           <MobileMenu openLabel={dict.nav.menu} closeLabel={dict.nav.closeMenu}>
+            <SearchLink lang={lang} text={dict.nav.search} className={linkClass} />
             <PageLinks lang={lang} dict={dict} className="grid gap-4" />
             <Language lang={lang} dict={dict} />
-            <div className="flex flex-wrap items-center gap-5">
-              <UserMenu lang={lang} text={dict.nav} />
-            </div>
+            <UserMenu lang={lang} text={dict.nav} variant="panel" />
           </MobileMenu>
         </div>
       </div>
