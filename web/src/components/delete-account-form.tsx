@@ -76,7 +76,9 @@ export function DeleteAccountForm({ lang, text }: Props) {
         />
       </div>
 
-      <Button type="submit" variant="destructive" className="justify-self-start" disabled={isSubmitting}>
+      {/* A plain outline button, not a red one: the password above already makes it a deliberate step,
+          and the section's own heading and text say what it does. */}
+      <Button type="submit" variant="outline" className="justify-self-start" disabled={isSubmitting}>
         {isSubmitting ? text.submitting : text.submit}
       </Button>
     </form>
