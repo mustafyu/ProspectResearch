@@ -22,8 +22,12 @@ export function LanguageLinks({ current, label, hrefs }: Props) {
           <Link
             href={hrefs[locale]}
             aria-current={locale === current ? "true" : undefined}
+            // A little room on the "|" side only (a bigger tap area), so "NO" starts on the same edge as
+            // the links above it in the phone menu.
             className={cn(
-              "px-1 uppercase",
+              "uppercase",
+              index > 0 && "pl-1",
+              index < locales.length - 1 && "pr-1",
               locale === current ? "font-semibold" : "text-muted-foreground hover:text-foreground",
             )}
           >
