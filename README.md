@@ -4,7 +4,25 @@ Lead research for **suppliers to construction**, starting with small and medium 
 
 It isn't a lead database, and there are no scores. A contractor or project is only shown when **something happened recently**: an open tender, a contract won, an approved project, a job ad or a new leader. Every fact shows its source and date.
 
-> **Status:** the new direction's core is built (November 2026): events are collected in the background, and the search filters them for a rental firm's setup. Still to come: the setup saved in settings and the final results page (Phase 3), AI reading news (Phase 4), hosting (Phase 5). **[PRODUCT_DIRECTION.md](PRODUCT_DIRECTION.md) describes where it's going, and wins where this README disagrees.** Runs locally; not hosted yet. Sign-up is invite-only.
+**Try it: [prospect-research-plum.vercel.app](https://prospect-research-plum.vercel.app)** (Norwegian and English). The search needs an account, and sign-up is by invitation: ask for test access on the [contact page](https://prospect-research-plum.vercel.app/en/contact).
+
+<p>
+  <img src="docs/images/search-desktop.png" alt="The search on a computer: what the firm rents, its depot and delivery distance, then the leads in a table with source links" width="70%">
+  &nbsp;
+  <img src="docs/images/search-phone.png" alt="The same leads on a phone, one block per lead" width="24%">
+</p>
+<sub>Screenshots with example data (made-up companies and notices).</sub>
+
+> **Status:** live as a free, invite-only test version (December 2026): the API runs on Azure App Service, the website on Vercel. Next: interviews with rental firms, then the setup saved in settings and a details panel (Phase 3), and AI reading news (Phase 4). **[PRODUCT_DIRECTION.md](PRODUCT_DIRECTION.md) describes where it's going, and wins where this README disagrees.**
+
+## Highlights
+
+- **A background collector over five public sources.** Doffin, TED, NAV's job feed, Brønnøysund and Kartverket are read every 6 hours into the database, with retries, polite pacing and `Retry-After` respected. A search only filters what's stored, so it answers in well under a second.
+- **Relevance with measured quality.** Rules (CPV codes, title words) remove the obvious mismatches; for the rest, Claude Sonnet gives a yes / no / unsure verdict per rental type, backed by a quote from the notice (no quote means "unsure", and the row is shown, tagged). Measured on a labelled test set of 263 real notices: **precision 85–91 % and recall 96–100 %** for all six rental types ([the run](docs/test-runs/2026-11-09-step7-v5-dehumidifiers.md), [the labelling guide](docs/RELEVANCE_GUIDE.md); labels written from the guide with Claude, about 50 checked by hand). A test fails the build if a change scores below the last saved run.
+- **AI on a budget.** Every call is logged with its tokens and cost, with a hard monthly limit (NOK 100); about NOK 0.02 per notice. Without a key, or over the limit, the rules alone decide.
+- **CI/CD and infrastructure as code.** Azure Pipelines builds and runs 300+ tests on every push; on `main` it deploys the Bicep infrastructure and the API, then smoke-tests `/health`. Docker Compose runs the whole stack locally with one command.
+- **Secure by default.** Invite-only sign-up with ASP.NET Core Identity, HttpOnly cookies, account lockout and a login rate limit; keys live only in environment variables and Azure's secret store, never in git.
+- **Bilingual, and works on phones.** Norwegian and English; on a phone the menu folds away and the results become one block per lead.
 
 ## What it does
 
@@ -19,7 +37,7 @@ It isn't a lead database, and there are no scores. A contractor or project is on
    - **Sorted by timing:** open tenders (earliest deadline) → contracts won → job ads, new companies and new leaders. The same project from TED and Doffin is shown once.
    - A separate **risk flag** (green/yellow/red, from bankruptcy and the accounts) that never changes the order, and a **"Ny i området"** tag when the winner is based more than 100 km away with no branch nearby.
    - Every fact links to its source; the list also says how many events were hidden, and why ("Vis skjulte" lists the tenders hidden for their kind of work).
-3. **Sorts tenders by the kind of work:** rules on CPV codes and title words first; what they can't tell is read by Claude Haiku (a quote from the text required, NOK 100/month hard limit). The AI never ranks.
+3. **Checks if each tender or contract fits what the firm rents:** hard rules on CPV codes and title words first (service contracts, supplies, consultancy, subsidy competitions…); the rest is read by Claude Sonnet, which answers yes, no or unsure per rental type with a quote from the text. Unsure rows are shown with an "Usikker" tag, and hidden ones can be listed with the reason. The AI never ranks.
 
 The website is available in **Norwegian and English**.
 
@@ -49,7 +67,10 @@ Browser ──▶ Next.js website (web/) ──HTTP──▶ ASP.NET Core API (s
 |---|---|
 | Backend | C# / .NET 10, ASP.NET Core minimal APIs, Entity Framework Core + SQLite |
 | Frontend | Next.js 16 (App Router), React 19, TypeScript, Tailwind CSS 4, shadcn/ui |
-| Tests | xUnit v3 |
+| AI | Claude API (Anthropic .NET SDK), structured JSON answers, cost logged per call |
+| Tests | xUnit v3, with fakes for every outside service; a labelled test set for the relevance check |
+| Hosting | API on Azure App Service (Linux), infrastructure in Bicep, CI/CD in Azure Pipelines; website on Vercel |
+| Containers | Docker (multi-stage images), Docker Compose |
 | Data | TED, Doffin, NAV job feed, Brønnøysund Register Centre (Enhetsregisteret, Regnskapsregisteret), Kartverket. Details: [docs/DATA_SOURCES.md](docs/DATA_SOURCES.md) |
 
 ## Project structure
@@ -66,6 +87,9 @@ src/
     Events/                        The event model and its store (TriggerEvents, TenderBidders)
     Organisations/                 Brønnøysund facts about winners and buyers, new daglig leder
     Overview/                      Events as they're shown: where the work is, "Ny i området"
+    Relevance/                     Rules and the Claude check (does the work fit what the firm rents?), the test set's evaluator
+    AI/                            Logging every AI call's cost, and the monthly limit
+    Review/                        The quality review export (notices as CSV, for labelling)
     Fit/                           The customer setup and the yes/no fit filter
     Leads/                         The search: recent, merged, ordered by timing, risk flag
     Accounts/                      User accounts and invite codes (ASP.NET Core Identity)
@@ -78,7 +102,10 @@ tests/
   ProspectResearch.Tests/        Automatic tests for Core (folders mirror Core's) and the API's /health
 infra/                           Bicep: the Azure App Service Plan and Web App (main.bicep, main.bicepparam)
 azure-pipelines.yml              CI/CD: build and test on every push and pull request, deploy to Azure
+Dockerfile, docker-compose.yml   The API image, and the whole stack locally (web/Dockerfile for the website)
 docs/DATA_SOURCES.md             What each data source gives, with real numbers
+docs/RELEVANCE_GUIDE.md          What counts as a good lead for each rental type (the test set's labels)
+docs/test-runs/                  Every quality step's measured precision and recall
 docs/AZURE_SETUP.md              Step by step: what to set up in the Azure portal and Azure DevOps
 web/                             Next.js website
   src/app/[lang]/                Pages, under /no and /en
@@ -183,7 +210,7 @@ The API can run on Azure App Service. Three parts work together:
   1. **Build and test**, on every push and every pull request into `main`: restore, build (Release), run all tests (results in the run's Tests tab), publish the API (with the console app's admin commands in a `console` folder, for creating users on Azure through SSH) and zip it, and keep the zip and `infra/` as artifacts. A second job builds the API's Docker image (only built, never pushed), so the Docker setup can't break unnoticed.
   2. **Deploy**, only for pushes to `main`, never for pull requests: check the Bicep files, show what will change (`what-if`), deploy the infrastructure, deploy the same zip to the Web App, then a smoke test calls `https://<app>/health` until it answers 200 (or fails the run after 5 minutes). It runs in the `production` environment (deploy history, optional approval) and is the only stage that can read the secrets (variable group `prospectresearch-secrets`).
 
-The one-time manual setup (resource group, budget alert, service connection, variable group, environment, connecting the pipeline) is in [docs/AZURE_SETUP.md](docs/AZURE_SETUP.md). On Azure, the Claude key is left empty for now, so the AI check is off and costs nothing; the website isn't deployed yet.
+The one-time manual setup (resource group, budget alert, service connection, variable group, environment, connecting the pipeline) is in [docs/AZURE_SETUP.md](docs/AZURE_SETUP.md). On Azure, the Claude key is left empty for now, so the AI check is off and costs nothing (unclear notices are shown). The website is deployed separately on Vercel, connected to this repository; its `API_URL` setting points at the Azure API.
 
 ### Accounts
 
@@ -229,6 +256,9 @@ Try them at http://localhost:5080/scalar while the API runs.
 - [ ] **New direction** (see [PRODUCT_DIRECTION.md](PRODUCT_DIRECTION.md)):
   - [x] Check the data sources (TED, Doffin, NAV job feed, Kartverket) with real examples
   - [x] Events collected in the background, fit filter, sorting by timing (no points), distance from depots
+  - [x] Quality review: a labelled test set, measured precision/recall per rental type, rules + Claude verdicts
   - [ ] Customer setup saved in settings, the final results page with a details panel, "Prosjekter jeg følger"
   - [ ] AI as researcher: news and press releases, with source and date
-- [ ] Hosting, then a first rental firm as tester; payments later
+- [x] Hosting: API on Azure (Bicep + Azure Pipelines), website on Vercel, Docker for running it locally
+- [x] Phone-friendly website: compact menu, results as blocks
+- [ ] A first rental firm as tester; payments later
